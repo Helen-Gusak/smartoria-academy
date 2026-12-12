@@ -1,0 +1,173 @@
+
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SMARTORIA Academy</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f4f3ff;color:#29264a}
+header{background:#7565dc;color:white;padding:25px 8%;text-align:center}
+header h1{font-size:34px;margin:0}
+header p{font-size:17px}
+nav{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;padding:15px}
+button{border:0;border-radius:14px;padding:12px 20px;background:#7565dc;color:white;font-size:16px;cursor:pointer}
+button:hover{background:#5949c4}
+main{max-width:1000px;margin:auto;padding:20px}
+.hero,.card{background:white;border-radius:22px;padding:25px;margin:15px 0;box-shadow:0 5px 20px #29264a12}
+.hero{text-align:center}
+.heroes{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:15px}
+.character{background:#fff4d9;padding:20px;border-radius:18px;text-align:center}
+.character span{font-size:48px}
+.card h2{color:#6554c9}
+input{padding:12px;border:2px solid #ddd;border-radius:12px;font-size:16px;max-width:100%}
+.answer{display:block;margin:9px 0;background:#eeeaff;color:#29264a;text-align:left;width:100%}
+.answer:hover{background:#ddd5ff}
+#result{font-weight:bold;margin-top:15px}
+footer{text-align:center;padding:25px;color:#777}
+</style>
+</head>
+<body>
+<header>
+<h1>⭐ SMARTORIA Academy</h1>
+<p>Навчайся. Думай. Відкривай!</p>
+</header>
+
+<nav>
+<button onclick="show('home')">Головна</button>
+<button onclick="show('courses')">Напрями</button>
+<button onclick="show('test')">Діагностика</button>
+<button onclick="show('lesson')">Урок з Фоксі</button>
+</nav>
+
+<main>
+<section id="home">
+<div class="hero">
+<h2>Привіт! Ми раді тебе бачити! 🌈</h2>
+<p>Ласкаво просимо у світ цікавих відкриттів.</p>
+<p>Тут навчання перетворюється на захопливу пригоду!</p>
+<input id="student" placeholder="Як тебе звати?">
+<br><br>
+<button onclick="welcome()">Почати пригоду!</button>
+<p id="welcome"></p>
+</div>
+
+<div class="card">
+<h2>Обери свій світ знань</h2>
+<div class="heroes">
+<div class="character"><span>🦊</span><h3>Фоксі</h3><p>Математика</p></div>
+<div class="character"><span>🦉</span><h3>Мудрик</h3><p>Ментальна арифметика</p></div>
+<div class="character"><span>🐰</span><h3>Букві</h3><p>Читання</p></div>
+<div class="character"><span>🤖</span><h3>Лінго</h3><p>Мови</p></div>
+</div>
+</div>
+</section>
+
+<section id="courses" hidden>
+<div class="card">
+<h2>Наші навчальні напрями 📚</h2>
+<h3>🦊 Математика з Фоксі</h3>
+<p>Числа, приклади, задачі та логіка.</p>
+<h3>🦉 Ментальна арифметика</h3>
+<p>Розвиваємо увагу, пам'ять і швидкість мислення.</p>
+<h3>🐰 Читання</h3>
+<p>Вчимося читати легко та із задоволенням.</p>
+<h3>🤖 Мови</h3>
+<p>Відкриваємо світ нових слів.</p>
+</div>
+</section>
+
+<section id="test" hidden>
+<div class="card">
+<h2>🧠 Мінідіагностика з математики</h2>
+<p>Обери правильну відповідь.</p>
+<div id="question"></div>
+<div id="answers"></div>
+<p id="result"></p>
+<button onclick="nextQuestion()">Наступне завдання</button>
+</div>
+</section>
+
+<section id="lesson" hidden>
+<div class="card">
+<h2>🦊 Урок 1. Знайомство з числами</h2>
+<p>Привіт! Я Фоксі. Сьогодні ми навчимося знаходити пропущені числа.</p>
+<h3>Продовж ряд:</h3>
+<p style="font-size:25px">2, 4, 6, __, 10</p>
+<button class="answer" onclick="checkLesson(8)">8</button>
+<button class="answer" onclick="checkLesson(7)">7</button>
+<button class="answer" onclick="checkLesson(9)">9</button>
+<p id="lessonResult"></p>
+</div>
+</section>
+</main>
+
+<footer>SMARTORIA Academy © 2026<br>Навчайся. Думай. Відкривай! ⭐</footer>
+
+<script>
+function show(id){
+['home','courses','test','lesson'].forEach(x=>{
+document.getElementById(x).hidden=x!==id;
+});
+}
+function welcome(){
+let name=document.getElementById('student').value.trim();
+document.getElementById('welcome').textContent=
+name?'Вітаємо, '+name+'! Твоя пригода починається! ⭐':'Напиши своє ім’я!';
+}
+let questions=[
+{q:'Скільки буде 5 + 3?',a:[6,8,9],c:8},
+{q:'Яке число йде після 19?',a:[18,20,21],c:20},
+{q:'Скільки буде 10 - 4?',a:[5,6,7],c:6},
+{q:'Яке число більше: 12 чи 9?',a:[9,12,10],c:12},
+{q:'Скільки буде 2 × 3?',a:[5,6,8],c:6}
+];
+let current=0,score=0,answered=false;
+function renderQuestion(){
+answered=false;
+let q=questions[current];
+document.getElementById('question').textContent=q.q;
+document.getElementById('answers').innerHTML='';
+q.a.forEach(n=>{
+let b=document.createElement('button');
+b.className='answer';
+b.textContent=n;
+b.onclick=()=>answer(n);
+document.getElementById('answers').appendChild(b);
+});
+document.getElementById('result').textContent='';
+}
+function answer(n){
+if(answered)return;
+answered=true;
+if(n===questions[current].c){
+score++;
+document.getElementById('result').textContent='Правильно! Молодець! ⭐';
+}else{
+document.getElementById('result').textContent='Спробуй ще раз наступного разу! 💛';
+}
+}
+function nextQuestion(){
+if(!answered){
+document.getElementById('result').textContent='Спочатку обери відповідь!';
+return;
+}
+current++;
+if(current>=questions.length){
+document.getElementById('question').textContent='Діагностику завершено!';
+document.getElementById('answers').innerHTML='';
+document.getElementById('result').textContent='Твій результат: '+score+' із 5. Дякуємо за участь! ⭐';
+current=0;score=0;answered=true;
+return;
+}
+renderQuestion();
+}
+function checkLesson(n){
+document.getElementById('lessonResult').textContent=
+n===8?'Чудово! Правильна відповідь! 🦊⭐':'Подумай ще: числа збільшуються на 2.';
+}
+renderQuestion();
+</script>
+</body>
+</html>
