@@ -224,8 +224,12 @@ import {
 
 import {
   getFirestore,
-  doc,
-  getDoc
+    doc,
+    getDoc,
+    collection,
+    getDocs,
+    query,
+    where
 } from
 "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
@@ -307,6 +311,8 @@ onAuthStateChanged(auth, async (user) => {
 
     loginBox.hidden = true;
     dashboard.hidden = false;
+   await loadStudents(user.uid);
+   
     message.textContent = "";
 
   } catch (error) {
@@ -322,6 +328,71 @@ document.getElementById("logoutButton")
 .addEventListener("click", async () => {
   await signOut(auth);
 });
+
+async function loadStudents(teacherId) {
+  let list = document.getElementById("studentsList");
+
+  if (!list) {
+    list = document.createElement("div");
+    list.id = "studentsList";
+    dashboard.appendChild(list);
+  }
+
+  list.textContent = "Завантаження учнів...";
+
+  try {
+    const q = query(
+      collection(db, "students"),
+      where("teacherId", "==", teacherId)
+    );
+
+    const snapshot = await getDocs(q);
+
+    if (auth.currentUser?.uid !== teacherId) return;
+
+    list.replaceChildren();
+
+    const title = document.createElement("h2");
+    title.textContent = "👥 Мої учні: " + snapshot.size;
+    list.appendChild(title);
+
+    if (snapshot.empty) {
+      list.append("Поки немає учнів.");
+      return;
+    }
+
+    snapshot.forEach((student) => {
+      const data = student.data();
+      const card = document.createElement("div");
+
+      card.style.cssText =
+        "background:white;padding:20px;margin:15px 0;border-radius:15px;";
+
+      const name = document.createElement("h3");
+      name.textContent = "👤 " + (data.name || "Учень");
+      card.appendChild(name);
+
+      const details = [
+        "Вік: " + (data.age ?? "—"),
+        "Курс: " + (data.course || "—"),
+        "⭐ Зірочки: " + (data.stars ?? 0),
+        "Статус: " + (data.status || "—")
+      ];
+
+      details.forEach((value) => {
+        const p = document.createElement("p");
+        p.textContent = value;
+        card.appendChild(p);
+      });
+
+      list.appendChild(card);
+    });
+
+  } catch (error) {
+    list.textContent = "Не вдалося завантажити учнів.";
+    console.error(error);
+  }
+}
 
 </script>
 
