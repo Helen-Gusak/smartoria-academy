@@ -152,6 +152,38 @@ footer {
       Вийти з кабінету
     </button>
 
+<div class="card">
+  <h2>➕ Додати учня</h2>
+
+  <form id="addStudentForm">
+    <input id="studentName"
+      type="text"
+      placeholder="Ім'я учня"
+      required>
+
+    <input id="studentAge"
+      type="number"
+      placeholder="Вік"
+      min="4" max="12"
+      required>
+
+    <select id="studentCourse" required>
+      <option value="">Оберіть курс</option>
+      <option>Математика</option>
+      <option>Ментальна арифметика</option>
+      <option>Читання</option>
+      <option>Англійська мова</option>
+    </select>
+
+    <button type="submit">
+      ➕ Додати учня
+    </button>
+  </form>
+
+  <p id="studentMessage"></p>
+</div>
+
+
     <div class="cards">
 
       <div class="card">
@@ -228,6 +260,7 @@ import {
     getDoc,
     collection,
     getDocs,
+ addDoc,
     query,
     where
 } from
@@ -393,6 +426,52 @@ async function loadStudents(teacherId) {
     console.error(error);
   }
 }
+
+document.getElementById("addStudentForm")
+  .addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const user = auth.currentUser;
+    if (!user) return;
+
+    const form = event.currentTarget;
+    const button = form.querySelector('button[type="submit"]');
+
+    const name = document.getElementById("studentName").value.trim();
+    const age = Number(document.getElementById("studentAge").value);
+    const course = document.getElementById("studentCourse").value;
+
+    if (!name || !course || !Number.isInteger(age) || age < 4 || age > 12) {
+      alert("Перевірте дані учня.");
+      return;
+    }
+
+    if (button) button.disabled = true;
+
+    try {
+      await addDoc(collection(db, "students"), {
+        name: name,
+        age: age,
+        course: course,
+        role: "student",
+        stars: 0,
+        status: "active",
+        teacherId: user.uid
+      });
+
+      form.reset();
+      await loadStudents(user.uid);
+
+      alert("Учня успішно додано! 🎉");
+
+    } catch (error) {
+      console.error(error);
+      alert("Не вдалося додати учня.");
+    } finally {
+      if (button) button.disabled = false;
+    }
+  });
+
 
 </script>
 
