@@ -102,6 +102,37 @@ footer {
 
 <body>
 
+<div id="studentLogin" style="max-width:400px;margin:40px auto;padding:30px;background:white;border-radius:20px;">
+
+  <h2>🦊 Вхід до SMARTORIA Academy</h2>
+
+  <form id="studentLoginForm">
+
+    <p>Електронна пошта</p>
+
+    <input type="email" id="studentEmail"
+    autocomplete="username" required
+    style="width:100%;padding:12px;">
+
+    <p>Пароль</p>
+
+    <input type="password" id="studentPassword"
+    autocomplete="current-password" required
+    style="width:100%;padding:12px;">
+
+    <button type="submit"
+    style="width:100%;margin-top:20px;padding:15px;background:#6655ee;color:white;border:0;border-radius:12px;">
+      🚀 Увійти
+    </button>
+
+    <p id="loginMessage" role="status"></p>
+
+  </form>
+
+</div>
+
+<div id="studentDashboard" style="display:none;">
+
 <header>
   <h1>🌟 SMARTORIA Academy</h1>
   <p>Навчайся. Думай. Відкривай.</p>
@@ -120,6 +151,11 @@ footer {
     <a class="button" href="index.html">
       🏠 На головну
     </a>
+      <button type="button" id="studentLogout"
+    style="background:#ff647c;color:white;border:0;padding:12px 20px;border-radius:12px;cursor:pointer;">
+    🚪 Вийти
+  </button>
+
   </div>
 
   <div class="cards">
@@ -173,6 +209,108 @@ footer {
   SMARTORIA Academy © 2026
   <p>Кожна дитина — маленький геній!</p>
 </footer>
+ 
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+
+import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+
+import { getFirestore, collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBK5KPt1_UthdWuWK5aaR9NhG3ZZ24Q6UQ",
+  authDomain: "smartoria-academy.firebaseapp.com",
+  projectId: "smartoria-academy",
+  storageBucket: "smartoria-academy.firebasestorage.app",
+  messagingSenderId: "721644349399",
+  appId: "1:721644349399:web:3b0c80a5689fee1cbb0d92"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+  
+async function loadStudent(user) {
+  const q = query(
+    collection(db, "students"),
+    where("authUid", "==", user.uid),
+    where("status", "==", "active")
+  );
+
+  const snapshot = await getDocs(q);
+
+  if (snapshot.size !== 1) {
+    return null;
+  }
+
+  return snapshot.docs[0].data();
+}
+
+const loginForm = document.getElementById("studentLoginForm");
+const loginBox = document.getElementById("studentLogin");
+const dashboard = document.getElementById("studentDashboard");
+const message = document.getElementById("loginMessage");
+
+loginForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  const email = document.getElementById("studentEmail").value.trim();
+  const password = document.getElementById("studentPassword").value;
+
+  message.textContent = "Завантаження...";
+
+  try {
+    await signInWithEmailAndPassword(auth, email, password);
+  } catch (error) {
+    message.textContent = "Не вдалося увійти. Перевір пошту та пароль.";
+  }
+});
+
+onAuthStateChanged(auth, async (user) => {
+  dashboard.style.display = "none";
+  loginBox.style.display = "block";
+
+  if (!user) return;
+
+  try {
+    const student = await loadStudent(user);
+
+    if (!student) {
+      await signOut(auth);
+      message.textContent = "Профіль учня не знайдено.";
+      return;
+    }
+
+    loginBox.style.display = "none";
+    dashboard.style.display = "block";
+
+    const greeting = dashboard.querySelector(".hero h1, .hero h2");
+
+document.getElementById("studentStars").textContent = student.stars ?? 0;
+
+    if (greeting) {
+      greeting.textContent = "Привіт, " + student.name + "! 👋";
+    }
+
+  } catch (error) {
+    message.textContent = "Помилка завантаження профілю.";
+  }
+});
+
+document.getElementById("studentLogout")
+  .addEventListener("click", async () => {
+    try {
+      await signOut(auth);
+      window.location.reload();
+    } catch (error) {
+      alert("Не вдалося вийти. Спробуй ще раз.");
+    }
+  });
+
+</script>
 
 </body>
 </html>
