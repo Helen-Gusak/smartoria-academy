@@ -1,0 +1,178 @@
+
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SMARTORIA Academy — Кабінет учня</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f0f3ff;
+  color: #24304d;
+}
+
+header {
+  background: linear-gradient(135deg, #6558ed, #9874ff);
+  color: white;
+  padding: 25px;
+  text-align: center;
+}
+
+.container {
+  max-width: 1100px;
+  margin: auto;
+  padding: 25px;
+}
+
+.welcome {
+  background: linear-gradient(135deg, #ffe6ad, #fff5d9);
+  padding: 30px;
+  border-radius: 25px;
+  margin-bottom: 25px;
+}
+
+.welcome h1 {
+  margin-top: 0;
+}
+
+.demo {
+  background: white;
+  padding: 12px;
+  border-radius: 12px;
+  margin-bottom: 20px;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 20px;
+}
+
+.card {
+  padding: 25px;
+  border-radius: 22px;
+  box-shadow: 0 5px 15px #00000009;
+}
+
+.icon {
+  font-size: 48px;
+}
+
+.number {
+  font-size: 36px;
+  font-weight: bold;
+}
+
+.stars { background: #fff0cc; }
+.awards { background: #eee5ff; }
+.lessons { background: #dff2ff; }
+.homework { background: #e1f7e7; }
+.games { background: #ffe4ee; }
+.progress { background: #ffebd7; }
+
+button, .button {
+  display: inline-block;
+  background: #6558ed;
+  color: white;
+  border: none;
+  padding: 12px 20px;
+  border-radius: 12px;
+  font-size: 16px;
+  text-decoration: none;
+}
+
+button:disabled {
+  opacity: 0.6;
+}
+
+footer {
+  text-align: center;
+  padding: 30px;
+  color: #667085;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>🌟 SMARTORIA Academy</h1>
+  <p>Навчайся. Думай. Відкривай.</p>
+</header>
+
+<div class="container">
+
+  <div class="demo">
+    🛠 Демоверсія кабінету учня
+  </div>
+
+  <div class="welcome">
+    <h1>Привіт, юний розумнику! 👋</h1>
+    <p>Сьогодні на тебе чекають нові пригоди!</p>
+    <p>🦊 Фоксі та його друзі вже готові до навчання.</p>
+    <a class="button" href="index.html">
+      🏠 На головну
+    </a>
+  </div>
+
+  <div class="cards">
+
+    <div class="card stars">
+      <div class="icon">⭐</div>
+      <h2>Мої зірочки</h2>
+      <div class="number" id="studentStars">0</div>
+      <p>Навчайся та отримуй зірочки!</p>
+    </div>
+
+    <div class="card awards">
+      <div class="icon">🏆</div>
+      <h2>Мої нагороди</h2>
+      <div class="number">0</div>
+      <p>Збирай нагороди за свої успіхи.</p>
+    </div>
+
+    <div class="card lessons">
+      <div class="icon">🦊</div>
+      <h2>Мої уроки</h2>
+      <p>Математика з Фоксі</p>
+      <button disabled>Скоро відкриття</button>
+    </div>
+
+    <div class="card homework">
+      <div class="icon">📝</div>
+      <h2>Домашні завдання</h2>
+      <p>Виконуй цікаві завдання.</p>
+      <button disabled>Скоро відкриття</button>
+    </div>
+
+    <div class="card games">
+      <div class="icon">🎮</div>
+      <h2>Навчальні ігри</h2>
+      <p>Грай та розвивай свої здібності!</p>
+      <button disabled>Скоро відкриття</button>
+    </div>
+
+    <div class="card progress">
+      <div class="icon">📊</div>
+      <h2>Мої досягнення</h2>
+      <p>Спостерігай за своїми успіхами.</p>
+      <button disabled>Скоро відкриття</button>
+    </div>
+
+  </div>
+</div>
+
+<footer>
+  SMARTORIA Academy © 2026
+  <p>Кожна дитина — маленький геній!</p>
+</footer>
+
+</body>
+</html>
