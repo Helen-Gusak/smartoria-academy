@@ -260,6 +260,7 @@ import {
     getDoc,
     collection,
     getDocs,
+ updateDoc,
  addDoc,
     query,
     where
@@ -418,8 +419,92 @@ async function loadStudents(teacherId) {
         card.appendChild(p);
       });
 
-      list.appendChild(card);
+      
+const actions = document.createElement("div");
+actions.style.cssText =
+  "display:flex;gap:10px;flex-wrap:wrap;margin-top:15px;";
+
+function addAction(label, color, handler) {
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.textContent = label;
+  btn.style.cssText =
+    "background:" + color +
+    ";color:white;padding:10px 15px;border:0;" +
+    "border-radius:10px;cursor:pointer;";
+
+  btn.onclick = async () => {
+    if (auth.currentUser?.uid !== teacherId) return;
+    btn.disabled = true;
+
+    try {
+      await handler();
+    } catch (error) {
+      alert("Не вдалося зберегти зміни.");
+      console.error(error);
+    } finally {
+      btn.disabled = false;
+    }
+  };
+
+  actions.appendChild(btn);
+}
+
+addAction("✏️ Редагувати", "#6366f1", async () => {
+  const newName = prompt("Ім'я учня:", data.name);
+  if (newName === null || !newName.trim()) return;
+
+  const newAge = prompt("Вік учня:", data.age);
+  if (newAge === null) return;
+
+  const age = Number(newAge);
+
+  if (!Number.isInteger(age) || age < 4 || age > 12) {
+    alert("Вкажіть вік від 4 до 12 років.");
+    return;
+  }
+
+  await updateDoc(student.ref, {
+    name: newName.trim(),
+    age: age
+  });
+
+  location.reload();
+});
+
+addAction("⭐ +1 зірочка", "#e5a000", async () => {
+  const current = await getDoc(student.ref);
+
+  await updateDoc(student.ref, {
+    stars: (current.data().stars ?? 0) + 1
+  });
+
+  location.reload();
+});
+
+addAction(
+  data.status === "archived"
+    ? "♻️ Відновити"
+    : "📦 Архівувати",
+  "#64748b",
+  async () => {
+    if (!confirm("Змінити статус учня?")) return;
+
+    await updateDoc(student.ref, {
+      status: data.status === "archived"
+        ? "active"
+        : "archived"
     });
+
+    location.reload();
+  }
+);
+
+card.appendChild(actions);
+list.appendChild(card);
+});
+
+    
 
   } catch (error) {
     list.textContent = "Не вдалося завантажити учнів.";
