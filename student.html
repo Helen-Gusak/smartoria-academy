@@ -336,6 +336,78 @@ if (
   card.appendChild(fileLink);
 }
 
+if (data.status === "assigned") {
+
+  const upload = document.createElement("input");
+  upload.type = "file";
+  upload.accept = ".pdf,.docx,.jpg,.jpeg,.png,.webp";
+  upload.style.width = "100%";
+  upload.style.marginTop = "15px";
+
+  const sendBtn = document.createElement("button");
+  sendBtn.textContent = "📤 Надіслати роботу";
+
+  sendBtn.style.background = "#22c55e";
+  sendBtn.style.color = "white";
+  sendBtn.style.padding = "12px";
+  sendBtn.style.border = "none";
+  sendBtn.style.borderRadius = "10px";
+  sendBtn.style.width = "100%";
+  sendBtn.style.marginTop = "10px";
+  sendBtn.style.cursor = "pointer";
+
+  sendBtn.onclick = async () => {
+
+    const file = upload.files[0];
+
+    if (!file) {
+      alert("Спочатку прикріпи файл!");
+      return;
+    }
+
+    if (file.size > 200 * 1024) {
+      alert("Файл не повинен перевищувати 200 КБ.");
+      return;
+    }
+
+    if (!/\.(pdf|docx|jpg|jpeg|png|webp)$/i.test(file.name)) {
+      alert("Цей формат файлу не підтримується.");
+      return;
+    }
+
+    sendBtn.disabled = true;
+
+    try {
+
+      const result = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+
+      await updateDoc(item.ref, {
+        submissionFileName: file.name,
+        submissionFileUrl: result,
+        submittedAt: serverTimestamp(),
+        status: "completed"
+      });
+
+      alert("Роботу успішно надіслано!");
+      location.reload();
+
+    } catch (error) {
+      console.error(error);
+      alert("Не вдалося надіслати роботу.");
+      sendBtn.disabled = false;
+    }
+
+  };
+
+  card.appendChild(upload);
+  card.appendChild(sendBtn);
+}
+
 list.appendChild(card);
     });
 
