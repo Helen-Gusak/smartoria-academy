@@ -1,4 +1,3 @@
- 
 <!DOCTYPE html>
 <html lang="uk">
 <head>
@@ -108,6 +107,11 @@ footer {
   padding: 25px;
   color: #777;
 }
+dialog { width: min(540px, 94vw); border: 0; border-radius: 22px; padding: 28px; color: #263354; box-shadow: 0 12px 50px #0003; }
+dialog::backdrop { background: #20243b88; }
+dialog label { display: block; font-weight: bold; margin-top: 12px; }
+dialog textarea { width: 100%; min-height: 110px; padding: 12px; border: 1px solid #d6d6e5; border-radius: 10px; font: inherit; margin-top: 8px; }
+#homeworkError { color: #b42318; }
 </style>
 </head>
 
@@ -243,6 +247,24 @@ footer {
   </section>
 </div>
 
+<dialog id="homeworkDialog">
+  <h2>📝 Призначити домашнє завдання</h2>
+  <p>Учень: <strong id="homeworkStudent"></strong></p>
+  <form id="homeworkForm">
+    <label for="hwTitle">Назва завдання</label>
+    <input id="hwTitle" name="title" required maxlength="200">
+    <label for="hwDescription">Опис завдання</label>
+    <textarea id="hwDescription" name="description" maxlength="10000"></textarea>
+    <label for="hwDate">Дата виконання</label>
+    <input id="hwDate" name="dueDate" type="date" required>
+    <label for="hwFile">📎 Прикріпити файл (необов’язково)</label>
+    <input id="hwFile" name="attachment" type="file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
+    <small>PDF, Word, JPG, PNG — до 500 КБ</small>
+    <p id="homeworkError" role="status"></p>
+    <button type="submit">✓ Призначити завдання</button>
+    <button type="button" onclick="this.closest('dialog').close()" style="background:#64748b">Скасувати</button>
+  </form>
+</dialog>
 <footer>SMARTORIA Academy © 2026</footer>
 
 <script type="module">
@@ -513,39 +535,46 @@ if (data.status === "active" && data.authUid) {
 
   addAction("📝 Призначити ДЗ", "#6755d9", async () => {
 
-    const title = prompt("Назва домашнього завдання:");
-
-    if (!title || !title.trim()) return;
-
-    const description = prompt("Опис завдання:");
-
-    if (description === null) return;
-
-    const dueDate = prompt(
-      "Термін виконання (РРРР-ММ-ДД):"
-    );
-
-    if (!dueDate) return;
-
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(dueDate)) {
-      alert("Вкажіть дату у форматі РРРР-ММ-ДД.");
-      return;
-    }
-
-    if (auth.currentUser?.uid !== teacherId) return;
-
-    await addDoc(collection(db, "homework"), {
-      title: title.trim(),
-      description: description.trim(),
-      studentId: student.id,
-      teacherId: teacherId,
-      fileName: "",
-      fileUrl: "",
-      status: "assigned",
-      dueDate: dueDate
-    });
-
-    alert("Домашнє завдання успішно призначено!");
+    const dialog = document.getElementById("homeworkDialog");
+    const form = document.getElementById("homeworkForm");
+    form.reset();
+    document.getElementById("homeworkStudent").textContent = data.name;
+    document.getElementById("homeworkError").textContent = "";
+    const submit = form.querySelector('button[type="submit"]');
+    form.onsubmit = async (event) => {
+      event.preventDefault();
+      if (auth.currentUser?.uid !== teacherId) return;
+      const title = form.elements.title.value.trim();
+      const description = form.elements.description.value.trim();
+      const dueDate = form.elements.dueDate.value;
+      const file = form.elements.attachment.files[0];
+      const errorBox = document.getElementById("homeworkError");
+      if (!title) { errorBox.textContent = "Введіть назву."; return; }
+      if (file && (file.size > 500 * 1024 || !/\.(pdf|docx?|jpe?g|png)$/i.test(file.name))) {
+        errorBox.textContent = "Оберіть PDF, Word, JPG або PNG до 500 КБ."; return;
+      }
+      submit.disabled = true;
+      errorBox.textContent = "Збереження...";
+      try {
+        const fileUrl = file ? await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        }) : "";
+        if (auth.currentUser?.uid !== teacherId) throw new Error("session-changed");
+        await addDoc(collection(db, "homework"), {
+          title, description, dueDate, studentId: student.id, teacherId,
+          fileName: file ? file.name : "", fileUrl, status: "assigned"
+        });
+        dialog.close();
+        alert("Домашнє завдання успішно призначено!");
+      } catch (error) {
+        console.error(error);
+        errorBox.textContent = "Не вдалося зберегти. Перевірте правила Firestore та з’єднання.";
+      } finally { submit.disabled = false; }
+    };
+    dialog.showModal();
 
   });
 
@@ -627,11 +656,6 @@ document.getElementById("addStudentForm")
     }
   });
 
-
-</script>
-
-</body>
-</html>
 
 </script>
 
