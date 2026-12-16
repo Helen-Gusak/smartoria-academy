@@ -108,11 +108,15 @@ footer {
 
   <form id="studentLoginForm">
 
-    <p>Електронна пошта</p>
+    
+<p>Твій логін</p>
 
-    <input type="email" id="studentEmail"
-    autocomplete="username" required
-    style="width:100%;padding:12px;">
+<input type="text" id="studentEmail"
+placeholder="Введи свій логін"
+autocomplete="username" required
+autocapitalize="none" spellcheck="false"
+style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;">
+
 
     <p>Пароль</p>
 
@@ -257,7 +261,13 @@ const message = document.getElementById("loginMessage");
 loginForm.addEventListener("submit", async (e) => {
   e.preventDefault();
 
-  const email = document.getElementById("studentEmail").value.trim();
+ 
+const login = document.getElementById("studentEmail").value.trim().toLowerCase();
+
+const email = login.includes("@")
+  ? login
+  : login + "@example.com";
+
   const password = document.getElementById("studentPassword").value;
 
   message.textContent = "Завантаження...";
