@@ -175,8 +175,12 @@ footer {
       <option>Англійська мова</option>
     </select>
 
+    <label for="newStudentLogin">Логін (латинські літери та цифри)</label>
+    <input id="newStudentLogin" required pattern="[a-zA-Z0-9]{4,32}" autocomplete="off" placeholder="student003">
+    <label for="newStudentPassword">Тимчасовий пароль (від 12 символів)</label>
+    <input id="newStudentPassword" type="password" required minlength="12" autocomplete="new-password">
     <button type="submit">
-      ➕ Додати учня
+      ➕ Створити акаунт учня
     </button>
   </form>
 
@@ -250,7 +254,10 @@ import {
   getAuth,
   signInWithEmailAndPassword,
   onAuthStateChanged,
-  signOut
+  signOut,
+  initializeAuth,
+  inMemoryPersistence,
+  createUserWithEmailAndPassword
 } from
 "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
 
@@ -279,6 +286,8 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
+const enrollmentApp = initializeApp(firebaseConfig, "enrollment");
+const enrollmentAuth = initializeAuth(enrollmentApp, { persistence: inMemoryPersistence });
 
 const loginBox = document.getElementById("loginBox");
 const dashboard = document.getElementById("dashboard");
@@ -410,7 +419,8 @@ async function loadStudents(teacherId) {
         "Вік: " + (data.age ?? "—"),
         "Курс: " + (data.course || "—"),
         "⭐ Зірочки: " + (data.stars ?? 0),
-        "Статус: " + (data.status || "—")
+        "Статус: " + (data.status || "—"),
+        "Доступ: " + (data.authUid ? "Акаунт прив’язано" : "Акаунт не прив’язано")
       ];
 
       details.forEach((value) => {
@@ -531,10 +541,22 @@ document.getElementById("addStudentForm")
       return;
     }
 
+    const login = document.getElementById("newStudentLogin").value.trim().toLowerCase();
+    const password = document.getElementById("newStudentPassword").value;
+    if (!/^[a-z0-9]{4,32}$/.test(login) || password.length < 12) {
+      alert("Перевірте логін та пароль."); return;
+    }
     if (button) button.disabled = true;
-
+    let created = null;
+    let saved = false;
     try {
+      const profile = await getDoc(doc(db, "teachers", user.uid));
+      if (auth.currentUser?.uid !== user.uid || profile.data()?.role !== "teacher") throw new Error("teacher-required");
+      const credential = await createUserWithEmailAndPassword(enrollmentAuth, login + "@example.com", password);
+      created = credential.user;
+      if (auth.currentUser?.uid !== user.uid) throw new Error("session-changed");
       await addDoc(collection(db, "students"), {
+        authUid: created.uid,
         name: name,
         age: age,
         course: course,
@@ -544,19 +566,32 @@ document.getElementById("addStudentForm")
         teacherId: user.uid
       });
 
+      saved = true;
       form.reset();
       await loadStudents(user.uid);
 
-      alert("Учня успішно додано! 🎉");
+      alert("Учня успішно додано! Логін: " + login);
 
     } catch (error) {
       console.error(error);
-      alert("Не вдалося додати учня.");
+      if (created && !saved) {
+        // Do not delete automatically: a network failure can leave the write outcome uncertain.
+        alert("Акаунт створено, але профіль не підтверджено. Перевірте Authentication і Firestore перед повторною спробою.");
+      } else {
+        alert(error.code === "auth/email-already-in-use" ? "Цей логін уже зайнятий." : "Не вдалося додати учня.");
+      }
     } finally {
+      await signOut(enrollmentAuth).catch(() => {});
+      document.getElementById("newStudentPassword").value = "";
       if (button) button.disabled = false;
     }
   });
 
+
+</script>
+
+</body>
+</html>
 
 </script>
 
