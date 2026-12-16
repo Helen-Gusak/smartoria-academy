@@ -386,12 +386,25 @@ if (data.status === "assigned") {
         reader.readAsDataURL(file);
       });
 
-      await updateDoc(item.ref, {
-        submissionFileName: file.name,
-        submissionFileUrl: result,
-        submittedAt: serverTimestamp(),
-        status: "completed"
-      });
+      const batch = writeBatch(db);
+
+const submissionRef = doc(
+  item.ref,
+  "submissions",
+  user.uid
+);
+
+batch.set(submissionRef, {
+  fileName: file.name,
+  fileUrl: result,
+  submittedAt: serverTimestamp()
+});
+
+batch.update(item.ref, {
+  status: "completed"
+});
+
+await batch.commit();
 
       alert("Роботу успішно надіслано!");
       location.reload();
