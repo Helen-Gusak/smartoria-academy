@@ -186,11 +186,13 @@ style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;">
     </div>
 
     <div class="card homework">
-      <div class="icon">📝</div>
-      <h2>Домашні завдання</h2>
-      <p>Виконуй цікаві завдання.</p>
-      <button disabled>Скоро відкриття</button>
-    </div>
+  <div class="icon">📝</div>
+  <h2>Мої домашні завдання</h2>
+  <p>Виконуй цікаві завдання від учителя!</p>
+  <div id="homeworkList">
+    Завантаження завдань...
+  </div>
+</div>
 
     <div class="card games">
       <div class="icon">🎮</div>
@@ -250,8 +252,79 @@ async function loadStudent(user) {
     return null;
   }
 
-  return snapshot.docs[0].data();
+  return {
+  ...snapshot.docs[0].data(),
+  id: snapshot.docs[0].id
+};
 }
+async function loadHomework(student, user) {
+  const list = document.getElementById("homeworkList");
+
+  list.textContent = "Завантаження завдань...";
+
+  try {
+    const q = query(
+      collection(db, "homework"),
+      where("studentId", "==", student.id),
+      where("teacherId", "==", student.teacherId)
+    );
+
+    const snapshot = await getDocs(q);
+
+    if (auth.currentUser?.uid !== user.uid) return;
+
+    list.replaceChildren();
+
+    if (snapshot.empty) {
+      list.textContent = "Поки немає домашніх завдань.";
+      return;
+    }
+
+    snapshot.forEach((item) => {
+      const data = item.data();
+
+      const card = document.createElement("div");
+
+      card.style.cssText =
+        "background:white;padding:16px;" +
+        "border-radius:15px;margin-top:12px;" +
+        "overflow-wrap:anywhere;";
+
+      const title = document.createElement("h3");
+      title.textContent = "📚 " + data.title;
+
+      const description = document.createElement("p");
+      description.textContent = data.description;
+      description.style.whiteSpace = "pre-wrap";
+
+      const date = document.createElement("p");
+      date.textContent = "📅 Виконати до: " + data.dueDate;
+
+      const status = document.createElement("p");
+
+      const statuses = {
+        assigned: "🟠 До виконання",
+        completed: "🟢 Виконано",
+        checked: "⭐ Перевірено"
+      };
+
+      status.textContent =
+        statuses[data.status] || "Невідомий статус";
+
+      card.append(title, description, date, status);
+      list.appendChild(card);
+    });
+
+  } catch (error) {
+    if (auth.currentUser?.uid !== user.uid) return;
+
+    list.textContent =
+      "Не вдалося завантажити домашні завдання.";
+
+    console.error(error);
+  }
+}
+
 
 const loginForm = document.getElementById("studentLoginForm");
 const loginBox = document.getElementById("studentLogin");
@@ -300,7 +373,7 @@ onAuthStateChanged(auth, async (user) => {
     const greeting = dashboard.querySelector(".welcome h1");
 
 document.getElementById("studentStars").textContent = student.stars ?? 0;
-
+await loadHomework(student, user);
     if (greeting) {
       greeting.textContent = "Привіт, " + student.name + "! 👋";
     }
