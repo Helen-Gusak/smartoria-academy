@@ -311,8 +311,32 @@ async function loadHomework(student, user) {
       status.textContent =
         statuses[data.status] || "Невідомий статус";
 
-      card.append(title, description, date, status);
-      list.appendChild(card);
+     card.append(title, description, date, status);
+
+if (
+  data.fileName &&
+  typeof data.fileUrl === "string" &&
+  /^data:(image\/(png|jpeg|webp)|application\/pdf|application\/vnd.openxmlformats-officedocument.wordprocessingml.document);base64,/i.test(data.fileUrl)
+) {
+  const fileLink = document.createElement("a");
+
+  fileLink.href = data.fileUrl;
+  fileLink.download = data.fileName;
+  fileLink.textContent = "📥 Завантажити файл";
+
+  fileLink.style.display = "block";
+  fileLink.style.marginTop = "15px";
+  fileLink.style.padding = "12px";
+  fileLink.style.background = "#6366f1";
+  fileLink.style.color = "white";
+  fileLink.style.borderRadius = "10px";
+  fileLink.style.textAlign = "center";
+  fileLink.style.textDecoration = "none";
+
+  card.appendChild(fileLink);
+}
+
+list.appendChild(card);
     });
 
   } catch (error) {
