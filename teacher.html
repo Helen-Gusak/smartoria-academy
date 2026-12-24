@@ -199,10 +199,10 @@ footer{padding:20px 0;color:var(--muted);font-size:13px;text-align:center}
   <p>Учень: <strong id="homeworkStudent"></strong></p>
   <form id="homeworkForm">
     <label for="hwKind">Вид домашнього завдання</label>
-    <select id="hwKind" name="kind"><option value="file">Файл / звичайне ДЗ</option><option value="memory">Меморі</option><option value="schulte">Таблиця Шульте</option><option value="mnemo">Мнемотехніка</option></select>
+    <select id="hwKind" name="kind"><option value="file">Файл / звичайне ДЗ</option><option value="memory">Меморі</option><option value="schulte">Таблиця Шульте</option><option value="mnemo">Мнемотехніка</option><option value="reading">Швидкочитання</option></select>
     <div id="hwTrainer" hidden>
       <label for="hwRounds">Кількість вправ</label><select id="hwRounds"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select>
-      <div id="hwMemorySettings" hidden>
+      <div id="rdBox" hidden>Текст<select id="rdBook"></select>Режим<select id="rdMode"><option>Без змін</option><option>Анаграма</option><option>Перемішати слова</option><option>Слова з кінця</option><option>Речення з кінця</option><option>Забрати голосні</option><option>Випадкові прогалини</option><option>Закреслений текст</option><option>Випадковий регістр</option><option>Без пропусків</option><option>Пропустити голосні</option><option>Зникаючий текст</option><option>Заміна букв</option><option>Пропустити літери</option><option>Кодування</option><option>Перевернутий</option><option>Шторка</option></select>Метроном<select id="rdTempo"><option value="0">Вимкнено</option><option value="30">30 BPM</option><option value="35">35 BPM</option><option value="40">40 BPM</option><option value="45">45 BPM</option><option value="50">50 BPM</option><option value="55">55 BPM</option><option value="60">60 BPM</option><option value="65">65 BPM</option><option value="70">70 BPM</option><option value="75">75 BPM</option><option value="80">80 BPM</option><option value="85">85 BPM</option><option value="90">90 BPM</option><option value="95">95 BPM</option><option value="100">100 BPM</option><option value="105">105 BPM</option><option value="110">110 BPM</option><option value="115">115 BPM</option><option value="120">120 BPM</option><option value="125">125 BPM</option><option value="130">130 BPM</option><option value="135">135 BPM</option><option value="140">140 BPM</option><option value="145">145 BPM</option><option value="150">150 BPM</option><option value="155">155 BPM</option><option value="160">160 BPM</option><option value="165">165 BPM</option><option value="170">170 BPM</option><option value="175">175 BPM</option><option value="180">180 BPM</option><option value="185">185 BPM</option><option value="190">190 BPM</option><option value="195">195 BPM</option><option value="200">200 BPM</option><option value="205">205 BPM</option><option value="210">210 BPM</option><option value="215">215 BPM</option><option value="220">220 BPM</option><option value="225">225 BPM</option><option value="230">230 BPM</option><option value="235">235 BPM</option><option value="240">240 BPM</option></select>Висота шторки<input type="range" id="rdH" value="42">Зміщення<input type="range" min="-50" max="50" id="rdO" value="0"></div><div id="hwMemorySettings" hidden>
         <label for="hwMemoryGroup">Знайти однакові</label><select id="hwMemoryGroup"><option value="2">Пари</option><option value="3">Трійки</option></select>
         <label for="hwMemoryCount">Кількість карток</label><select id="hwMemoryCount"></select>
         <label for="hwMemoryPreview">Запам’ятовування</label><select id="hwMemoryPreview"><option value="3">3 секунди</option><option value="4">4 секунди</option><option value="5">5 секунд</option></select>
@@ -381,7 +381,7 @@ document.getElementById("logoutButton")
 });
 
 const hwEl = id => document.getElementById(id);
-const hwNames = {memory:"Меморі",schulte:"Таблиця Шульте",mnemo:"Мнемотехніка"};
+const hwNames = {reading:"Швидкочитання",memory:"Меморі",schulte:"Таблиця Шульте",mnemo:"Мнемотехніка"};
 function hwFillMemoryCount(){
   const group=Number(hwEl("hwMemoryGroup").value);
   const previous=Number(hwEl("hwMemoryCount").value);
@@ -391,7 +391,7 @@ function hwFillMemoryCount(){
 }
 function hwSyncFields(){
   const kind=hwEl("hwKind").value;
-  hwEl("hwTrainer").hidden=kind==="file";
+  hwEl("rdBox").hidden=kind!=="reading";hwEl("hwTrainer").hidden=kind==="file";
   hwEl("hwMemorySettings").hidden=kind!=="memory";
   hwEl("hwSchulteSettings").hidden=kind!=="schulte";
   hwEl("hwMnemoSettings").hidden=kind!=="mnemo";
@@ -404,12 +404,14 @@ function hwSyncFields(){
 }
 function hwTrainerSettings(){
   const game=hwEl("hwKind").value, rounds=Number(hwEl("hwRounds").value);
+  if(game==="reading"){let a=hwEl('rdBook').selectedOptions[0]?.book;return {game,rounds,body:a?.body||'',book:a?.title||'',mode:hwEl('rdMode').selectedIndex,bpm:+hwEl('rdTempo').value,height:+hwEl('rdH').value,offset:+hwEl('rdO').value}}
   if(game==="memory")return {game,rounds,group:Number(hwEl("hwMemoryGroup").value),count:Number(hwEl("hwMemoryCount").value),preview:Number(hwEl("hwMemoryPreview").value),limit:Number(hwEl("hwMemoryLimit").value)};
   if(game==="schulte")return {game,rounds,size:Number(hwEl("hwSchulteSize").value),order:hwEl("hwSchulteOrder").value,mark:hwEl("hwSchulteMark").value};
   if(game==="mnemo")return {game,rounds,size:Number(hwEl("hwMnemoSize").value),mode:hwEl("hwMnemoMode").value,category:hwEl("hwMnemoCategory").value,digits:Number(hwEl("hwMnemoDigits").value),preview:Number(hwEl("hwMnemoPreview").value)};
   return null;
 }
 hwEl("hwKind").addEventListener("change",hwSyncFields);
+hwEl('hwKind').addEventListener('change',async()=>{if(hwEl('hwKind').value!=='reading')return;let l=hwEl('rdBook'),u=auth.currentUser;l.replaceChildren(new Option('Завантаження…'));try{let a=await getDocs(collection(db,'teachers',u.uid,'readingTexts'));if(auth.currentUser!==u)return;l.replaceChildren(new Option('Оберіть текст'));a.forEach(d=>{let x=d.data(),o=new Option(x.title+' · '+x.grade+' клас',d.id);o.book=x;l.add(o)})}catch{l.replaceChildren(new Option('Помилка завантаження'))}});
 hwEl("hwMnemoMode").addEventListener("change",hwSyncFields);
 hwEl("hwMemoryGroup").addEventListener("change",hwFillMemoryCount);
 hwFillMemoryCount();hwSyncFields();
@@ -691,7 +693,7 @@ if (data.status === "active" && data.authUid) {
       const title = form.elements.title.value.trim();
       const description = form.elements.description.value.trim();
       const dueDate = form.elements.dueDate.value;
-      const trainer = hwTrainerSettings();
+      const trainer = hwTrainerSettings();if(trainer?.game==='reading'&&!trainer.body)return alert('Оберіть текст із бібліотеки');
       const file = trainer ? null : form.elements.attachment.files[0];
       const errorBox = document.getElementById("homeworkError");
       if (!title) { errorBox.textContent = "Введіть назву."; return; }
@@ -850,6 +852,7 @@ async function loadHomework(teacherId) {
         p.textContent = value;
         card.append(p);
       }
+      if(h.trainer?.game==='reading'){let a=document.createElement('p');a.textContent=h.trainer.book+' · '+hwEl('rdMode').options[h.trainer.mode].text+' · '+Object.values(h.roundResults||{}).map((v,i)=>`№${i+1}: ${Math.round(v.total*60000/v.durationMs)} слів/хв (${(v.durationMs/1000).toFixed(1)} с)`).join(' · ');card.append(a)}
       if (!h.trainer && ["completed","checked"].includes(h.status) && profile?.authUid) {
         const submissionRef = doc(entry.ref,"submissions",profile.authUid);
         let submission;
