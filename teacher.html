@@ -412,7 +412,7 @@ function hwTrainerSettings(){
   return null;
 }
 hwEl("hwKind").addEventListener("change",hwSyncFields);
-hwEl('hwKind').addEventListener('change',async()=>{if(hwEl('hwKind').value!=='reading')return;let l=hwEl('rdBook'),u=auth.currentUser;l.replaceChildren(new Option('Завантаження…'));try{let a=await getDocs(collection(db,'teachers',u.uid,'readingTexts'));if(auth.currentUser!==u)return;l.replaceChildren(new Option('Оберіть текст'));a.forEach(d=>{let x=d.data(),o=new Option(x.title+' · '+x.grade+' клас',d.id);o.book=x;l.add(o)})}catch{l.replaceChildren(new Option('Помилка завантаження'))}});
+hwEl('hwKind').addEventListener('change',async()=>{if(hwEl('hwKind').value!=='reading')return;let l=hwEl('rdBook'),u=auth.currentUser;l.replaceChildren(new Option('Завантаження…'));try{let a=await getDocs(collection(db,'teachers',u.uid,'readingTexts'));if(auth.currentUser!==u)return;l.replaceChildren(new Option('Оберіть текст'));a.forEach(d=>{let x=d.data(),o=new Option(x.title+' · '+x.grade+' клас · Запитань: '+(x.questions?.length||0),d.id);o.book=x;l.add(o)})}catch{l.replaceChildren(new Option('Помилка завантаження'))}});
 hwEl("hwMnemoMode").addEventListener("change",hwSyncFields);
 hwEl("hwMemoryGroup").addEventListener("change",hwFillMemoryCount);
 hwFillMemoryCount();hwSyncFields();
@@ -712,6 +712,7 @@ if (data.status === "active" && data.authUid) {
         }) : "";
         if (auth.currentUser?.uid !== teacherId) throw new Error("session-changed");
         const hr=doc(collection(db,'homework')),batch=qb(db),questions=trainer?.game==='reading'?hwEl('rdBook').selectedOptions[0].book.questions||[]:[];
+if(trainer?.game==='reading'&&!questions.length&&!confirm('У вибраному тексті немає запитань. Призначити лише читання?'))return;
 if(questions.length){batch.set(doc(hr,'quiz','sheet'),{items:questions.map(({question,answers})=>({question,answers}))});batch.set(doc(hr,'quiz','key'),{key:questions.map(x=>x.correct)})}
 batch.set(hr, {
           title, description, dueDate, studentId: student.id, teacherId,
@@ -719,7 +720,7 @@ batch.set(hr, {
           starAwarded: false,
           ...(trainer ? {trainer, progress: 0} : {})
         });
-        await batch.commit();dialog.close();
+        await batch.commit();if(questions.length)alert('ДЗ збережено. Запитань: '+questions.length);dialog.close();
         alert("Домашнє завдання успішно призначено!");
       } catch (error) {
         console.error(error);
@@ -856,7 +857,7 @@ async function loadHomework(teacherId) {
         card.append(p);
       }
       if(h.trainer?.game==='reading'){let a=document.createElement('p');a.textContent=h.trainer.book+' · '+hwEl('rdMode').options[h.trainer.mode].text+' · '+Object.values(h.roundResults||{}).map((v,i)=>`№${i+1}: ${Math.round(v.total*60000/v.durationMs)} слів/хв (${(v.durationMs/1000).toFixed(1)} с)`).join(' · ');card.append(a)}
-if(h.trainer?.game==='reading'){let btn=document.createElement('button'),out=document.createElement('div');btn.textContent='Спроби тесту';card.append(btn,out);btn.onclick=async()=>{try{const rows=await getDocs(collection(entry.ref,'tries')),key=(await getDoc(doc(entry.ref,'quiz','key'))).data()?.key;out.textContent=rows.empty?'Немає спроб':'';for(let z of rows.docs.map(d=>d.data()).sort((a,b)=>a.at-b.at)){let line=document.createElement('p'),c=key.filter((x,i)=>x===z.picks[i]).length;line.textContent=`${z.at.toDate().toLocaleString('uk')} · ${c}/${key.length} · ${Math.round(c*100/key.length)}% · ${Math.round(z.ms/1000)} с · ${Math.round(z.words*60000/z.ms)} сл/хв`;out.append(line)}}catch{out.textContent='Не вдалося отримати спроби'}}}
+if(h.trainer?.game==='reading'){let btn=document.createElement('button'),out=document.createElement('div');btn.textContent='Спроби тесту';card.append(btn,out);btn.onclick=async()=>{try{const rows=await getDocs(collection(entry.ref,'tries')),key=(await getDoc(doc(entry.ref,'quiz','key'))).data()?.key;out.textContent=rows.empty?(key?.length?'Запитань: '+key.length+' · Немає спроб':'До цього ДЗ тест не прикріплено'):'';for(let z of rows.docs.map(d=>d.data()).sort((a,b)=>a.at-b.at)){let line=document.createElement('p'),c=key.filter((x,i)=>x===z.picks[i]).length;line.textContent=`${z.at.toDate().toLocaleString('uk')} · ${c}/${key.length} · ${Math.round(c*100/key.length)}% · ${Math.round(z.ms/1000)} с · ${Math.round(z.words*60000/z.ms)} сл/хв`;out.append(line)}}catch{out.textContent='Не вдалося отримати спроби'}}}
 
       if (!h.trainer && ["completed","checked"].includes(h.status) && profile?.authUid) {
         const submissionRef = doc(entry.ref,"submissions",profile.authUid);
