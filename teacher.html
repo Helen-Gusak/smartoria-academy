@@ -105,7 +105,7 @@ footer{padding:20px 0;color:var(--muted);font-size:13px;text-align:center}
         <article class="card"><div class="icon">👥</div><h3>Активні учні</h3><div class="number" id="studentCount">—</div><button class="secondary" data-view="students">Переглянути</button></article>
         <article class="card"><div class="icon">⭐</div><h3>Зірочки всіх учнів</h3><div class="number" id="starCount">—</div></article>
         <article class="card"><div class="icon">📝</div><h3>Домашні завдання</h3><p>Призначайте та переглядайте завдання.</p><button data-view="homework">Відкрити</button></article>
-        <article class="card"><div class="icon">🚀</div><h3>Тренажери</h3><p>Практика ментального рахунку.</p><button data-view="trainers">Відкрити</button></article>
+        <article class="card"><div class="icon">🚀</div><h3>Тренажери</h3><p>Космічне меморі й таблиця Шульте.</p><button data-view="trainers">Відкрити</button></article>
       </div>
     </section>
     <section class="view" id="view-students" hidden>
@@ -145,16 +145,13 @@ footer{padding:20px 0;color:var(--muted);font-size:13px;text-align:center}
     </section>
     <section class="view" id="view-trainers" hidden>
       <h1>Тренажери</h1><p class="hint">Вправи для занять і самостійної практики.</p>
-      <div class="panel"><span class="chip">Ментальна арифметика</span><h2>🪐 Ментальний рахунок</h2>
-        <p>Запам'ятовуйте числа, додавайте та віднімайте їх подумки.</p>
-        <p class="hint">Розрядність: 1 · Кількість чисел: 10 · Швидкість: 2 с · Додавання й віднімання</p>
-        <div class="trainer-zone">
-          <div id="trainerStep" class="hint">10 чисел · 2 секунди</div>
-          <div id="numberScreen" class="number-screen">Готові?</div>
-          <div class="trainer-actions"><button id="startTrainer">Почати</button><button id="stopTrainer" class="secondary">Скинути</button></div>
-          <form id="trainerAnswerForm" hidden><label for="trainerAnswer">Ваша відповідь</label><input id="trainerAnswer" type="number" step="1" required><button type="submit">Перевірити</button></form>
-          <p id="trainerResult" role="status"></p>
-        </div>
+      <div class="cards">
+        <article class="card">
+          <div class="icon" aria-hidden="true">🧠</div>
+          <h2>BrainPlanet</h2>
+          <p>Космічне меморі: 8–20 карток, показ 3–5 секунд, пари або трійки. Таблиця Шульте: 3×3, 4×4, 5×5, 6×6.</p>
+          <a class="button" href="logic.html">🚀 Відкрити тренажери</a>
+        </article>
       </div>
     </section>
     <section class="view" id="view-homework" hidden>
@@ -272,7 +269,6 @@ onAuthStateChanged(auth, async (user) => {
   document.getElementById("starCount").textContent = "—";
   document.getElementById("welcome").textContent = "";
   document.getElementById("homeworkDialog").close();
-  resetTrainer();
   showView("overview");
 
   if (!user) return;
@@ -595,7 +591,6 @@ function showView(id) {
     if (b.dataset.view === id) b.setAttribute("aria-current","page");
     else b.removeAttribute("aria-current");
   });
-  if (id !== "trainers") resetTrainer();
   if (id === "homework" && !dashboard.hidden && auth.currentUser) loadHomework(auth.currentUser.uid);
 }
 document.querySelectorAll("[data-view]").forEach(b => b.addEventListener("click", () => showView(b.dataset.view)));
@@ -638,70 +633,6 @@ async function loadHomework(teacherId) {
 }
 document.getElementById("refreshHomework").addEventListener("click", () => {
   if (!dashboard.hidden && auth.currentUser) loadHomework(auth.currentUser.uid);
-});
-
-let trainerTimer = null, sequence = [], sum = 0, index = 0;
-const numberScreen = document.getElementById("numberScreen");
-const answerForm = document.getElementById("trainerAnswerForm");
-const trainerResult = document.getElementById("trainerResult");
-function resetTrainer() {
-  clearTimeout(trainerTimer);
-  trainerTimer = null;
-  sequence = []; sum = 0; index = 0;
-  numberScreen.textContent = "Готові?";
-  document.getElementById("trainerStep").textContent = "10 чисел · 2 секунди";
-  answerForm.hidden = true;
-  answerForm.reset();
-  trainerResult.textContent = "";
-  document.getElementById("startTrainer").disabled = false;
-}
-function randomInt(max) { return 1 + Math.floor(Math.random() * max); }
-function makeSequence() {
-  const seq = [randomInt(9)];
-  let total = seq[0];
-  // Guarantee at least one subtraction; intermediate totals stay nonnegative.
-  const minusIndex = 1 + Math.floor(Math.random() * 9);
-  for (let i=1;i<10;i++) {
-    const minus = total > 0 && (i === minusIndex || Math.random() < .45);
-    let value = minus ? -randomInt(Math.min(total,9)) : randomInt(9);
-    seq.push(value);
-    total += value;
-  }
-  if (!seq.some(v => v < 0)) seq[1] = -Math.min(seq[0],seq[1]);
-  return seq;
-}
-function startTrainer() {
-  resetTrainer();
-  sequence = makeSequence();
-  sum = sequence.reduce((a,b) => a+b,0);
-  document.getElementById("startTrainer").disabled = true;
-  function step() {
-    if (index === sequence.length) {
-      trainerTimer = null;
-      numberScreen.textContent = "?";
-      document.getElementById("trainerStep").textContent = "Введіть результат";
-      answerForm.hidden = false;
-      document.getElementById("trainerAnswer").focus();
-      document.getElementById("startTrainer").disabled = false;
-      return;
-    }
-    const value = sequence[index];
-    numberScreen.textContent = index > 0 && value > 0 ? "+"+value : String(value).replace("-","−");
-    document.getElementById("trainerStep").textContent = (index+1) + " / " + sequence.length;
-    index++;
-    trainerTimer = setTimeout(step,2000);
-  }
-  step();
-}
-document.getElementById("startTrainer").addEventListener("click",startTrainer);
-document.getElementById("stopTrainer").addEventListener("click",resetTrainer);
-answerForm.addEventListener("submit", e => {
-  e.preventDefault();
-  if (answerForm.hidden || !sequence.length) return;
-  const input = document.getElementById("trainerAnswer");
-  if (input.value.trim() === "") return;
-  trainerResult.textContent = Number(input.value) === sum ? "⭐ Правильно! Чудова робота!" : "Правильна відповідь: " + sum + ". Спробуйте ще раз!";
-  answerForm.hidden = true;
 });
 
 </script>
