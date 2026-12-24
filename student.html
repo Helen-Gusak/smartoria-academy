@@ -221,10 +221,23 @@ async function loadHomework(student, user) {
       const statuses = {
         assigned: "🟠 До виконання",
         completed: "🟢 Виконано",
-        checked: "⭐ Перевірено"
+        checked: "✅ Перевірено раніше"
       };
-      status.textContent = statuses[data.status] || "Невідомий статус";
+      status.textContent = data.starAwarded ? "⭐ Виконано — зірочка отримана" : data.status === "completed" && !data.trainer ? "🟢 Надіслано — очікує перевірки" : (statuses[data.status] || "Невідомий статус");
       card.append(title, description, date, status);
+
+      if (data.trainer) {
+        const names={memory:"Меморі",schulte:"Таблиця Шульте",mnemo:"Мнемотехніка"};
+        const details=document.createElement("p");
+        details.textContent=(names[data.trainer.game]||"Тренажер")+" · Вправи: "+(data.progress||0)+" / "+data.trainer.rounds;
+        card.append(details);
+        if (data.status==="assigned"&&!data.starAwarded) {
+          const link=document.createElement("a");link.className="button file-download";link.textContent="🚀 Виконати тренажер";
+          link.href="logic.html?homework="+encodeURIComponent(item.id);card.append(link);
+          const hint=document.createElement("p");hint.textContent="Виконай усі призначені вправи та отримай одну зірочку.";card.append(hint);
+        }
+        list.appendChild(card);return;
+      }
 
       if (
         data.fileName &&

@@ -59,6 +59,10 @@ dialog::backdrop{background:#20243b88}dialog textarea{min-height:110px}
 .chip{display:inline-block;background:#e1f7f5;color:#17645e;padding:5px 12px;border-radius:20px;font-size:13px;font-weight:bold;margin-bottom:12px}
 footer{padding:20px 0;color:var(--muted);font-size:13px;text-align:center}
 @media(max-width:760px){.layout{display:block}.sidebar{height:auto;min-height:0;position:static;padding:14px;gap:12px}.brand{max-width:190px}nav{grid-template-columns:repeat(2,minmax(0,1fr))}.side-bottom{display:flex;align-items:center;justify-content:space-between}.form-grid{grid-template-columns:1fr}.hero{padding:24px}.hero:after{font-size:44px;right:10px}main{padding:20px 14px}.card,.panel,.student-card{padding:16px}}
+#homeworkDialog{max-height:90vh;overflow:auto}
+#homeworkDialog select{width:100%}
+#hwTrainer{padding:12px;background:#f5f2ff;border-radius:12px;margin-bottom:12px}
+#hwRewardHint{font-size:14px;font-weight:bold}
 </style>
 </head>
 <body>
@@ -167,15 +171,39 @@ footer{padding:20px 0;color:var(--muted);font-size:13px;text-align:center}
   <h2>📝 Призначити домашнє завдання</h2>
   <p>Учень: <strong id="homeworkStudent"></strong></p>
   <form id="homeworkForm">
+    <label for="hwKind">Вид домашнього завдання</label>
+    <select id="hwKind" name="kind"><option value="file">Файл / звичайне ДЗ</option><option value="memory">Меморі</option><option value="schulte">Таблиця Шульте</option><option value="mnemo">Мнемотехніка</option></select>
+    <div id="hwTrainer" hidden>
+      <label for="hwRounds">Кількість вправ</label><select id="hwRounds"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select>
+      <div id="hwMemorySettings" hidden>
+        <label for="hwMemoryGroup">Знайти однакові</label><select id="hwMemoryGroup"><option value="2">Пари</option><option value="3">Трійки</option></select>
+        <label for="hwMemoryCount">Кількість карток</label><select id="hwMemoryCount"></select>
+        <label for="hwMemoryPreview">Запам’ятовування</label><select id="hwMemoryPreview"><option value="3">3 секунди</option><option value="4">4 секунди</option><option value="5">5 секунд</option></select>
+        <label for="hwMemoryLimit">Час пошуку</label><select id="hwMemoryLimit"><option value="0">Без обмеження</option><option value="30">30 секунд</option><option value="60">60 секунд</option><option value="90">90 секунд</option></select>
+      </div>
+      <div id="hwSchulteSettings" hidden>
+        <label for="hwSchulteSize">Розмір</label><select id="hwSchulteSize"><option value="3">3 × 3</option><option value="4">4 × 4</option><option value="5" selected>5 × 5</option><option value="6">6 × 6</option></select>
+        <label for="hwSchulteOrder">Порядок</label><select id="hwSchulteOrder"><option value="asc">За зростанням</option><option value="desc">За спаданням</option></select>
+        <label for="hwSchulteMark">Позначення знайдених чисел</label><select id="hwSchulteMark"><option value="yes">Так</option><option value="no">Ні</option></select>
+      </div>
+      <div id="hwMnemoSettings" hidden>
+        <label for="hwMnemoSize">Розмір поля</label><select id="hwMnemoSize"><option value="3">3 × 3</option><option value="4">4 × 4</option><option value="5">5 × 5</option><option value="6">6 × 6</option><option value="7">7 × 7</option><option value="8">8 × 8</option><option value="9">9 × 9</option></select>
+        <label for="hwMnemoMode">Режим</label><select id="hwMnemoMode"><option value="pictures">Малюнки</option><option value="words">Слова</option><option value="numbers">Числа</option><option value="colors">Кольори</option></select>
+        <div id="hwMnemoCategoryBox"><label for="hwMnemoCategory">Тема</label><select id="hwMnemoCategory"><option value="all">Усі теми</option><option value="objects">Предмети та іграшки</option><option value="animals">Тварини</option><option value="food">Їжа</option><option value="nature">Природа</option><option value="transport">Транспорт</option><option value="professions">Професії</option></select></div>
+        <div id="hwMnemoDigitsBox" hidden><label for="hwMnemoDigits">Розрядність</label><select id="hwMnemoDigits"><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option></select></div>
+        <label for="hwMnemoPreview">Час запам’ятовування</label><select id="hwMnemoPreview"><option value="0">Без обмеження</option><option value="3">3 сек.</option><option value="5">5 сек.</option><option value="10">10 сек.</option><option value="15">15 сек.</option><option value="20">20 сек.</option><option value="30">30 сек.</option><option value="60">60 сек.</option><option value="90">90 сек.</option><option value="120">120 сек.</option><option value="180">180 сек.</option></select>
+      </div>
+    </div>
+    <p id="hwRewardHint" class="hint">⭐ Зірочка після перевірки вчителем.</p>
     <label for="hwTitle">Назва завдання</label>
     <input id="hwTitle" name="title" required maxlength="200">
     <label for="hwDescription">Опис завдання</label>
     <textarea id="hwDescription" name="description" maxlength="10000"></textarea>
     <label for="hwDate">Дата виконання</label>
     <input id="hwDate" name="dueDate" type="date" required>
-    <label for="hwFile">📎 Прикріпити файл (необов’язково)</label>
-    <input id="hwFile" name="attachment" type="file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
-    <small>PDF, Word, JPG, PNG — до 500 КБ</small>
+    <div id="hwFileBox"><label for="hwFile">📎 Прикріпити файл (необов’язково)</label>
+    <input id="hwFile" name="attachment" type="file" accept=".pdf,.docx,.jpg,.jpeg,.png,.webp">
+    <small>PDF, DOCX, JPG, PNG, WEBP — до 500 КБ</small></div>
     <p id="homeworkError" role="status"></p>
     <button type="submit">✓ Призначити завдання</button>
     <button type="button" onclick="this.closest('dialog').close()" style="background:#64748b">Скасувати</button>
@@ -206,7 +234,8 @@ import {
  updateDoc,
  addDoc,
     query,
-    where
+    where,
+    runTransaction
 } from
 "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
@@ -314,6 +343,40 @@ document.getElementById("logoutButton")
 .addEventListener("click", async () => {
   await signOut(auth);
 });
+
+const hwEl = id => document.getElementById(id);
+const hwNames = {memory:"Меморі",schulte:"Таблиця Шульте",mnemo:"Мнемотехніка"};
+function hwFillMemoryCount(){
+  const group=Number(hwEl("hwMemoryGroup").value);
+  const previous=Number(hwEl("hwMemoryCount").value);
+  const choices=Array.from({length:13},(_,i)=>i+8).filter(n=>n%group===0);
+  hwEl("hwMemoryCount").replaceChildren(...choices.map(n=>{const option=document.createElement("option");option.value=String(n);option.textContent=String(n);return option;}));
+  hwEl("hwMemoryCount").value=String(choices.includes(previous)?previous:choices[0]);
+}
+function hwSyncFields(){
+  const kind=hwEl("hwKind").value;
+  hwEl("hwTrainer").hidden=kind==="file";
+  hwEl("hwMemorySettings").hidden=kind!=="memory";
+  hwEl("hwSchulteSettings").hidden=kind!=="schulte";
+  hwEl("hwMnemoSettings").hidden=kind!=="mnemo";
+  hwEl("hwMnemoCategoryBox").hidden=hwEl("hwMnemoMode").value!=="pictures";
+  hwEl("hwMnemoDigitsBox").hidden=hwEl("hwMnemoMode").value!=="numbers";
+  hwEl("hwFileBox").hidden=kind!=="file";
+  hwEl("hwFile").disabled=kind!=="file";
+  hwEl("hwRewardHint").textContent=kind==="file"?"⭐ Зірочка після перевірки вчителем.":"⭐ Одна зірочка після всіх успішних вправ.";
+  if(kind!=="file"&&(!hwEl("hwTitle").value.trim()||Object.values(hwNames).includes(hwEl("hwTitle").value)))hwEl("hwTitle").value=hwNames[kind];
+}
+function hwTrainerSettings(){
+  const game=hwEl("hwKind").value, rounds=Number(hwEl("hwRounds").value);
+  if(game==="memory")return {game,rounds,group:Number(hwEl("hwMemoryGroup").value),count:Number(hwEl("hwMemoryCount").value),preview:Number(hwEl("hwMemoryPreview").value),limit:Number(hwEl("hwMemoryLimit").value)};
+  if(game==="schulte")return {game,rounds,size:Number(hwEl("hwSchulteSize").value),order:hwEl("hwSchulteOrder").value,mark:hwEl("hwSchulteMark").value};
+  if(game==="mnemo")return {game,rounds,size:Number(hwEl("hwMnemoSize").value),mode:hwEl("hwMnemoMode").value,category:hwEl("hwMnemoCategory").value,digits:Number(hwEl("hwMnemoDigits").value),preview:Number(hwEl("hwMnemoPreview").value)};
+  return null;
+}
+hwEl("hwKind").addEventListener("change",hwSyncFields);
+hwEl("hwMnemoMode").addEventListener("change",hwSyncFields);
+hwEl("hwMemoryGroup").addEventListener("change",hwFillMemoryCount);
+hwFillMemoryCount();hwSyncFields();
 
 async function loadStudents(teacherId) {
   let list = document.getElementById("studentsList");
@@ -427,10 +490,10 @@ addAction("✏️ Редагувати", "#6366f1", async () => {
 });
 
 addAction("⭐ +1 зірочка", "#e5a000", async () => {
-  const current = await getDoc(student.ref);
-
-  await updateDoc(student.ref, {
-    stars: (current.data().stars ?? 0) + 1
+  await runTransaction(db, async tx => {
+    const current = await tx.get(student.ref);
+    if (!current.exists() || current.data().teacherId !== teacherId) throw new Error("student");
+    tx.update(student.ref, {stars: (current.data().stars ?? 0) + 1});
   });
 
   await loadStudents(teacherId);
@@ -459,7 +522,7 @@ if (data.status === "active" && data.authUid) {
 
     const dialog = document.getElementById("homeworkDialog");
     const form = document.getElementById("homeworkForm");
-    form.reset();
+    form.reset(); hwFillMemoryCount(); hwSyncFields();
     document.getElementById("homeworkStudent").textContent = data.name;
     document.getElementById("homeworkError").textContent = "";
     const submit = form.querySelector('button[type="submit"]');
@@ -469,11 +532,12 @@ if (data.status === "active" && data.authUid) {
       const title = form.elements.title.value.trim();
       const description = form.elements.description.value.trim();
       const dueDate = form.elements.dueDate.value;
-      const file = form.elements.attachment.files[0];
+      const trainer = hwTrainerSettings();
+      const file = trainer ? null : form.elements.attachment.files[0];
       const errorBox = document.getElementById("homeworkError");
       if (!title) { errorBox.textContent = "Введіть назву."; return; }
-      if (file && (file.size > 500 * 1024 || !/\.(pdf|docx?|jpe?g|png)$/i.test(file.name))) {
-        errorBox.textContent = "Оберіть PDF, Word, JPG або PNG до 500 КБ."; return;
+      if (file && (file.size > 500 * 1024 || !/\.(pdf|docx|jpe?g|png|webp)$/i.test(file.name))) {
+        errorBox.textContent = "Оберіть PDF, DOCX, JPG, PNG або WEBP до 500 КБ."; return;
       }
       submit.disabled = true;
       errorBox.textContent = "Збереження...";
@@ -487,7 +551,9 @@ if (data.status === "active" && data.authUid) {
         if (auth.currentUser?.uid !== teacherId) throw new Error("session-changed");
         await addDoc(collection(db, "homework"), {
           title, description, dueDate, studentId: student.id, teacherId,
-          fileName: file ? file.name : "", fileUrl, status: "assigned"
+          fileName: file ? file.name : "", fileUrl, status: "assigned",
+          starAwarded: false,
+          ...(trainer ? {trainer, progress: 0} : {})
         });
         dialog.close();
         alert("Домашнє завдання успішно призначено!");
@@ -592,6 +658,7 @@ function showView(id) {
     else b.removeAttribute("aria-current");
   });
   if (id === "homework" && !dashboard.hidden && auth.currentUser) loadHomework(auth.currentUser.uid);
+  if (["overview","students"].includes(id) && !dashboard.hidden && auth.currentUser) loadStudents(auth.currentUser.uid);
 }
 document.querySelectorAll("[data-view]").forEach(b => b.addEventListener("click", () => showView(b.dataset.view)));
 
@@ -608,7 +675,7 @@ async function loadHomework(teacherId) {
     const students = await getDocs(query(collection(db,"students"),where("teacherId","==",teacherId)));
     if (auth.currentUser?.uid !== teacherId || dashboard.hidden || request !== homeworkRequest) return;
     list.replaceChildren();
-    const names = new Map(students.docs.map(s => [s.id,s.data().name]));
+    const names = new Map(students.docs.map(s => [s.id,s.data()]));
     const statuses = {assigned:"Призначено",completed:"Виконано",checked:"Перевірено"};
     for (const entry of [...snapshot.docs].sort((a,b) => String(a.data().dueDate || "").localeCompare(String(b.data().dueDate || "")))) {
       const h = entry.data();
@@ -617,11 +684,51 @@ async function loadHomework(teacherId) {
       const title = document.createElement("h3");
       title.textContent = h.title || "Завдання";
       card.append(title);
-      for (const value of [names.get(h.studentId) || "Учень", "До: " + (h.dueDate || "—"), statuses[h.status] || h.status || "—", h.description || "", h.fileName ? "📎 " + h.fileName : ""]) {
+      const profile = names.get(h.studentId);
+      for (const value of [profile?.name || "Учень", "До: " + (h.dueDate || "—"), statuses[h.status] || h.status || "—",h.trainer ? (hwNames[h.trainer.game] || "Тренажер")+" · Вправи: "+(h.progress||0)+" / "+h.trainer.rounds : "",h.starAwarded ? "⭐ Зірочка нарахована" : h.status==="checked" ? "Перевірено раніше" : "", h.description || "", h.fileName ? "📎 " + h.fileName : ""]) {
         if (!value) continue;
         const p = document.createElement("p");
         p.textContent = value;
         card.append(p);
+      }
+      if (!h.trainer && ["completed","checked"].includes(h.status) && profile?.authUid) {
+        const submissionRef = doc(entry.ref,"submissions",profile.authUid);
+        let submission;
+        try { submission = await getDoc(submissionRef); }
+        catch(e) { console.error("submission",e); }
+        if (auth.currentUser?.uid !== teacherId || dashboard.hidden || request !== homeworkRequest) return;
+        const work = submission?.data();
+        if (work?.fileName && typeof work.fileUrl==="string" && /^data:(image\/(png|jpeg|webp)|application\/pdf|application\/vnd.openxmlformats-officedocument.wordprocessingml.document);base64,/i.test(work.fileUrl)) {
+          const download=document.createElement("a");download.className="button secondary";download.textContent="📥 Робота учня";download.href=work.fileUrl;download.download=work.fileName;card.append(download);
+          if (h.status==="completed" && !h.starAwarded && profile.status==="active") {
+            const check=document.createElement("button");check.type="button";check.textContent="⭐ Перевірено — дати зірочку";check.style.margin="8px";
+            check.onclick=async()=>{
+              if(auth.currentUser?.uid!==teacherId || !confirm("Підтвердити перевірку і нарахувати одну зірочку?"))return;
+              check.disabled=true;
+              try{
+                const result=await runTransaction(db,async tx=>{
+                  const taskSnap=await tx.get(entry.ref);
+                  if(!taskSnap.exists())throw new Error("missing");
+                  const task=taskSnap.data();
+                  if(task.starAwarded||task.status==="checked")return "already";
+                  if(task.teacherId!==teacherId||task.trainer||task.status!=="completed")throw new Error("wrong task");
+                  const studentRef=doc(db,"students",task.studentId), studentSnap=await tx.get(studentRef);
+                  const student=studentSnap.data();
+                  if(!studentSnap.exists()||student.teacherId!==teacherId||student.status!=="active"||!student.authUid)throw new Error("profile");
+                  const submitted=await tx.get(doc(entry.ref,"submissions",student.authUid));
+                  if(!submitted.exists())throw new Error("not submitted");
+                  tx.update(entry.ref,{status:"checked",starAwarded:true});
+                  tx.update(studentRef,{stars:student.stars+1,lastAwardHomework:entry.id});
+                  return "awarded";
+                });
+                alert(result==="awarded"?"Перевірено! ⭐ Учень отримав зірочку.":"Це завдання вже перевірено.");
+                await loadStudents(teacherId);await loadHomework(teacherId);
+              }catch(error){console.error(error);alert("Не вдалося нарахувати зірочку. Перевірте правила та з’єднання.");check.disabled=false;}
+            };card.append(check);
+          }
+        } else {
+          const p=document.createElement("p");p.textContent="Не вдалося відкрити надісланий файл.";card.append(p);
+        }
       }
       list.append(card);
     }
