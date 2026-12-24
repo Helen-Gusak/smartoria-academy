@@ -4,170 +4,679 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SMARTORIA Academy</title>
+<title>EduPlanet Academy — Планета знань</title>
+
 <style>
-*{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f4f3ff;color:#29264a}
-header{background:#7565dc;color:white;padding:25px 8%;text-align:center}
-header h1{font-size:34px;margin:0}
-header p{font-size:17px}
-nav{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;padding:15px}
-button{border:0;border-radius:14px;padding:12px 20px;background:#7565dc;color:white;font-size:16px;cursor:pointer}
-button:hover{background:#5949c4}
-main{max-width:1000px;margin:auto;padding:20px}
-.hero,.card{background:white;border-radius:22px;padding:25px;margin:15px 0;box-shadow:0 5px 20px #29264a12}
-.hero{text-align:center}
-.heroes{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:15px}
-.character{background:#fff4d9;padding:20px;border-radius:18px;text-align:center}
-.character span{font-size:48px}
-.card h2{color:#6554c9}
-input{padding:12px;border:2px solid #ddd;border-radius:12px;font-size:16px;max-width:100%}
-.answer{display:block;margin:9px 0;background:#eeeaff;color:#29264a;text-align:left;width:100%}
-.answer:hover{background:#ddd5ff}
-#result{font-weight:bold;margin-top:15px}
-footer{text-align:center;padding:25px;color:#777}
+* {box-sizing:border-box}
+
+:root {
+  --purple:#8264df;
+  --navy:#302b63;
+  --turquoise:#39c9cd;
+  --gold:#ffd166;
+  --light:#f5f3ff;
+}
+
+body {
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:var(--light);
+  color:var(--navy);
+}
+
+[hidden] {display:none!important}
+
+header {
+  background:white;
+  padding:20px 6%;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:20px;
+}
+
+.logo {
+  width:280px;
+  max-width:100%;
+}
+
+.login-buttons {
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+}
+
+button,.button {
+  display:inline-block;
+  background:var(--purple);
+  color:white;
+  padding:14px 22px;
+  border:0;
+  border-radius:14px;
+  font-size:16px;
+  font-weight:bold;
+  text-decoration:none;
+  cursor:pointer;
+}
+
+button:hover,.button:hover {
+  background:var(--navy);
+}
+
+.teacher {
+  background:var(--navy);
+}
+
+.hero {
+  position:relative;
+  overflow:hidden;
+  background:
+    radial-gradient(circle at 80% 30%,#8264df,transparent 36%),
+    radial-gradient(circle at 15% 90%,#226e90,transparent 45%),
+    #302b63;
+  color:white;
+  text-align:center;
+  padding:60px 22px;
+  border-radius:0 0 40px 40px;
+}
+
+.hero h1 {
+  font-size:clamp(32px,5vw,52px);
+  margin:15px 0;
+}
+
+.hero p {
+  font-size:19px;
+  line-height:1.6;
+}
+
+.planet {
+  font-size:100px;
+  line-height:1.2;
+}
+
+.gold {
+  background:var(--gold);
+  color:var(--navy);
+}
+
+.gold:hover {
+  background:#ffe6a4;
+  color:var(--navy);
+}
+
+nav {
+  display:flex;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:10px;
+  padding:25px 15px 8px;
+}
+
+nav button {
+  background:white;
+  color:var(--navy);
+}
+
+nav button:hover,
+nav button.active {
+  background:var(--purple);
+  color:white;
+}
+
+main {
+  max-width:1200px;
+  margin:auto;
+  padding:20px;
+}
+
+.section-title {
+  text-align:center;
+  font-size:30px;
+  margin:25px 0 12px;
+}
+
+.subtitle {
+  text-align:center;
+  color:#6e678d;
+  line-height:1.5;
+  margin-bottom:30px;
+}
+
+.planets {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:20px;
+}
+
+.planet-card {
+  background:white;
+  border-radius:24px;
+  padding:25px;
+  text-align:center;
+  box-shadow:0 6px 24px #302b6310;
+}
+
+.planet-card span {
+  display:block;
+  font-size:64px;
+  margin-bottom:14px;
+}
+
+.planet-card h3 {
+  font-size:21px;
+  margin:8px 0;
+}
+
+.planet-card p {
+  line-height:1.5;
+}
+
+.math {background:#fff0ce}
+.mental {background:#e9e2ff}
+.reading {background:#dff7f5}
+.brain {background:#ffe6f0}
+.logic {background:#dce9ff}
+.english {background:#e3f5dc}
+.junior {background:#ffe6d6}
+
+.card {
+  background:white;
+  border-radius:24px;
+  padding:30px;
+  margin:20px 0;
+  box-shadow:0 6px 24px #302b6310;
+}
+
+.card h2 {
+  color:#6554c9;
+}
+
+input {
+  width:100%;
+  max-width:350px;
+  padding:14px;
+  border:2px solid #e2dbfa;
+  border-radius:12px;
+  font-size:16px;
+}
+
+.answer {
+  display:block;
+  width:100%;
+  margin:12px 0;
+  background:#eeeaff;
+  color:var(--navy);
+  text-align:left;
+}
+
+.answer:hover {
+  background:#e0d5ff;
+  color:var(--navy);
+}
+
+.answer:disabled {
+  opacity:.7;
+  cursor:default;
+}
+
+#question {
+  font-size:26px;
+  font-weight:bold;
+  margin:25px 0;
+}
+
+#result,#lessonResult,#welcome {
+  font-weight:bold;
+  line-height:1.5;
+}
+
+footer {
+  text-align:center;
+  background:var(--navy);
+  color:white;
+  padding:30px 20px;
+  margin-top:30px;
+  line-height:1.7;
+}
+
+@media(max-width:600px) {
+  header {
+    justify-content:center;
+  }
+
+  .login-buttons {
+    justify-content:center;
+  }
+
+  .planet {
+    font-size:75px;
+  }
+
+  .hero {
+    padding:35px 20px;
+  }
+
+  .planets {
+    grid-template-columns:1fr;
+  }
+}
 </style>
 </head>
+
 <body>
+
 <header>
-<h1>⭐ SMARTORIA Academy</h1>
-<p>Навчайся. Думай. Відкривай!</p>
+  <div>
+    <img src="logo.png"
+         class="logo"
+         alt="EduPlanet Academy"
+         onload="document.getElementById('logoFallback').hidden=true"
+         onerror="this.hidden=true">
+
+    <h2 id="logoFallback">
+      🌍 EduPlanet Academy
+    </h2>
+  </div>
+
+  <div class="login-buttons">
+    <a class="button teacher" href="teacher.html">
+      👩‍🏫 Кабінет учителя
+    </a>
+
+    <a class="button" href="student.html">
+      🚀 Кабінет учня
+    </a>
+  </div>
 </header>
 
+<div class="hero">
+
+  <div class="planet">🪐</div>
+
+  <h1>Твоя планета знань та відкриттів</h1>
+
+  <p>
+    Подорожуй. Навчайся. Досліджуй.<br>
+    Відкривай нові можливості разом з EduPlanet Academy!
+  </p>
+
+  <button class="gold"
+          onclick="show('test')">
+    🚀 Почати пригоду
+  </button>
+
+</div>
+
 <nav>
-<button onclick="show('home')">Головна</button>
-<button onclick="show('courses')">Напрями</button>
-<button onclick="show('test')">Діагностика</button>
-<button onclick="show('lesson')">Урок з Фоксі</button>
+  <button data-page="home"
+          onclick="show('home')">
+    🏠 Головна
+  </button>
+
+  <button data-page="courses"
+          onclick="show('courses')">
+    🪐 Планети знань
+  </button>
+
+  <button data-page="test"
+          onclick="show('test')">
+    🧠 Діагностика
+  </button>
+
+  <button data-page="lesson"
+          onclick="show('lesson')">
+    🦊 Урок з Фоксі
+  </button>
 </nav>
 
 <main>
-<section id="home">
-<div class="hero">
-<h2>Привіт! Ми раді тебе бачити! 🌈</h2>
-<p>Ласкаво просимо у світ цікавих відкриттів.</p>
-<p>Тут навчання перетворюється на захопливу пригоду!</p>
-<input id="student" placeholder="Як тебе звати?">
-<br><br>
-<button onclick="welcome()">Почати пригоду!</button>
-<p id="welcome"></p>
-</div>
 
-<div class="card">
-<h2>Обери свій світ знань</h2>
-<div class="heroes">
-<div class="character"><span>🦊</span><h3>Фоксі</h3><p>Математика</p></div>
-<div class="character"><span>🦉</span><h3>Мудрик</h3><p>Ментальна арифметика</p></div>
-<div class="character"><span>🐰</span><h3>Букві</h3><p>Читання</p></div>
-<div class="character"><span>🤖</span><h3>Лінго</h3><p>Мови</p></div>
-</div>
-</div>
+<section id="home">
+
+  <h2 class="section-title">
+    Обери свою планету!
+  </h2>
+
+  <p class="subtitle">
+    Кожна планета — новий світ знань.
+  </p>
+
+  <div class="planets">
+
+    <div class="planet-card math">
+      <span>🦊</span>
+      <h3>MathPlanet</h3>
+      <p>Математика з Фоксі</p>
+      <button onclick="show('lesson')">
+        Спробувати
+      </button>
+    </div>
+
+    <div class="planet-card mental">
+      <span>🧮</span>
+      <h3>MentalPlanet</h3>
+      <p>Ментальна арифметика</p>
+      <p>Готуємо тренажери</p>
+    </div>
+
+    <div class="planet-card reading">
+      <span>📚</span>
+      <h3>ReadPlanet</h3>
+      <p>Читання та швидкочитання</p>
+      <p>Готуємо тренажери</p>
+    </div>
+
+    <div class="planet-card brain">
+      <span>🧠</span>
+      <h3>BrainPlanet</h3>
+      <p>Пам'ять та увага</p>
+      <p>Готуємо тренажери</p>
+    </div>
+
+    <div class="planet-card logic">
+      <span>🧩</span>
+      <h3>LogicPlanet</h3>
+      <p>Логічне мислення</p>
+      <p>Готуємо тренажери</p>
+    </div>
+
+    <div class="planet-card english">
+      <span>🤖</span>
+      <h3>EnglishPlanet</h3>
+      <p>Англійська мова</p>
+      <p>Готуємо тренажери</p>
+    </div>
+
+    <div class="planet-card junior">
+      <span>🎨</span>
+      <h3>JuniorPlanet</h3>
+      <p>Підготовка до школи</p>
+      <p>Готуємо тренажери</p>
+    </div>
+
+  </div>
+
+  <div class="card" style="text-align:center">
+
+    <h2>🌟 Готовий до космічної подорожі?</h2>
+
+    <input id="student"
+           aria-label="Твоє ім'я"
+           placeholder="Як тебе звати?">
+
+    <br><br>
+
+    <button onclick="welcome()">
+      Почати пригоду!
+    </button>
+
+    <p id="welcome" role="status"></p>
+
+  </div>
+
 </section>
 
 <section id="courses" hidden>
-<div class="card">
-<h2>Наші навчальні напрями 📚</h2>
-<h3>🦊 Математика з Фоксі</h3>
-<p>Числа, приклади, задачі та логіка.</p>
-<h3>🦉 Ментальна арифметика</h3>
-<p>Розвиваємо увагу, пам'ять і швидкість мислення.</p>
-<h3>🐰 Читання</h3>
-<p>Вчимося читати легко та із задоволенням.</p>
-<h3>🤖 Мови</h3>
-<p>Відкриваємо світ нових слів.</p>
-</div>
+
+  <div class="card">
+    <h2>🪐 Наші навчальні планети</h2>
+
+    <h3>🦊 MathPlanet</h3>
+    <p>Числа, приклади, задачі, дроби та рівняння.</p>
+
+    <h3>🧮 MentalPlanet</h3>
+    <p>Абакус, флеш-картки та ментальний рахунок.</p>
+
+    <h3>📚 ReadPlanet</h3>
+    <p>Читання, таблиці Шульте та робота з текстами.</p>
+
+    <h3>🧠 BrainPlanet</h3>
+    <p>Вправи для розвитку пам'яті та уваги.</p>
+
+    <h3>🧩 LogicPlanet</h3>
+    <p>Головоломки, закономірності та логічні задачі.</p>
+
+    <h3>🤖 EnglishPlanet</h3>
+    <p>Англійська мова через інтерактивні вправи.</p>
+
+    <h3>🎨 JuniorPlanet</h3>
+    <p>Розвивальні завдання та підготовка до школи.</p>
+
+    <button onclick="show('home')">
+      ← До планет
+    </button>
+  </div>
+
 </section>
 
 <section id="test" hidden>
-<div class="card">
-<h2>🧠 Мінідіагностика з математики</h2>
-<p>Обери правильну відповідь.</p>
-<div id="question"></div>
-<div id="answers"></div>
-<p id="result"></p>
-<button onclick="nextQuestion()">Наступне завдання</button>
-</div>
+
+  <div class="card">
+
+    <h2>🧠 Мінідіагностика з математики</h2>
+
+    <p>Обери правильну відповідь.</p>
+
+    <p id="testProgress"></p>
+
+    <div id="question"></div>
+    <div id="answers"></div>
+    <p id="result" role="status"></p>
+
+    <button id="nextButton"
+            onclick="nextQuestion()">
+      Наступне завдання
+    </button>
+
+  </div>
+
 </section>
 
 <section id="lesson" hidden>
-<div class="card">
-<h2>🦊 Урок 1. Знайомство з числами</h2>
-<p>Привіт! Я Фоксі. Сьогодні ми навчимося знаходити пропущені числа.</p>
-<h3>Продовж ряд:</h3>
-<p style="font-size:25px">2, 4, 6, __, 10</p>
-<button class="answer" onclick="checkLesson(8)">8</button>
-<button class="answer" onclick="checkLesson(7)">7</button>
-<button class="answer" onclick="checkLesson(9)">9</button>
-<p id="lessonResult"></p>
-</div>
+
+  <div class="card">
+
+    <h2>🦊 Урок 1. Знайомство з числами</h2>
+
+    <p>
+      Привіт! Я Фоксі.
+      Сьогодні ми навчимося знаходити пропущені числа.
+    </p>
+
+    <h3>Продовж ряд:</h3>
+
+    <p style="font-size:32px;text-align:center">
+      2, 4, 6, __, 10
+    </p>
+
+    <button class="answer"
+            onclick="checkLesson(8)">8</button>
+
+    <button class="answer"
+            onclick="checkLesson(7)">7</button>
+
+    <button class="answer"
+            onclick="checkLesson(9)">9</button>
+
+    <p id="lessonResult" role="status"></p>
+
+  </div>
+
 </section>
+
 </main>
 
-<footer>SMARTORIA Academy © 2026<br>Навчайся. Думай. Відкривай! ⭐</footer>
+<footer>
+  <strong>🌍 EduPlanet Academy © 2026</strong>
+  <br>
+  Маленькі кроки до великих відкриттів!
+</footer>
 
 <script>
-function show(id){
-['home','courses','test','lesson'].forEach(x=>{
-document.getElementById(x).hidden=x!==id;
-});
+
+function show(id) {
+
+  ['home','courses','test','lesson'].forEach(x=>{
+    document.getElementById(x).hidden=x!==id;
+  });
+
+  document.querySelectorAll('nav button').forEach(button=>{
+    button.classList.toggle('active',button.dataset.page===id);
+  });
+
+  if(id!=='home'){
+    document.querySelector('nav').scrollIntoView({
+      behavior:'smooth'
+    });
+  }
 }
+
 function welcome(){
-let name=document.getElementById('student').value.trim();
-document.getElementById('welcome').textContent=
-name?'Вітаємо, '+name+'! Твоя пригода починається! ⭐':'Напиши своє ім’я!';
+
+  const name=document.getElementById('student').value.trim();
+
+  document.getElementById('welcome').textContent=
+
+    name
+    ? 'Вітаємо, '+name+'! Твоя космічна пригода починається! ⭐'
+    : 'Напиши своє ім’я!';
+
 }
-let questions=[
-{q:'Скільки буде 5 + 3?',a:[6,8,9],c:8},
-{q:'Яке число йде після 19?',a:[18,20,21],c:20},
-{q:'Скільки буде 10 - 4?',a:[5,6,7],c:6},
-{q:'Яке число більше: 12 чи 9?',a:[9,12,10],c:12},
-{q:'Скільки буде 2 × 3?',a:[5,6,8],c:6}
+
+const questions=[
+  {q:'Скільки буде 5 + 3?',a:[6,8,9],c:8},
+  {q:'Яке число йде після 19?',a:[18,20,21],c:20},
+  {q:'Скільки буде 10 − 4?',a:[5,6,7],c:6},
+  {q:'Яке число більше: 12 чи 9?',a:[9,12,10],c:12},
+  {q:'Скільки буде 2 × 3?',a:[5,6,8],c:6}
 ];
-let current=0,score=0,answered=false;
+
+let current=0;
+let score=0;
+let answered=false;
+let finished=false;
+
 function renderQuestion(){
-answered=false;
-let q=questions[current];
-document.getElementById('question').textContent=q.q;
-document.getElementById('answers').innerHTML='';
-q.a.forEach(n=>{
-let b=document.createElement('button');
-b.className='answer';
-b.textContent=n;
-b.onclick=()=>answer(n);
-document.getElementById('answers').appendChild(b);
-});
-document.getElementById('result').textContent='';
+
+  answered=false;
+
+  const q=questions[current];
+
+  document.getElementById('testProgress').textContent=
+    'Завдання '+(current+1)+' із '+questions.length;
+
+  document.getElementById('question').textContent=q.q;
+
+  const answers=document.getElementById('answers');
+
+  answers.replaceChildren();
+
+  q.a.forEach(n=>{
+
+    const b=document.createElement('button');
+
+    b.className='answer';
+    b.textContent=n;
+    b.onclick=()=>answer(n);
+
+    answers.appendChild(b);
+
+  });
+
+  document.getElementById('result').textContent='';
+
+  document.getElementById('nextButton').textContent=
+    'Наступне завдання';
+
 }
+
 function answer(n){
-if(answered)return;
-answered=true;
-if(n===questions[current].c){
-score++;
-document.getElementById('result').textContent='Правильно! Молодець! ⭐';
-}else{
-document.getElementById('result').textContent='Спробуй ще раз наступного разу! 💛';
+
+  if(answered||finished)return;
+
+  answered=true;
+
+  document.querySelectorAll('#answers button').forEach(b=>{
+    b.disabled=true;
+  });
+
+  if(n===questions[current].c){
+
+    score++;
+
+    document.getElementById('result').textContent=
+      'Правильно! Чудова робота! ⭐';
+
+  } else {
+
+    document.getElementById('result').textContent=
+      'Правильна відповідь: '+questions[current].c;
+
+  }
+
 }
-}
+
 function nextQuestion(){
-if(!answered){
-document.getElementById('result').textContent='Спочатку обери відповідь!';
-return;
+
+  if(finished){
+
+    current=0;
+    score=0;
+    finished=false;
+    renderQuestion();
+    return;
+
+  }
+
+  if(!answered){
+
+    document.getElementById('result').textContent=
+      'Спочатку обери відповідь!';
+
+    return;
+
+  }
+
+  current++;
+
+  if(current>=questions.length){
+
+    finished=true;
+
+    document.getElementById('question').textContent=
+      '🎉 Діагностику завершено!';
+
+    document.getElementById('answers').replaceChildren();
+
+    document.getElementById('result').textContent=
+      'Твій результат: '+score+' із '+questions.length+'.';
+
+    document.getElementById('nextButton').textContent=
+      'Спробувати ще раз';
+
+    return;
+  }
+
+  renderQuestion();
+
 }
-current++;
-if(current>=questions.length){
-document.getElementById('question').textContent='Діагностику завершено!';
-document.getElementById('answers').innerHTML='';
-document.getElementById('result').textContent='Твій результат: '+score+' із 5. Дякуємо за участь! ⭐';
-current=0;score=0;answered=true;
-return;
-}
-renderQuestion();
-}
+
 function checkLesson(n){
-document.getElementById('lessonResult').textContent=
-n===8?'Чудово! Правильна відповідь! 🦊⭐':'Подумай ще: числа збільшуються на 2.';
+
+  document.getElementById('lessonResult').textContent=
+
+    n===8
+    ? 'Чудово! Правильна відповідь! 🦊⭐'
+    : 'Подумай ще: числа збільшуються на 2.';
+
 }
+
 renderQuestion();
+show('home');
+
 </script>
+
 </body>
 </html>
