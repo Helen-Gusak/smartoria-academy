@@ -272,6 +272,7 @@ import {
     runTransaction
 } from
 "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+import {writeBatch as qb} from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyBK5KPt1_UthdWuWK5aaR9NhG3ZZ24Q6UQ",
@@ -710,13 +711,15 @@ if (data.status === "active" && data.authUid) {
           reader.readAsDataURL(file);
         }) : "";
         if (auth.currentUser?.uid !== teacherId) throw new Error("session-changed");
-        await addDoc(collection(db, "homework"), {
+        const hr=doc(collection(db,'homework')),batch=qb(db),questions=trainer?.game==='reading'?hwEl('rdBook').selectedOptions[0].book.questions||[]:[];
+if(questions.length){batch.set(doc(hr,'quiz','sheet'),{items:questions.map(({question,answers})=>({question,answers}))});batch.set(doc(hr,'quiz','key'),{key:questions.map(x=>x.correct)})}
+batch.set(hr, {
           title, description, dueDate, studentId: student.id, teacherId,
           fileName: file ? file.name : "", fileUrl, status: "assigned",
           starAwarded: false,
           ...(trainer ? {trainer, progress: 0} : {})
         });
-        dialog.close();
+        await batch.commit();dialog.close();
         alert("Домашнє завдання успішно призначено!");
       } catch (error) {
         console.error(error);
@@ -853,6 +856,8 @@ async function loadHomework(teacherId) {
         card.append(p);
       }
       if(h.trainer?.game==='reading'){let a=document.createElement('p');a.textContent=h.trainer.book+' · '+hwEl('rdMode').options[h.trainer.mode].text+' · '+Object.values(h.roundResults||{}).map((v,i)=>`№${i+1}: ${Math.round(v.total*60000/v.durationMs)} слів/хв (${(v.durationMs/1000).toFixed(1)} с)`).join(' · ');card.append(a)}
+if(h.trainer?.game==='reading'){let btn=document.createElement('button'),out=document.createElement('div');btn.textContent='Спроби тесту';card.append(btn,out);btn.onclick=async()=>{try{const rows=await getDocs(collection(entry.ref,'tries')),key=(await getDoc(doc(entry.ref,'quiz','key'))).data()?.key;out.textContent=rows.empty?'Немає спроб':'';for(let z of rows.docs.map(d=>d.data()).sort((a,b)=>a.at-b.at)){let line=document.createElement('p'),c=key.filter((x,i)=>x===z.picks[i]).length;line.textContent=`${z.at.toDate().toLocaleString('uk')} · ${c}/${key.length} · ${Math.round(c*100/key.length)}% · ${Math.round(z.ms/1000)} с · ${Math.round(z.words*60000/z.ms)} сл/хв`;out.append(line)}}catch{out.textContent='Не вдалося отримати спроби'}}}
+
       if (!h.trainer && ["completed","checked"].includes(h.status) && profile?.authUid) {
         const submissionRef = doc(entry.ref,"submissions",profile.authUid);
         let submission;
