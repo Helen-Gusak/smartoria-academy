@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>EduPlanet Academy — Кабінет учня</title>
+<script>try{if(localStorage.getItem('eduLang')==='2')location.replace('student-ru.html'+location.search+location.hash)}catch{}</script><title>EduPlanet Academy — Кабінет учня</title>
 <style>
 *{box-sizing:border-box}
 :root{--ink:#302954;--muted:#686680;--purple:#7659d6;--navy:#302b63;--gold:#ffda7b;--bg:#f6f4ff;--border:#e8e3f6}
@@ -78,7 +78,7 @@ footer{text-align:center;color:var(--muted);padding:26px 16px;font-size:14px}
 #progressSection{scroll-margin-top:20px}
 </style>
 </head>
-<body>
+<body><div style="text-align:right;padding:8px"><button type="button" style="background:#57389c;color:white;border:none;border-radius:18px;padding:9px 16px;cursor:pointer" onclick="try{localStorage.setItem('eduLang',2)}catch{}location.href='student-ru.html'+location.search+location.hash">🌐 Русский</button></div>
 <section id="studentLogin" class="login">
   <img class="logo" src="logo.png" alt="EduPlanet Academy">
   <h1>🚀 Вхід до кабінету</h1>

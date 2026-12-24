@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduPlanet Academy — Кабинет ученика</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#302954;--muted:#686680;--purple:#7659d6;--navy:#302b63;--gold:#ffda7b;--bg:#f6f4ff;--border:#e8e3f6}
+html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.5 Arial,sans-serif;background:var(--bg);color:var(--ink)}
+h1,h2,h3,p{margin-top:0}h1{font-size:clamp(28px,4.4vw,42px);line-height:1.15}h2{font-size:22px;line-height:1.25}h3{font-size:18px}
+a{color:var(--purple)}
+button,input{font:inherit}
+button,.button{padding:12px 18px;display:inline-block;text-decoration:none;border:none;border-radius:12px;background:var(--purple);color:white;font-weight:bold;cursor:pointer}
+button:hover:not(:disabled),.button:hover{filter:brightness(.94)}
+button:disabled{background:#e5e1ed;color:#625d75;cursor:not-allowed;font-size:14px}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #10aaa8;outline-offset:4px}
+input{width:100%;padding:13px 14px;border-radius:11px;border:1px solid #d9d5e8;margin:6px 0 15px;color:var(--ink);background:white}
+label{display:block;font-size:14px;font-weight:bold}
+.logo{width:100%;max-width:255px;height:auto;display:block;object-fit:contain}
+.login{width:calc(100% - 32px);max-width:440px;margin:clamp(24px,9vh,80px) auto;background:white;border:1px solid var(--border);padding:32px;border-radius:28px;box-shadow:0 20px 65px #302b6310}
+.login .logo{margin:0 auto 28px}.login h1{font-size:27px}.login p{color:var(--muted)}
+.login button{width:100%;margin-top:8px}.login #loginMessage{min-height:24px;color:#a7213d;margin:12px 0}
+.login .back-home{font-size:14px;text-decoration:none}
+header{background:#fff;border-bottom:1px solid var(--border)}
+.topbar{max-width:1260px;margin:auto;min-height:90px;padding:18px clamp(16px,4vw,40px);display:flex;align-items:center;justify-content:space-between;gap:20px}
+.topbar .logo{width:clamp(175px,23vw,248px)}
+.top-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.quiet-button{background:#eee9fc;color:#4c398a}
+.logout{background:#302b63}
+.container{max-width:1260px;margin:auto;padding:28px clamp(16px,4vw,40px)}
+.welcome{background:linear-gradient(120deg,#303b76,#6650ae 74%,#8264df);color:white;border-radius:26px;padding:clamp(24px,4.5vw,46px);min-height:228px;display:grid;grid-template-columns:minmax(0,1fr) 160px;align-items:center;gap:10px;overflow:hidden;position:relative}
+.welcome h1{margin-bottom:14px}.welcome p{color:#f5f0ff;max-width:530px;margin-bottom:20px}
+.welcome .button{background:var(--gold);color:#362951}
+.planet{font-size:clamp(80px,12vw,128px);text-align:center;position:relative;line-height:1.2;isolation:isolate}
+.planet:before,.planet:after{content:"✦";color:#ffdb83;position:absolute;font-size:24px}
+.planet:before{left:3%;top:-4%}.planet:after{right:8%;bottom:-2%;font-size:16px}
+.section-heading{margin:30px 0 16px;font-size:25px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.card{padding:23px;border-radius:22px;border:1px solid var(--border);box-shadow:0 5px 16px #32285306;min-width:0}
+.card h2{margin-bottom:10px}.card p{color:#5c5574;margin-bottom:16px}
+.icon{font-size:38px;line-height:1.2;margin-bottom:13px}
+.number{font-size:39px;font-weight:800;line-height:1.1;margin-bottom:8px;font-variant-numeric:tabular-nums}
+.stars{background:#fff2ce}.stars .number{color:#875400}
+.awards{background:#eee5ff}.awards .number{color:#6042b3}
+.lessons{background:#e2f1ff}
+.games{background:#dff6f1}
+.progress{background:#ffeaf0}
+.homework{background:#fff;margin-top:18px;padding:clamp(18px,3vw,30px);scroll-margin-top:20px}
+.homework-head{display:flex;gap:16px;align-items:center;margin-bottom:15px}
+.homework-head .icon{background:#eee9fc;border-radius:15px;padding:10px;line-height:1;margin-bottom:0}
+.homework-head h2,.homework-head p{margin-bottom:0}.homework-head p{font-size:14px;color:var(--muted)}
+#homeworkList{color:var(--muted);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px}
+.homework-item{background:#f9f7ff;border:1px solid var(--border);border-radius:17px;padding:19px;min-width:0;overflow-wrap:anywhere;color:var(--ink)}
+.homework-item p{white-space:normal;margin:8px 0;color:var(--ink)}
+.homework-item h3{margin-bottom:10px;color:#503a99}
+.homework-item .status{font-weight:bold;margin:13px 0}
+.homework-item input[type=file]{margin:10px 0 0;padding:9px;font-size:14px}
+.homework-item .file-download,.homework-item .send-work{width:100%;text-align:center;margin-top:10px;font-size:15px}
+.homework-item .send-work{background:#16766c}
+footer{text-align:center;color:var(--muted);padding:26px 16px;font-size:14px}
+@media(max-width:800px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.topbar{flex-wrap:wrap;gap:12px}.top-actions{width:100%}.top-actions .button,.top-actions button{font-size:14px;flex:1;text-align:center;padding:10px}.welcome{grid-template-columns:1fr;padding:24px}.planet{grid-row:1;justify-self:start;font-size:62px}.welcome h1{font-size:30px}.cards{grid-template-columns:1fr;gap:12px}.card{padding:20px}.login{padding:24px}.container{padding-top:18px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+.progress-summary,.progress-records,.progress-badges{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:10px;margin:12px 0 20px}
+.progress-stat,.progress-record,.progress-badge,.progress-item{background:#f6f2ff;border:1px solid #e6e1f4;border-radius:14px;padding:14px;min-width:0;overflow-wrap:anywhere}
+.progress-stat strong{display:block;color:#6042b3;font-size:24px;line-height:1.2}.progress-stat span,.progress-badge span{display:block;font-size:13px;color:#686680;margin-top:5px}
+.progress-records{grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
+.progress-record p,.progress-item p{margin:6px 0;font-size:14px;color:#514b6a}
+.progress-badge{background:#faf8fd}.progress-badge.earned{background:#fff2cb;border-color:#f1d88d}
+.progress-item{background:#fff;margin-bottom:8px}.progress-item>div{display:flex;gap:4px 15px;justify-content:space-between;flex-wrap:wrap}
+.progress-item>div span,.progress-note{font-size:13px;color:#66627b}.progress-note{margin:12px 0}
+.progress-history{margin:12px 0}.progress-history button{margin-top:6px}
+.progress-root select{display:block;font:inherit;width:100%;max-width:320px;margin:5px 0 10px;padding:9px;border:1px solid #ded7ec;border-radius:10px;background:white;color:#302954}
+
+#progressSection{scroll-margin-top:20px}
+</style>
+</head>
+<body><div style="text-align:right;padding:8px"><button type="button" style="background:#57389c;color:white;border:none;border-radius:18px;padding:9px 16px;cursor:pointer" onclick="try{localStorage.setItem('eduLang',1)}catch{}location.href='student.html'+location.search+location.hash">🌐 Українська</button></div>
+<section id="studentLogin" class="login">
+  <img class="logo" src="logo.png" alt="EduPlanet Academy">
+  <h1>🚀 Вход в кабинет</h1>
+  <p>Войди, чтобы продолжить путешествие по планете знаний.</p>
+  <form id="studentLoginForm">
+    <label for="studentEmail">Твой логин</label>
+    <input type="text" id="studentEmail" placeholder="Введи свой логин" autocomplete="username" required autocapitalize="none" spellcheck="false">
+    <label for="studentPassword">Пароль</label>
+    <input type="password" id="studentPassword" placeholder="Введи пароль" autocomplete="current-password" required>
+    <button type="submit">🚀 Войти</button>
+    <p id="loginMessage" role="status"></p>
+  </form>
+  <a class="back-home" href="index.html">← На главную</a>
+</section>
+
+<div id="studentDashboard" style="display:none;">
+  <header>
+    <div class="topbar">
+      <a href="index.html"><img class="logo" src="logo.png" alt="EduPlanet Academy"></a>
+      <div class="top-actions">
+        <a class="button quiet-button" href="index.html">🏠 На главную</a>
+        <button type="button" id="studentLogout" class="logout">Выйти</button>
+      </div>
+    </div>
+  </header>
+  <main class="container">
+    <div class="welcome">
+      <div>
+        <h1>Добро пожаловать! 👋</h1>
+        <p>Твоя планета знаний ждёт новых открытий. Готов к учебному приключению?</p>
+        <a class="button" href="#homeworkSection">📝 Мои домашние задания</a>
+      </div>
+      <div class="planet" aria-hidden="true">🪐</div>
+    </div>
+    <h2 class="section-heading">Моя планета знаний</h2>
+    <div class="cards">
+      <div class="card stars">
+        <div class="icon" aria-hidden="true">⭐</div>
+        <h2>Мои звёздочки</h2>
+        <div class="number" id="studentStars">0</div>
+        <p style="margin-bottom:0">Звёздочки за твои успехи в учёбе.</p>
+      </div>
+      <div class="card awards">
+        <div class="icon" aria-hidden="true">🏆</div>
+        <h2>Мои награды</h2>
+        <p>Собирай медали за выполненные тренировки.</p>
+        <a class="button" href="#progressSection">Мои медали</a>
+      </div>
+      <div class="card lessons">
+        <div class="icon" aria-hidden="true">🦊</div>
+        <h2>Мои уроки</h2>
+        <p>Открывай новое вместе с Фокси и друзьями.</p>
+        <button disabled>Скоро открытие</button>
+      </div>
+      <div class="card games">
+        <div class="icon" aria-hidden="true">🧠</div>
+        <h2>BrainPlanet — тренажёры</h2>
+        <p>Космическое мемори и таблица Шульте. Тренируй память и внимание!</p>
+        <a class="button" href="logic.html">🚀 Начать тренировку</a>
+      </div>
+      <div class="card progress">
+        <div class="icon" aria-hidden="true">📊</div>
+        <h2>Мои достижения</h2>
+        <p>Смотри историю тренировок и свои рекорды.</p>
+        <a class="button" href="#progressSection">Мои результаты</a>
+      </div>
+      <div class="card" style="background:#fff5e8">
+        <div class="icon" aria-hidden="true">📝</div>
+        <h2>Домашние задания</h2>
+        <p>Смотри задания учителя и отправляй выполненные работы.</p>
+        <a class="button" href="#homeworkSection">Открыть задания</a>
+      </div>
+    </div>
+    <section class="card homework" id="homeworkSection">
+      <div class="homework-head">
+        <div class="icon" aria-hidden="true">📚</div>
+        <div><h2>Мои домашние задания</h2><p>Задания от твоего учителя</p></div>
+      </div>
+      <div id="homeworkList" aria-live="polite">Загрузка заданий...</div>
+    </section>
+    <section class="card homework" id="progressSection">
+      <div class="homework-head"><div class="icon" aria-hidden="true">🏆</div><div><h2>Мои достижения</h2><p>Медали, личные результаты и история</p></div></div>
+      <div id="studentProgress" class="progress-root" aria-live="polite">Загрузка результатов…</div>
+    </section>
+  </main>
+  <footer>EduPlanet Academy © 2026</footer>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+import { getFirestore, collection, query, where, getDocs, writeBatch, doc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBK5KPt1_UthdWuWK5aaR9NhG3ZZ24Q6UQ",
+  authDomain: "smartoria-academy.firebaseapp.com",
+  projectId: "smartoria-academy",
+  storageBucket: "smartoria-academy.firebasestorage.app",
+  messagingSenderId: "721644349399",
+  appId: "1:721644349399:web:3b0c80a5689fee1cbb0d92"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+async function loadStudent(user) {
+  const q = query(
+    collection(db, "students"),
+    where("authUid", "==", user.uid),
+    where("status", "==", "active")
+  );
+  const snapshot = await getDocs(q);
+  if (snapshot.size !== 1) return null;
+  return {
+    ...snapshot.docs[0].data(),
+    id: snapshot.docs[0].id
+  };
+}
+
+
+const progressNames={memory:"Мемори",schulte:"Таблица Шульте",mnemo:"Мнемотехника"};
+function progressSettings(t){
+  if(t.game==="memory")return t.count+" карточек · "+(t.group===2?"пары":"тройки")+" · показ "+t.preview+" с"+(t.limit?" · поиск "+t.limit+" с":" · без ограничения");
+  if(t.game==="schulte")return t.size+"×"+t.size+" · "+(t.order==="asc"?"возрастание":"убывание")+" · "+(t.mark==="yes"?"с отметками":"без отметок");
+  const modes={pictures:"рисунки",words:"слова",numbers:"числа",colors:"цвета"};
+  const categories={all:"все темы",objects:"предметы",animals:"животные",food:"еда",nature:"природа",transport:"транспорт",professions:"профессии"};
+  return t.size+"×"+t.size+" · "+(modes[t.mode]||t.mode)+(t.mode==="pictures"?" · "+(categories[t.category]||t.category):t.mode==="numbers"?" · "+t.digits+" разр.":"")+" · "+(t.preview?"показ "+t.preview+" с":"без ограничения");
+}
+function progressKey(t){
+  return JSON.stringify([t.game,...(t.game==="memory"?[t.count,t.group,t.preview,t.limit]:t.game==="schulte"?[t.size,t.order,t.mark]:[t.size,t.mode,t.mode==="pictures"?t.category:null,t.mode==="numbers"?t.digits:null,t.preview])]);
+}
+function progressText(tag,content,cls){
+  const el=document.createElement(tag);if(cls)el.className=cls;el.textContent=content;return el;
+}
+function progressSeconds(ms){
+  if(!Number.isFinite(ms))return "—";
+  return (ms/1000).toLocaleString("uk-UA",{minimumFractionDigits:1,maximumFractionDigits:1})+" с";
+}
+function progressRecords(tasks){
+  const rows=[];
+  tasks.forEach(h=>{
+    if(!h.trainer||!progressNames[h.trainer.game])return;
+    for(let i=1;i<=Math.min(5,Number(h.progress)||0);i++){
+      const result=h.roundResults?.["r"+i];
+      if(!result||!Number.isFinite(result.durationMs)||!Number.isFinite(result.correct)||!Number.isFinite(result.total)||!Number.isFinite(result.mistakes))continue;
+      const at=result.at?.toDate?.();
+      if(!(at instanceof Date)||!Number.isFinite(at.getTime()))continue;
+      rows.push({...result,at,round:i,trainer:h.trainer,title:h.title||progressNames[h.trainer.game]});
+    }
+  });
+  return rows.sort((a,b)=>b.at-a.at);
+}
+function renderProgress(root,tasks,stars,studentMode=false){
+  const rows=progressRecords(tasks);
+  const completed=tasks.filter(h=>["completed","checked"].includes(h.status)).length;
+  const trainerRounds=tasks.reduce((sum,h)=>sum+(h.trainer?Number(h.progress)||0:0),0);
+  root.replaceChildren();
+  const summary=document.createElement("div");summary.className="progress-summary";
+  for(const [value,label] of [[stars??0,"⭐ Звёздочки"],[completed,"Завершённые ДЗ"],[rows.length,"Сохранённые упражнения"],[rows.reduce((sum,r)=>sum+r.mistakes,0),"Ошибки в записях"]]){
+    const tile=document.createElement("div");tile.className="progress-stat";
+    tile.append(progressText("strong",String(value)),progressText("span",label));summary.append(tile);
+  }
+  root.append(summary);
+  if(studentMode){
+    const badges=document.createElement("div");badges.className="progress-badges";
+    for(const [min,icon,name] of [[1,"🚀","Первый полёт"],[5,"🪐","Исследователь планет"],[10,"🌟","Покоритель звёзд"]]){
+      const tile=document.createElement("div");tile.className="progress-badge"+(rows.length>=min?" earned":"");
+      tile.append(progressText("strong",icon+" "+name),progressText("span",rows.length>=min?"Получено":Math.min(rows.length,min)+" / "+min+" упражнений"));badges.append(tile);
+    }
+    root.append(progressText("h3","Космические медали"),badges);
+  }
+  if(trainerRounds>rows.length)root.append(progressText("p","Упражнения без сохранённых показателей: "+(trainerRounds-rows.length)+". Раньше время и ошибки не записывались.", "progress-note"));
+  if(!rows.length){root.append(progressText("p","История появится после первой новой тренировки по ДЗ.","progress-note"));return;}
+  const groups=new Map();
+  rows.forEach(r=>{const key=progressKey(r.trainer);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(r);});
+  root.append(progressText("h3","Личные результаты"));
+  const bestBox=document.createElement("div");bestBox.className="progress-records";
+  for(const same of groups.values()){
+    const newest=same[0];
+    const best=[...same].sort((a,b)=>a.mistakes-b.mistakes||a.durationMs-b.durationMs)[0];
+    const card=document.createElement("article");card.className="progress-record";
+    card.append(progressText("strong",progressNames[newest.trainer.game]),progressText("p",progressSettings(newest.trainer)),progressText("p","Лучшее упражнение: "+progressSeconds(best.durationMs)+" · ошибки: "+best.mistakes));
+    if(same.length>1){
+      const prev=same[1], delta=newest.durationMs-prev.durationMs;
+      const accuracyDelta=newest.mistakes-prev.mistakes;
+      const compare=accuracyDelta===0?"Время: "+(delta===0?"без изменений":progressSeconds(Math.abs(delta))+(delta<0?" быстрее":" дольше")):accuracyDelta<0?"Меньше ошибок: "+Math.abs(accuracyDelta):"Ошибок больше: "+accuracyDelta;
+      card.append(progressText("p","Последняя попытка по сравнению с предыдущей: "+compare,"progress-note"));
+    }
+    bestBox.append(card);
+  }
+  root.append(bestBox,progressText("h3","История тренировок"));
+  const label=progressText("label","Тренажёр");const select=document.createElement("select");
+  label.append(select);
+  for(const [value,name] of [["all","Все"],...Object.entries(progressNames)]){
+    const option=document.createElement("option");option.value=value;option.textContent=name;select.append(option);
+  }
+  root.append(label);
+  const history=document.createElement("div");history.className="progress-history";root.append(history);
+  let visible=20;
+  function showHistory(){
+    history.replaceChildren();
+    const filtered=rows.filter(r=>select.value==="all"||r.trainer.game===select.value);
+    if(!filtered.length){history.append(progressText("p","Для этого тренажёра пока нет записей."));return;}
+    for(const r of filtered.slice(0,visible)){
+      const row=document.createElement("article");row.className="progress-item";
+      const head=document.createElement("div");head.append(progressText("strong",progressNames[r.trainer.game]),progressText("span",r.at.toLocaleString("uk-UA",{dateStyle:"short",timeStyle:"short",timeZone:"Europe/Kyiv"})));
+      row.append(head,progressText("p",progressSettings(r.trainer)),progressText("p","Упражнение "+r.round+" · "+progressSeconds(r.durationMs)+" · правильно: "+r.correct+"/"+r.total+" · ошибки: "+r.mistakes+(r.trainer.game==="mnemo"?" · запоминание: "+progressSeconds(r.memorizeMs):"")));
+      history.append(row);
+    }
+    if(filtered.length>visible){
+      const more=progressText("button","Показать ещё");more.type="button";more.onclick=()=>{visible+=20;showHistory();};history.append(more);
+    }
+  }
+  select.addEventListener("change",()=>{visible=20;showHistory();});showHistory();
+  root.append(progressText("p","Данные поступают из браузера ученика. В истории — зачтённые упражнения из ДЗ без свободных тренировок. Рекорды сравниваются только при одинаковых настройках.","progress-note"));
+}
+
+async function loadHomework(student, user) {
+  const list = document.getElementById("homeworkList");
+  list.textContent = "Загрузка заданий...";
+
+  try {
+    const q = query(
+      collection(db, "homework"),
+      where("studentId", "==", student.id),
+      where("teacherId", "==", student.teacherId)
+    );
+    const snapshot = await getDocs(q);
+    if (auth.currentUser?.uid !== user.uid) return;
+    list.replaceChildren();
+    renderProgress(document.getElementById("studentProgress"),snapshot.docs.map(d=>d.data()),student.stars,true);
+
+    if (snapshot.empty) {
+      list.textContent = "Пока нет домашних заданий.";
+      return;
+    }
+
+    snapshot.forEach((item) => {
+      const data = item.data();
+      const card = document.createElement("article");
+      card.className = "homework-item";
+
+      const title = document.createElement("h3");
+      title.textContent = "📚 " + data.title;
+
+      const description = document.createElement("p");
+      description.textContent = data.description;
+      description.style.whiteSpace = "pre-wrap";
+
+      const date = document.createElement("p");
+      date.textContent = "📅 Выполнить до: " + data.dueDate;
+
+      const status = document.createElement("p");
+      status.className = "status";
+      const statuses = {
+        assigned: "🟠 К выполнению",
+        completed: "🟢 Выполнено",
+        checked: "✅ Проверено ранее"
+      };
+      status.textContent = data.starAwarded ? "⭐ Выполнено — звёздочка получена" : data.status === "completed" && !data.trainer ? "🟢 Отправлено — ожидает проверки" : (statuses[data.status] || "Неизвестный статус");
+      card.append(title, description, date, status);
+
+      if (data.trainer) {
+        const names={reading:"Скорочтение",memory:"Мемори",schulte:"Таблица Шульте",mnemo:"Мнемотехника"};
+        const details=document.createElement("p");
+        details.textContent=(names[data.trainer.game]||"Тренажёр")+" · Упражнения: "+(data.progress||0)+" / "+data.trainer.rounds;
+        card.append(details);
+        if (data.status==="assigned"&&!data.starAwarded) {
+          const link=document.createElement("a");link.className="button file-download";link.textContent="🚀 Открыть тренажёр";
+          link.href=(data.trainer.game==="reading"?"reading-ru.html":"logic.html")+"?homework="+encodeURIComponent(item.id);card.append(link);
+          const hint=document.createElement("p");hint.textContent="Выполни все назначенные упражнения и получи одну звёздочку.";card.append(hint);
+        }
+        list.appendChild(card);return;
+      }
+
+      if (
+        data.fileName &&
+        typeof data.fileUrl === "string" &&
+        /^data:(image\/(png|jpeg|webp)|application\/pdf|application\/vnd.openxmlformats-officedocument.wordprocessingml.document);base64,/i.test(data.fileUrl)
+      ) {
+        const fileLink = document.createElement("a");
+        fileLink.href = data.fileUrl;
+        fileLink.download = data.fileName;
+        fileLink.textContent = "📥 Скачать файл";
+        fileLink.className = "button file-download";
+        card.appendChild(fileLink);
+      }
+
+      if (data.status === "assigned") {
+        const upload = document.createElement("input");
+        upload.type = "file";
+        upload.accept = ".pdf,.docx,.jpg,.jpeg,.png,.webp";
+        upload.setAttribute("aria-label", "Прикрепить выполненное задание");
+
+        const sendBtn = document.createElement("button");
+        sendBtn.type = "button";
+        sendBtn.textContent = "📤 Отправить работу";
+        sendBtn.className = "send-work";
+
+        sendBtn.onclick = async () => {
+          if (auth.currentUser?.uid !== user.uid) return;
+          const file = upload.files[0];
+
+          if (!file) {
+            alert("Сначала прикрепи файл!");
+            return;
+          }
+          if (file.size > 200 * 1024) {
+            alert("Размер файла не должен превышать 200 КБ.");
+            return;
+          }
+          if (!/\.(pdf|docx|jpg|jpeg|png|webp)$/i.test(file.name)) {
+            alert("Этот формат файла не поддерживается.");
+            return;
+          }
+
+          sendBtn.disabled = true;
+
+          try {
+            const result = await new Promise((resolve, reject) => {
+              const reader = new FileReader();
+              reader.onload = () => resolve(reader.result);
+              reader.onerror = reject;
+              reader.readAsDataURL(file);
+            });
+
+            if (auth.currentUser?.uid !== user.uid) return;
+            const batch = writeBatch(db);
+            const submissionRef = doc(item.ref, "submissions", user.uid);
+            batch.set(submissionRef, {
+              fileName: file.name,
+              fileUrl: result,
+              submittedAt: serverTimestamp()
+            });
+            batch.update(item.ref, { status: "completed" });
+            await batch.commit();
+            alert("Работа успешно отправлена!");
+            location.reload();
+          } catch (error) {
+            console.error(error);
+            alert("Не удалось отправить работу.");
+            sendBtn.disabled = false;
+          }
+        };
+
+        card.appendChild(upload);
+        card.appendChild(sendBtn);
+      }
+      list.appendChild(card);
+    });
+  } catch (error) {
+    if (auth.currentUser?.uid !== user.uid) return;
+    list.textContent = "Не удалось загрузить домашние задания.";
+    document.getElementById("studentProgress").textContent="Не удалось загрузить результаты.";
+    console.error(error);
+  }
+}
+
+const loginForm = document.getElementById("studentLoginForm");
+const loginBox = document.getElementById("studentLogin");
+const dashboard = document.getElementById("studentDashboard");
+const message = document.getElementById("loginMessage");
+
+loginForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const login = document.getElementById("studentEmail").value.trim().toLowerCase();
+  const email = login.includes("@") ? login : login + "@example.com";
+  const password = document.getElementById("studentPassword").value;
+  const submit = loginForm.querySelector("button[type=submit]");
+  submit.disabled = true;
+  message.textContent = "Загрузка...";
+  try {
+    await signInWithEmailAndPassword(auth, email, password);
+    document.getElementById("studentPassword").value = "";
+  } catch (error) {
+    message.textContent = "Не удалось войти. Проверь логин и пароль.";
+  } finally {
+    submit.disabled = false;
+  }
+});
+
+onAuthStateChanged(auth, async (user) => {
+  dashboard.style.display = "none";
+  loginBox.style.display = "block";
+  document.getElementById("homeworkList").textContent = "Загрузка заданий...";
+  document.getElementById("studentStars").textContent = "0";
+  document.getElementById("studentProgress").textContent="Загрузка результатов…";
+  dashboard.querySelector(".welcome h1").textContent = "Добро пожаловать! 👋";
+  if (!user) return;
+
+  try {
+    const student = await loadStudent(user);
+    if (auth.currentUser?.uid !== user.uid) return;
+
+    if (!student) {
+      await signOut(auth);
+      message.textContent = "Профиль ученика не найден.";
+      return;
+    }
+
+    dashboard.querySelector(".welcome h1").textContent = "Привет, " + student.name + "! 👋";
+    document.getElementById("studentStars").textContent = student.stars ?? 0;
+    message.textContent = "";
+    loginBox.style.display = "none";
+    dashboard.style.display = "block";
+    await loadHomework(student, user);
+  } catch (error) {
+    if (auth.currentUser?.uid !== user.uid) return;
+    message.textContent = "Ошибка загрузки профиля.";
+    console.error(error);
+  }
+});
+
+document.getElementById("studentLogout").addEventListener("click", async () => {
+  try {
+    await signOut(auth);
+    window.location.reload();
+  } catch (error) {
+    alert("Не удалось выйти. Попробуй ещё раз.");
+  }
+});
+</script>
+</body>
+</html>
