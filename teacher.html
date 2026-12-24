@@ -76,6 +76,13 @@ footer{padding:20px 0;color:var(--muted);font-size:13px;text-align:center}
 .progress-root select{display:block;font:inherit;width:100%;max-width:320px;margin:5px 0 10px;padding:9px;border:1px solid #ded7ec;border-radius:10px;background:white;color:#302954}
 
 #progressDialog{width:min(980px,94vw)}
+
+.parent-report-options{background:#f5f1ff;border:1px solid #ded5f2;border-radius:16px;padding:16px;margin:0 0 16px}
+.parent-report-options h3{margin-bottom:3px}.parent-report-options .progress-note{margin:5px 0 10px}
+.parent-report-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.parent-report-form select{max-width:none}.parent-report-form textarea{min-height:75px}
+@media(max-width:580px){.parent-report-fields{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
@@ -515,6 +522,196 @@ function renderProgress(root,tasks,stars,studentMode=false){
   root.append(progressText("p","Показники надходять із браузера учня. В історії — успішно зараховані вправи з ДЗ, без вільних тренувань. Рекорди порівнюються лише за однакових налаштувань.","progress-note"));
 }
 
+/* Parent report: read-only, in-browser print/PDF preview. */
+const reportCopy = {
+  uk: {
+    locale:"uk-UA",title:"Звіт про успішність",student:"Учень / учениця",course:"Навчальний напрям",period:"Період",all:"За весь час",from:"від",to:"до",generated:"Сформовано",
+    print:"Зберегти PDF / друк",close:"Закрити",loading:"Завантаження результатів…",error:"Не вдалося сформувати звіт. Спробуйте ще раз.",cancelled:"Формування звіту скасовано.",
+    stars:"Зірочки за весь час",done:"Виконано / перевірено ДЗ",assigned:"ДЗ у вибраному періоді",exercises:"Збережені вправи · логіка",
+    dueNote:"Домашні завдання враховано за датою, до якої їх потрібно виконати. Статус актуальний на момент звіту. Результати вправ і тестів — за фактичною датою їх виконання.",
+    noDue:"Без дати",notDue:"Завдання без дати не включено до вибраного періоду.",
+    reading:"Швидкочитання",speed:"Швидкість читання",wpm:"слів/хв",understanding:"Розуміння тексту",last:"Останній результат",best:"Найвищий результат",records:"Записів",recent:"На графіку — останні 12 записів. У таблиці наведено всі записи за період.",noData:"Поки немає збережених результатів за цей період.",
+    date:"Дата",text:"Текст",result:"Результат",mode:"Режим",correct:"Правильно",noQuiz:"Дані окремих тестів недоступні; показано лише доступні результати.",
+    logic:"Логіка, пам’ять та увага",game:"Тренажер",settings:"Налаштування",rounds:"Вправи",duration:"Час",errors:"Помилки",memoTime:"Запам’ятовування",
+    logicNote:"Показано лише збережені результати зарахованих вправ із домашніх завдань. Раніші вправи могли не зберегти показники. Різні налаштування, тексти та режими читання не є прямим порівнянням складності.",
+    homework:"Домашні завдання",task:"Завдання",deadline:"Виконати до",status:"Статус",reward:"Зірочка",yes:"Так",no:"Ні",file:"Файл / звичайне ДЗ",assignedStatus:"Призначено",completedStatus:"Виконано",checkedStatus:"Перевірено",
+    achievements:"Досягнення учня",notes:"Коментар учителя",emptyNotes:"Коментар не додано.",private:"Індивідуальний звіт для родини. Не призначений для публічного поширення.",
+    memory:"Меморі",schulte:"Таблиця Шульте",mnemo:"Мнемотехніка",cards:"карток",pairs:"пари",triples:"трійки",preview:"показ",limit:"пошук",unlimited:"без обмеження",ascending:"зростання",descending:"спадання",marked:"з позначками",unmarked:"без позначок",pictures:"малюнки",words:"слова",numbers:"числа",colors:"кольори",objects:"предмети",animals:"тварини",food:"їжа",nature:"природа",transport:"транспорт",professions:"професії",categories:"усі теми",digits:"розр.",sec:"с",
+    modes:["Без змін","Анаграма","Перемішані слова","Слова з кінця","Речення з кінця","Без голосних","Випадкові прогалини","Закреслений текст","Випадковий регістр","Без пропусків","Пропущені голосні","Зникаючий текст","Заміна букв","Пропущені літери","Кодування","Перевернутий текст","Шторка"]
+  },
+  ru: {
+    locale:"ru-RU",title:"Отчёт об успеваемости",student:"Ученик / ученица",course:"Направление обучения",period:"Период",all:"За всё время",from:"с",to:"по",generated:"Сформировано",
+    print:"Сохранить PDF / печать",close:"Закрыть",loading:"Загрузка результатов…",error:"Не удалось сформировать отчёт. Попробуйте ещё раз.",cancelled:"Формирование отчёта отменено.",
+    stars:"Звёздочки за всё время",done:"Выполнено / проверено ДЗ",assigned:"ДЗ за выбранный период",exercises:"Сохранённые упражнения · логика",
+    dueNote:"Домашние задания учтены по сроку выполнения. Статус актуален на момент отчёта. Результаты упражнений и тестов — по фактической дате выполнения.",
+    noDue:"Без даты",notDue:"Задания без даты не включены в выбранный период.",
+    reading:"Скорочтение",speed:"Скорость чтения",wpm:"слов/мин",understanding:"Понимание текста",last:"Последний результат",best:"Наивысший результат",records:"Записей",recent:"На графике — последние 12 записей. В таблице приведены все записи за период.",noData:"Пока нет сохранённых результатов за этот период.",
+    date:"Дата",text:"Текст",result:"Результат",mode:"Режим",correct:"Правильно",noQuiz:"Данные отдельных тестов недоступны; показаны только доступные результаты.",
+    logic:"Логика, память и внимание",game:"Тренажёр",settings:"Настройки",rounds:"Упражнения",duration:"Время",errors:"Ошибки",memoTime:"Запоминание",
+    logicNote:"Показаны только сохранённые результаты зачтённых упражнений из домашних заданий. Показатели более ранних упражнений могли не сохраниться. Разные настройки, тексты и режимы чтения не являются прямым сравнением сложности.",
+    homework:"Домашние задания",task:"Задание",deadline:"Выполнить до",status:"Статус",reward:"Звёздочка",yes:"Да",no:"Нет",file:"Файл / обычное ДЗ",assignedStatus:"Назначено",completedStatus:"Выполнено",checkedStatus:"Проверено",
+    achievements:"Достижения ученика",notes:"Комментарий учителя",emptyNotes:"Комментарий не добавлен.",private:"Индивидуальный отчёт для семьи. Не предназначен для публичного распространения.",
+    memory:"Мемори",schulte:"Таблица Шульте",mnemo:"Мнемотехника",cards:"карточек",pairs:"пары",triples:"тройки",preview:"показ",limit:"поиск",unlimited:"без ограничения",ascending:"возрастание",descending:"убывание",marked:"с отметками",unmarked:"без отметок",pictures:"картинки",words:"слова",numbers:"числа",colors:"цвета",objects:"предметы",animals:"животные",food:"еда",nature:"природа",transport:"транспорт",professions:"профессии",categories:"все темы",digits:"разр.",sec:"с",
+    modes:["Без изменений","Анаграмма","Перемешанные слова","Слова с конца","Предложения с конца","Без гласных","Случайные пробелы","Зачёркнутый текст","Случайный регистр","Без пробелов","Пропущенные гласные","Исчезающий текст","Замена букв","Пропущенные буквы","Кодирование","Перевёрнутый текст","Шторка"]
+  }
+};
+const reportDayFormatter=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Kyiv",year:"numeric",month:"2-digit",day:"2-digit"});
+function reportDateKey(date){
+  const p=Object.fromEntries(reportDayFormatter.formatToParts(date).map(v=>[v.type,v.value]));
+  return p.year+"-"+p.month+"-"+p.day;
+}
+function reportValidDate(v){const x=v?.toDate?.();return x instanceof Date&&Number.isFinite(+x)?x:null;}
+function reportInPeriod(day,from,to){return !from&&!to||Boolean(day&&(!from||day>=from)&&(!to||day<=to));}
+function reportSettings(t,L){
+  if(t.game==="memory")return [t.count+" "+L.cards,t.group===2?L.pairs:L.triples,L.preview+" "+t.preview+" "+L.sec,t.limit?L.limit+" "+t.limit+" "+L.sec:L.unlimited].join(" · ");
+  if(t.game==="schulte")return [t.size+"×"+t.size,t.order==="asc"?L.ascending:L.descending,t.mark==="yes"?L.marked:L.unmarked].join(" · ");
+  return [t.size+"×"+t.size,L[t.mode]||t.mode,t.mode==="pictures"?(t.category==="all"?L.categories:(L[t.category]||t.category)):t.mode==="numbers"?t.digits+" "+L.digits:"",t.preview?L.preview+" "+t.preview+" "+L.sec:L.unlimited].filter(Boolean).join(" · ");
+}
+async function reportGather(student,docs,from,to,active){
+  const tasks=docs.map(d=>d.data());
+  const dates=day=>reportInPeriod(day,from,to);
+  const rounds=progressRecords(tasks).filter(r=>dates(reportDateKey(r.at)));
+  const speeds=[],scores=[];let errors=0;
+  for(const entry of docs){
+    if(!active())return null;
+    const h=entry.data();if(h.trainer?.game!=="reading")continue;
+    for(const r of Object.values(h.roundResults||{})){
+      const t=reportValidDate(r.at);
+      if(t&&dates(reportDateKey(t))&&Number.isFinite(r.total)&&r.total>0&&Number.isFinite(r.durationMs)&&r.durationMs>0){
+        speeds.push({t,book:h.trainer.book||h.title||"—",mode:h.trainer.mode,v:Math.round(r.total*60000/r.durationMs)});
+      }
+    }
+    try{
+      const attempts=await getDocs(collection(entry.ref,"tries"));
+      if(!active())return null;
+      const rows=attempts.docs.map(d=>d.data()).map(z=>({...z,t:reportValidDate(z.at)})).filter(z=>z.t&&dates(reportDateKey(z.t)));
+      if(!rows.length)continue;
+      const key=(await getDoc(doc(entry.ref,"quiz","key"))).data()?.key;
+      if(!active())return null;
+      if(!Array.isArray(key)||!key.length){errors++;continue;}
+      for(const a of rows){
+        if(!Array.isArray(a.picks)||a.picks.length!==key.length){errors++;continue;}
+        const correct=key.filter((x,i)=>x===a.picks[i]).length;
+        scores.push({t:a.t,book:h.trainer.book||h.title||"—",mode:h.trainer.mode,v:Math.round(100*correct/key.length),correct,total:key.length});
+      }
+    }catch(e){errors++;}
+  }
+  if(!active())return null;
+  return {student,tasks:tasks.filter(h=>dates(h.dueDate)),rounds,speeds:speeds.sort((a,b)=>a.t-b.t),scores:scores.sort((a,b)=>a.t-b.t),errors,from,to};
+}
+function reportRender(win,data,lang,notes,logo){
+  const L=reportCopy[lang],D=win.document;
+  D.documentElement.lang=lang;
+  D.title="EduPlanet Academy — "+L.title;
+  const el=(tag,value,cls)=>{const n=D.createElement(tag);if(value!==undefined)n.textContent=String(value);if(cls)n.className=cls;return n;};
+  D.head.replaceChildren();
+  const meta=el("meta");meta.setAttribute("charset","UTF-8");
+  const viewport=el("meta");viewport.name="viewport";viewport.content="width=device-width, initial-scale=1";
+  const css=el("style",`
+    *{box-sizing:border-box}body{margin:0;background:#eeebf6;color:#29264d;font:14px/1.45 Arial,sans-serif}.toolbar{max-width:820px;margin:20px auto;display:flex;justify-content:flex-end;gap:10px;padding:0 16px}.toolbar button{border:0;border-radius:10px;background:#6750b8;color:#fff;padding:12px 18px;font:600 14px Arial;cursor:pointer}.toolbar button+button{background:#e1d9f3;color:#29264d}
+    main{max-width:820px;margin:0 auto 28px;padding:36px;background:#fff;border-radius:16px;box-shadow:0 5px 25px #302b6310}.head{border-bottom:3px solid #7860cf;padding-bottom:14px;margin-bottom:18px}.brand{display:flex;align-items:center;gap:12px;margin:0 0 15px;font-size:20px;font-weight:700}.brand img{max-width:190px;max-height:58px;object-fit:contain}.brand img+span{display:none}.brand img[hidden]+span{display:inline}h1{font-size:28px;line-height:1.15;margin:0 0 14px;color:#302b63}h2{font-size:19px;margin:20px 0 9px;color:#40337d}h3{font-size:16px;margin:12px 0 7px}p{margin:6px 0}small,.muted{font-size:11px;color:#69647a}.personal{display:grid;grid-template-columns:1fr 1fr;gap:6px 16px}.personal p{overflow-wrap:anywhere}.summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}.tile{border:1px solid #ddd5ef;border-radius:10px;padding:10px;background:#f7f4fe}.tile strong{font-size:24px;display:block;color:#6042b3}.tile span{font-size:11px;display:block}.chart-block{margin:12px 0 16px}.chart{width:100%;height:auto;display:block;margin:8px 0}.stats{font-weight:600;color:#4d4086}.table-wrap{max-width:100%;overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:11px;margin-bottom:10px;table-layout:fixed}th,td{padding:6px 7px;border-bottom:1px solid #dcd7e8;text-align:left;vertical-align:top;overflow-wrap:anywhere}th{background:#eee8fb;color:#42337a}td{color:#302b49}thead{display:table-header-group}tr{break-inside:avoid;page-break-inside:avoid}.notes{white-space:pre-wrap;overflow-wrap:anywhere;padding:12px;border:1px solid #ded7ed;border-radius:9px}.footer{border-top:1px solid #ded7ed;padding-top:10px;margin-top:24px;font-size:11px;color:#69647a}.points{margin:6px 0 10px;padding-left:18px}.points li{margin:4px 0}.no-data{color:#69647a;font-style:italic}.chart-frame{break-inside:avoid;page-break-inside:avoid}h2,h3{break-after:avoid;page-break-after:avoid}
+    @media(max-width:600px){main{padding:18px;border-radius:0}.summary{grid-template-columns:1fr 1fr}.personal{grid-template-columns:1fr}.toolbar{margin:12px auto}table{font-size:10px}}
+    @page{size:A4;margin:13mm 14mm}
+    @media print{body{background:white;font-size:11px;-webkit-print-color-adjust:exact;print-color-adjust:exact}.toolbar{display:none}main{margin:0;padding:0;max-width:none;border-radius:0;box-shadow:none}.head{break-inside:avoid}.summary{break-inside:avoid;grid-template-columns:repeat(4,minmax(0,1fr))}.personal{grid-template-columns:1fr 1fr}h1{font-size:24px}h2{font-size:16px;margin-top:15px}h3{font-size:13px}table{font-size:10px}.table-wrap{overflow:visible}.chart{max-height:155px}.notes{white-space:pre-wrap}}
+  `);
+  D.head.append(meta,viewport,el("title","EduPlanet Academy — "+L.title),css);
+  const toolbar=el("div",undefined,"toolbar"),print=el("button",L.print),close=el("button",L.close);
+  print.type=close.type="button";print.onclick=()=>win.print();close.onclick=()=>win.close();toolbar.append(print,close);
+  const main=el("main"),head=el("header",undefined,"head"),brand=el("div",undefined,"brand");
+  const img=el("img");img.alt="EduPlanet Academy";img.onerror=()=>img.hidden=true;img.src=logo;brand.append(img,el("span","EduPlanet Academy"));
+  const personal=el("div",undefined,"personal");
+  const date=d=>d.toLocaleDateString(L.locale,{timeZone:"Europe/Kyiv"});
+  const dateTime=d=>d.toLocaleString(L.locale,{dateStyle:"short",timeStyle:"short",timeZone:"Europe/Kyiv"});
+  const fmtDay=s=>s&&/^\d{4}-\d{2}-\d{2}$/.test(s)?s.split("-").reverse().join("."):L.noDue;
+  const period=[data.from?L.from+" "+fmtDay(data.from):"",data.to?L.to+" "+fmtDay(data.to):""].filter(Boolean).join(" ")||L.all;
+  const courseMap=lang==="ru"?{"Математика":"Математика","Ментальна арифметика":"Ментальная арифметика","Швидкочитання":"Скорочтение","Логіка":"Логика","Англійська мова":"Английский язык","Українська мова":"Украинский язык","Підготовка до школи":"Подготовка к школе"}:{};
+  const course=String(data.student.course||"—");
+  for(const [label,value] of [[L.student,data.student.name||"—"],[L.course,courseMap[course]||course],[L.period,period],[L.generated,date(new Date())]]){const p=el("p");p.append(el("strong",label+": "),D.createTextNode(value));personal.append(p);}
+  head.append(brand,el("h1",L.title),personal);main.append(head);
+  const done=data.tasks.filter(t=>["completed","checked"].includes(t.status)).length;
+  const summary=el("div",undefined,"summary");
+  for(const [value,label] of [[data.student.stars??0,L.stars],[done,L.done],[data.tasks.length,L.assigned],[data.rounds.length,L.exercises]]){const tile=el("div",undefined,"tile");tile.append(el("strong",value),el("span",label));summary.append(tile);}
+  main.append(summary,el("p",L.dueNote+((data.from||data.to)?" "+L.notDue:""),"muted"));
+  const table=(headers,rows,widths)=>{
+    const box=el("div",undefined,"table-wrap"),t=el("table"),cg=el("colgroup"),thead=el("thead"),hr=el("tr"),tbody=el("tbody");
+    for(const w of widths){const col=el("col");col.style.width=w+"%";cg.append(col);}
+    for(const h of headers){const th=el("th",h);th.scope="col";hr.append(th);}thead.append(hr);
+    for(const r of rows){const tr=el("tr");for(const v of r)tr.append(el("td",v));tbody.append(tr);}
+    t.append(cg,thead,tbody);box.append(t);return box;
+  };
+  const gameName=t=>L[t?.game]||L.file;
+  const modeName=i=>L.modes[i]||"—";
+  const seconds=value=>Number.isFinite(value)?(value/1000).toLocaleString(L.locale,{maximumFractionDigits:1})+" "+L.sec:"—";
+  function chart(title,rows,unit,isPct){
+    const block=el("section",undefined,"chart-block"),frame=el("div",undefined,"chart-frame");frame.append(el("h3",title));block.append(frame);
+    if(!rows.length){frame.append(el("p",L.noData,"no-data"));return block;}
+    const best=Math.max(...rows.map(r=>r.v));
+    frame.append(el("p",L.last+": "+rows.at(-1).v+" "+unit+" · "+L.best+": "+best+" "+unit+" · "+L.records+": "+rows.length,"stats"));
+    const recent=rows.slice(-12),ns="http://www.w3.org/2000/svg",svg=D.createElementNS(ns,"svg");
+    const sv=(tag,attrs,value)=>{const n=D.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));if(value!==undefined)n.textContent=value;svg.append(n);return n;};
+    svg.setAttribute("viewBox","0 0 660 184");svg.setAttribute("class","chart");svg.setAttribute("role","img");svg.setAttribute("aria-label",title);
+    const max=isPct?100:Math.max(20,Math.ceil(best/20)*20),x0=54,x1=621,y0=132,y1=25;
+    for(const f of [0,.25,.5,.75,1]){const y=y0-(y0-y1)*f;sv("line",{x1:x0-12,x2:x1+15,y1:y,y2:y,stroke:"#e0dcec","stroke-width":1});sv("text",{x:x0-18,y:y+4,"text-anchor":"end","font-size":11,fill:"#615c72"},Math.round(max*f));}
+    const pts=recent.map((r,i)=>[recent.length===1?(x0+x1)/2:x0+i*(x1-x0)/(recent.length-1),y0-r.v/max*(y0-y1)]);
+    const col=isPct?"#168477":"#7659d6";
+    if(pts.length>1)sv("polyline",{points:pts.map(p=>p.join(",")).join(" "),fill:"none",stroke:col,"stroke-width":2.8,"stroke-linejoin":"round"});
+    pts.forEach(([x,y],i)=>{sv("circle",{cx:x,cy:y,r:4,fill:col});sv("text",{x,y:y-9,"font-size":10,"text-anchor":"middle",fill:"#302b63"},recent[i].v);if(recent.length<=6||i%2===0||i===recent.length-1)sv("text",{x,y:151,"font-size":10,"text-anchor":"middle",fill:"#615c72"},date(recent[i].t).slice(0,5));});
+    frame.append(svg);
+    if(rows.length>12)frame.append(el("p",L.recent,"muted"));
+    block.append(table([L.date,L.text,L.mode,L.result],rows.map(r=>[dateTime(r.t),r.book,modeName(r.mode),r.v+" "+unit+(isPct?" ("+r.correct+"/"+r.total+")":"")]),[22,32,26,20]));
+    return block;
+  }
+  main.append(el("h2",L.reading),chart(L.speed,data.speeds,L.wpm,false),chart(L.understanding,data.scores,"%",true));
+  if(data.errors)main.append(el("p",L.noQuiz,"muted"));
+  main.append(el("h2",L.logic));
+  if(data.rounds.length)main.append(table([L.date,L.game,L.settings,L.duration,L.correct,L.errors,L.memoTime],data.rounds.map(r=>[dateTime(r.at),gameName(r.trainer),reportSettings(r.trainer,L),seconds(r.durationMs),r.correct+"/"+r.total,r.mistakes,r.trainer.game==="mnemo"?seconds(r.memorizeMs):"—"]),[16,15,25,11,11,10,12]));
+  else main.append(el("p",L.noData,"no-data"));
+  main.append(el("p",L.logicNote,"muted"),el("h2",L.homework));
+  const statuses={assigned:L.assignedStatus,completed:L.completedStatus,checked:L.checkedStatus};
+  if(data.tasks.length)main.append(table([L.task,L.deadline,L.status,L.reward],[...data.tasks].sort((a,b)=>String(a.dueDate||"").localeCompare(String(b.dueDate||""))).map(h=>[(h.title||gameName(h.trainer))+" · "+gameName(h.trainer),fmtDay(h.dueDate),statuses[h.status]||"—",h.starAwarded===true?L.yes:h.starAwarded===false?L.no:"—"]),[48,18,20,14]));
+  else main.append(el("p",L.noData,"no-data"));
+  main.append(el("h2",L.achievements));
+  const achievements=el("ul",undefined,"points");
+  if(done)achievements.append(el("li",L.done+": "+done));
+  if(data.speeds.length)achievements.append(el("li",L.speed+" — "+L.best.toLowerCase()+": "+Math.max(...data.speeds.map(r=>r.v))+" "+L.wpm));
+  if(data.scores.length)achievements.append(el("li",L.understanding+" — "+L.best.toLowerCase()+": "+Math.max(...data.scores.map(r=>r.v))+"%"));
+  if(data.rounds.length)achievements.append(el("li",L.exercises+": "+data.rounds.length));
+  if(achievements.childElementCount)main.append(achievements);else main.append(el("p",L.noData,"no-data"));
+  main.append(el("h2",L.notes),el("p",notes||L.emptyNotes,"notes"),el("footer",L.private,"footer"));
+  D.body.replaceChildren(toolbar,main);
+}
+function addParentReport(root,student,docs,teacherId,request){
+  const box=progressText("section","","parent-report-options");
+  const form=document.createElement("form");form.className="parent-report-form";
+  box.append(progressText("h3","📄 Звіт для батьків"),progressText("p","Оберіть мову та період. Якщо дати порожні — звіт за весь час.","progress-note"),form);
+  function field(label,control){const l=progressText("label",label);l.append(control);return l;}
+  const lang=document.createElement("select");lang.append(new Option("Українська","uk"),new Option("Русский","ru"));
+  const from=document.createElement("input"),to=document.createElement("input");from.type=to.type="date";
+  const fields=document.createElement("div");fields.className="parent-report-fields";fields.append(field("Мова звіту",lang),field("Початок періоду",from),field("Кінець періоду",to));
+  const notes=document.createElement("textarea");notes.maxLength=1500;notes.rows=3;notes.placeholder="Досягнення, рекомендації або побажання (необов’язково)";
+  const btn=progressText("button","📄 Сформувати звіт PDF");btn.type="submit";
+  const status=progressText("p","","progress-note");status.setAttribute("role","status");
+  form.append(fields,field("Коментар учителя мовою звіту",notes),btn,status);root.prepend(box);
+  form.onsubmit=async e=>{
+    e.preventDefault();
+    if(from.value&&to.value&&from.value>to.value){status.textContent="Дата початку не може бути пізніше дати завершення.";return;}
+    const language=lang.value,L=reportCopy[language],start=from.value,end=to.value,comment=notes.value.trim();
+    const valid=()=>auth.currentUser?.uid===teacherId&&request===progressRequest&&hwEl("progressDialog").open&&!dashboard.hidden;
+    if(!valid())return;
+    const win=window.open("","_blank");
+    if(!win){status.textContent="Браузер заблокував нову вкладку. Дозвольте спливаючі вікна для сайту й повторіть.";return;}
+    win.opener=null;win.document.title=L.title;win.document.body.textContent=L.loading;
+    btn.disabled=true;status.textContent="Завантаження результатів тестів…";
+    try{
+      const data=await reportGather(student,docs,start,end,()=>valid()&&!win.closed);
+      if(!data||!valid()||win.closed){if(!win.closed)win.document.body.textContent=L.cancelled;return;}
+      reportRender(win,data,language,comment,new URL("logo.png",location.href).href);
+      status.textContent="Звіт готовий у новій вкладці. Натисніть «Зберегти PDF / друк».";
+    }catch(err){console.error(err);if(!win.closed)win.document.body.textContent=L.error;status.textContent="Не вдалося сформувати звіт. Спробуйте ще раз.";}
+    finally{btn.disabled=false;}
+  };
+}
+
 let progressRequest=0;
 async function openStudentProgress(studentId,teacherId){
   const request=++progressRequest, dialog=hwEl("progressDialog"), root=hwEl("teacherProgress");
@@ -548,6 +745,7 @@ async function openStudentProgress(studentId,teacherId){
     }
     const speeds=[];for(const d of books){const h=d.data();for(const r of Object.values(h.roundResults||{})){const t=r.at?.toDate?.();if(t&&r.durationMs>0&&r.total>0)speeds.push({t,book:h.trainer.book,v:Math.round(r.total*60000/r.durationMs)})}}
     plot('Швидкість читання · слів/хв',speeds,'слів/хв');
+    addParentReport(root,student,snapshot.docs,teacherId,request);
     if(books.length){const b=progressText('button','Показати розуміння тексту (%)');b.type='button';panel.append(b);b.onclick=async()=>{b.disabled=true;b.textContent='Завантаження…';const scores=[];let errors=0;
     for(const d of books){if(!panel.isConnected||request!==progressRequest)return;try{const tries=await getDocs(collection(d.ref,'tries'));if(tries.empty)continue;const key=(await getDoc(doc(d.ref,'quiz','key'))).data()?.key;if(!key?.length){errors++;continue}for(const a of tries.docs){const z=a.data(),t=z.at?.toDate?.();if(t&&Array.isArray(z.picks))scores.push({t,book:d.data().trainer.book,v:Math.round(100*key.filter((x,i)=>x===z.picks[i]).length/key.length)})}}catch{errors++}}
     b.remove();plot('Розуміння тексту · усі спроби',scores,'%');if(errors)panel.append(progressText('p','Не всі тести вдалося завантажити.'));};}
