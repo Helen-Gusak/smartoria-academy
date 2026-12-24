@@ -1,0 +1,54 @@
+<!doctype html><html lang=uk><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>ReadPlanet • EduPlanet Academy</title><style>body{margin:auto;max-width:1050px;background:#f4f3fc;color:#292653;font:17px system-ui;padding:3%}header,section{padding:20px;border-radius:20px;background:white;margin-bottom:15px}header{background:#302962;color:white}a{color:#ffe5a0}button,select,input{font:inherit;max-width:100%;vertical-align:middle}button,select{padding:10px;border:0;border-radius:12px;margin:4px;background:#eeeafa;color:#382e76}button{cursor:pointer}button.primary{background:#704fc6;color:white}button:disabled{opacity:.5}#paper{white-space:pre-wrap;overflow-wrap:anywhere;color:#151521;line-height:1.65;padding:16px 0}fieldset{border:1px solid lavender;border-radius:14px;margin:15px 0}fieldset label{display:block;padding:6px}html:fullscreen{overflow:auto;background:#f4f3fc}output{font-weight:bold}</style><header><a href="teacher.html">← Кабінет учителя</a><h2>ReadPlanet · Швидкочитання</h2><div id="notice">Завантаження бібліотеки…</div></header><main hidden><section><select id="book" aria-label="Текст"></select> <output id="words"></output><br><select id="mode" aria-label="Режим"></select><div id="mask" hidden>Висота <input type=range id="ht" value=42 max=100><output id="hv"></output> Зміщення <input type=range id="off" min=-100 max=100 value=0><output id="ov"></output></div><button id="minus">Аа−</button><button id="plus">Аа+</button><button id="full">⛶ На весь екран</button><br><label><input type=checkbox id="metro"> Метроном</label><input type=range id="tempo" min=30 max=240 value=60><output id="bpm">60 BPM</output></section><section><output id="clock">00:00</output> <button class=primary id="go">▶ Почати</button><button id="end" disabled>Завершити</button><button id="reset">Спочатку</button><div id="paper"></div><div id="result"></div><form id="quiz"></form></section></main><script type=module>
+import { initializeApp } from
+"https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+
+import {
+  getAuth,
+  signInWithEmailAndPassword,
+  onAuthStateChanged,
+  signOut,
+  initializeAuth,
+  inMemoryPersistence,
+  createUserWithEmailAndPassword
+} from
+"https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+
+import {
+  getFirestore,
+    doc,
+    getDoc,
+    collection,
+    getDocs,
+ updateDoc,
+ addDoc,
+    query,
+    where,
+    runTransaction
+} from
+"https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBK5KPt1_UthdWuWK5aaR9NhG3ZZ24Q6UQ",
+  authDomain: "smartoria-academy.firebaseapp.com",
+  projectId: "smartoria-academy",
+  storageBucket: "smartoria-academy.firebasestorage.app",
+  messagingSenderId: "721644349399",
+  appId: "1:721644349399:web:3b0c80a5689fee1cbb0d92"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const $=id=>document.getElementById(id),main=document.querySelector('main'),p=$('paper'),m=$('mode'),b=$('book'),q=$('quiz');let books=[],size=28,n=0,start=0,spent=0,beat,audio,seq=0;
+'Без змін|Анаграма|Перемішати слова|Слова з кінця|Речення з кінця|Забрати голосні|Випадкові прогалини|Закреслений текст|Випадковий регістр|Без пропусків|Пропустити голосні|Зникаючий текст|Заміна букв|Пропустити літери|Кодування|Перевернутий|Шторка'.split('|').forEach(x=>m.add(new Option(x)));
+const current=()=>books[b.selectedIndex],shuffle=a=>{for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a},word=/[\p{L}\d]+(?:['’ʼ-][\p{L}\d]+)*/gu,v=/[аеєиіїоуюяёыэ]/gi;
+function style(){let h=+$('ht').value,o=+$('off').value;$('hv').value=h+'%';$('ov').value=o+'%';p.style.fontSize=size+'px';for(let s of p.querySelectorAll('i'))s.style.clipPath=`inset(${Math.max(0,-o)}% 0 ${Math.max(0,h+o)}% 0)`}
+function draw(){let x=current().body,k=m.selectedIndex,a=x.match(word)||[];n=a.length;$('words').value=n+' слів';$('mask').hidden=k!==16;p.style.textDecoration=k===7?'line-through':'';p.style.transform=k===15?'rotate(180deg)':'';let f=[null,w=>w.length<4?w:w[0]+shuffle([...w.slice(1,-1)]).join('')+w.at(-1),()=>a.pop(),w=>[...w].reverse().join('')][k];if(k===2)shuffle(a);if(f)x=x.replace(word,f);if(k===4)x=(x.match(/[^.!?…]+[.!?…]*/g)||[x]).reverse().map(s=>s.trim()).join(' ');if(k===5||k===10)x=x.replace(v,k===5?'':'_');if(k===6)x=x.replace(word,w=>Math.random()<.25?'____':w);if(k===8)x=x.replace(/\p{L}/gu,c=>Math.random()<.5?c.toUpperCase():c.toLowerCase());if(k===9)x=x.replace(/[ \t]+/g,'');if(k===12)x=x.replace(/[аоеі]/gi,c=>({а:'@',о:'0',е:'3',і:'1'})[c.toLowerCase()]);if(k===13)x=x.replace(/\p{L}/gu,c=>Math.random()<.22?'_':c);if(k===14)x=x.replace(/[аоеиу]/gi,c=>'◆●★▲■'['аоеиу'.indexOf(c.toLowerCase())]);p.textContent=x;if(k===16||k===11){p.replaceChildren();for(let w of x.split(/(\s+)/)){if(!w.trim()){p.append(w);continue}let s=document.createElement(k===16?'i':'span');s.style.cssText='display:inline-block;font-style:normal;line-height:1.12;max-width:100%';s.textContent=w;p.append(s)}}style()}
+function sound(){clearInterval(beat);if(!start||!$('metro').checked)return;audio??=new AudioContext();audio.resume();beat=setInterval(()=>{let o=audio.createOscillator(),g=audio.createGain();g.gain.value=.05;o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+.045)},60000/$('tempo').value)}
+function stop(){if(start)spent+=performance.now()-start;start=0;clearInterval(beat)}function tick(){let t=(spent+(start?performance.now()-start:0))/1000;$('clock').value=[Math.floor(t/60),Math.floor(t%60)].map(i=>String(i).padStart(2,'0')).join(':');if(m.selectedIndex===11&&start){let count=Math.floor(t*$('tempo').value/60);for(let i=0;i<Math.min(count,p.children.length);i++)p.children[i].style.visibility='hidden'}}setInterval(tick,150);
+function reset(){stop();spent=0;q.replaceChildren();$('result').textContent='';$('go').disabled=b.disabled=m.disabled=false;$('end').disabled=false;$('end').disabled=true;$('go').textContent='▶ Почати';p.hidden=false;draw();tick()}
+$('go').onclick=()=>{if(start){stop();$('go').textContent='▶ Продовжити'}else{start=performance.now();$('go').textContent='Пауза';$('end').disabled=false;m.disabled=b.disabled=true;sound()}};
+$('end').onclick=()=>{stop();p.hidden=true;$('go').disabled=$('end').disabled=true;m.disabled=b.disabled=false;let qs=current().questions;$('result').textContent=`${Math.round(n*60000/Math.max(1,spent))} слів/хв · за умови прочитання всього тексту`;qs.forEach((r,i)=>{let d=document.createElement('fieldset');d.textContent=r.question;r.answers.forEach((a,j)=>{let l=document.createElement('label'),z=document.createElement('input');z.type='radio';z.required=true;z.name='q'+i;z.value=j;l.append(z,a);d.append(l)});q.append(d)});if(qs.length){let btn=document.createElement('button');btn.textContent='Перевірити';q.append(btn);q.onsubmit=e=>{e.preventDefault();let data=new FormData(q),score=qs.filter((r,i)=>+data.get('q'+i)===r.correct).length;q.textContent=`Правильно: ${score} із ${qs.length} · ${Math.round(score/qs.length*100)}%`}}};
+$('reset').onclick=m.onchange=b.onchange=reset;$('ht').oninput=$('off').oninput=style;$('plus').onclick=()=>{size=Math.min(72,size+2);style()};$('minus').onclick=()=>{size=Math.max(16,size-2);style()};$('metro').onchange=sound;$('tempo').oninput=()=>{$('bpm').value=$('tempo').value+' BPM';sound()};$('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{alert('Спробуйте F11')}};
+onAuthStateChanged(auth,async u=>{let id=++seq;stop();main.hidden=true;b.replaceChildren();books=[];p.replaceChildren();q.replaceChildren();if(!u){$('notice').textContent='Увійдіть через кабінет учителя.';return}try{let res=await getDocs(collection(db,'teachers',u.uid,'readingTexts'));if(seq!==id)return;books=res.docs.map(d=>({...d.data(),id:d.id}));if(!books.length){$('notice').textContent='Спочатку додайте текст у бібліотеку.';return}books.forEach(t=>b.add(new Option(`${t.title} · ${t.grade} клас`,t.id)));let wanted=new URLSearchParams(location.search).get('id');if(books.some(t=>t.id===wanted))b.value=wanted;$('notice').textContent='Оберіть режим і натисніть «Почати». Результат не зберігається.';reset();main.hidden=false}catch(e){$('notice').textContent='Не вдалося відкрити бібліотеку. Перевірте вхід учителя.';console.error(e)}})
+</script></html>

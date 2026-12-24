@@ -928,7 +928,7 @@ if(!label.toLowerCase().includes(el("Search").value.trim().toLowerCase()))contin
 const a=document.createElement("article");a.className="card";a.style.marginTop="12px";
 const b=document.createElement("button");b.textContent="Відкрити й редагувати";
 b.onclick=()=>{clear();edit=r.ref;el("Heading").textContent="Редагування";el("Title").value=t.title;el("Grade").value=t.grade;el("Lang").value=t.language;el("Body").value=t.body;t.questions.forEach(add);count();el("Title").focus()};
-a.append(label,document.createElement("br"),b);list.append(a)
+const play=document.createElement("button");play.textContent="▶ Читати";play.style.margin="6px";play.onclick=()=>location.href="reading.html?id="+encodeURIComponent(r.id);a.append(label,document.createElement("br"),b,play);list.append(a)
 }
 if(!list.children.length)list.textContent=rows.length?"Збігів немає.":"Текстів поки немає."
 }
