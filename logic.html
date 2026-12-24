@@ -99,6 +99,56 @@ footer{font-size:13px;text-align:center;padding:20px;color:var(--muted)}
 @media(max-width:850px){.mnemo-workspace.with-bank{grid-template-columns:minmax(0,1fr)}.mnemo-bank{grid-template-columns:repeat(6,minmax(0,1fr));max-height:260px}.mnemo-board{max-width:600px}}
 @media(max-width:500px){.mnemo-board{gap:3px}.mnemo-cell{border-radius:5px}.mnemo-bank{grid-template-columns:repeat(4,minmax(0,1fr));max-height:250px}.mnemo-board.n-large .mnemo-label{font-size:8px}.mnemo-cell.correct:after,.mnemo-cell.incorrect:after{font-size:9px;width:12px;height:12px;line-height:12px}}
 
+
+/* Compact adaptive spatial memory: leave the other two trainers unchanged. */
+#mnemoGame.playing{grid-template-columns:minmax(0,1fr);scroll-margin-top:4px}
+#mnemoGame.playing .settings{display:none}
+#mnemoGame .arena{--field-fit:max(225px,calc(100vh - 245px));--bank-fit:max(180px,calc(100vh - 305px))}
+@supports(height:100dvh){#mnemoGame .arena{--field-fit:max(225px,calc(100dvh - 245px));--bank-fit:max(180px,calc(100dvh - 305px))}}
+#mnemoGame.playing .arena{padding:12px 16px}
+#mnemoGame.playing .arena-top{margin-bottom:7px;gap:6px}
+#mnemoGame.playing .arena-top h2{font-size:19px}
+#mnemoGame.playing .arena-top button{padding:6px 10px}
+#mnemoGame.playing .stats{margin-bottom:7px;gap:6px}
+#mnemoGame.playing .stat{padding:6px 9px;border-radius:10px}
+#mnemoGame.playing .stat strong{font-size:21px;margin-top:3px}
+#mnemoGame.playing .instruction{min-height:0;padding:7px 10px;margin-bottom:9px;font-size:14px;line-height:1.3}
+#mnemoGame .mnemo-workspace{gap:12px;align-items:start}
+#mnemoGame .mnemo-workspace.with-bank{grid-template-columns:minmax(0,1fr) minmax(0,1fr);max-width:1020px;margin:0 auto}
+#mnemoGame .mnemo-board{gap:3px;max-width:min(100%,var(--field-fit),calc(var(--mnemo-size) * 85px),490px)}
+#mnemoGame .mnemo-cell{border-radius:6px;padding:1px}
+#mnemoGame .mnemo-board.n-large .mnemo-cell{border-radius:4px}
+#mnemoGame .mnemo-bank-panel{width:100%;max-width:480px;justify-self:center;min-width:0}
+#mnemoGame .mnemo-bank-panel h3{font-size:14px;margin:0 0 2px}
+#mnemoGame .mnemo-bank-panel .note{margin:2px 0;min-height:0;font-size:12px;line-height:1.3}
+#mnemoGame .mnemo-small{font-size:11px;padding:4px 8px;margin-top:3px}
+#mnemoGame .mnemo-bank{grid-template-columns:repeat(var(--mnemo-bank-cols,3),minmax(0,1fr));gap:3px;margin:5px 0 0;padding:2px;width:100%;max-width:min(100%,var(--bank-fit),calc(var(--mnemo-bank-cols,3) * 62px),445px);max-height:var(--field-fit);overflow:auto}
+#mnemoGame .mnemo-token{aspect-ratio:1;border-radius:5px;padding:1px}
+#mnemoGame .mnemo-qty{font-size:9px;padding:0 3px;line-height:13px;right:1px;bottom:1px}
+#mnemoGame .mnemo-qty[hidden]{display:none!important}
+#mnemoGame .mnemo-label{font-size:clamp(9px,1.4vw,17px)}
+#mnemoGame .mnemo-board.n-large .mnemo-label,#mnemoGame .mnemo-bank .mnemo-label{font-size:clamp(8px,1vw,13px);padding:1px}
+#mnemoGame .mnemo-cell.correct:after,#mnemoGame .mnemo-cell.incorrect:after{font-size:10px;width:14px;height:14px;line-height:14px}
+#mnemoGame.playing .result-actions{justify-content:center;margin-top:9px;gap:7px}
+#mnemoGame.playing .result-actions button{padding:8px 13px;font-size:14px}
+#mnemoGame:fullscreen{padding:10px}
+#mnemoGame:fullscreen .arena{min-height:0}
+@media(max-width:760px){
+  #mnemoGame .mnemo-workspace.with-bank{grid-template-columns:minmax(0,1fr)}
+  #mnemoGame .mnemo-board{max-width:min(100%,370px,var(--field-fit),calc(var(--mnemo-size)*85px))}
+  #mnemoGame .mnemo-bank-panel{max-width:370px}
+  #mnemoGame .mnemo-bank{max-width:min(100%,calc(var(--mnemo-bank-cols,3)*62px));max-height:220px}
+  #mnemoGame.playing .arena{padding:10px}
+  #mnemoGame .mnemo-board.n-large .mnemo-label{font-size:8px}
+  #mnemoGame .mnemo-qty{font-size:8px}
+}
+@media(max-height:500px) and (min-width:761px){
+  #mnemoGame .arena{--field-fit:max(175px,calc(100vh - 205px));--bank-fit:max(150px,calc(100vh - 265px))}
+  #mnemoGame.playing .arena{padding:7px 10px}
+  #mnemoGame.playing .stat strong{font-size:17px}
+  #mnemoGame.playing .instruction{font-size:12px;padding:4px}
+}
+
 </style>
 </head>
 <body>
@@ -578,6 +628,7 @@ function renderMnemoBoard(){
 }
 function renderRecallBank(){
   const bank=$("mnemoBank");
+  bank.style.setProperty("--mnemo-bank-cols",String(Math.max(3,Math.min(9,Math.ceil(Math.sqrt(n.palette.length))))));
   if(bank.children.length!==n.palette.length){
     bank.replaceChildren();
     n.palette.forEach(item=>{
@@ -602,7 +653,8 @@ function renderRecallBank(){
   n.palette.forEach((item,i)=>{
     const btn=bank.children[i],remaining=recallRemaining(item.id);
     paintRecallItem(btn,item);
-    const count=document.createElement("span");count.className="mnemo-qty";count.textContent=remaining;btn.append(count);
+    const count=document.createElement("span");count.className="mnemo-qty";count.textContent=remaining;
+    count.hidden=n.answer.filter(x=>x===item.id).length===1;btn.append(count);
     btn.disabled=remaining<=0;btn.draggable=remaining>0;
     btn.classList.toggle("chosen",n.selected===item.id);
     btn.setAttribute("aria-pressed",String(n.selected===item.id));
@@ -634,7 +686,7 @@ async function startMnemo(){
   n.phase="preview";$("mnemoWorkspace").hidden=false;$("mnemoEmpty").hidden=true;$("mnemoRemembered").hidden=false;
   $("mnemoInstruction").textContent="Запам’ятай розташування. Спробуй пов’язати малюнки у власну історію. Коли будеш готовий / готова, натисни кнопку.";
   $("mnemoTimeLabel").textContent="Запам’ятовування";renderMnemoBoard();renderRecallStats();
-  if(window.innerWidth<=850)$("mnemoGame").scrollIntoView({block:"start",behavior:"auto"});
+  $("mnemoGame").scrollIntoView({block:"start",behavior:"auto"});
   n.start=Date.now();
   $("mnemoTime").textContent=formatTime(n.previewSeconds);
   n.clock=setInterval(()=>{
