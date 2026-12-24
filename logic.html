@@ -70,6 +70,35 @@ footer{font-size:13px;text-align:center;padding:20px;color:var(--muted)}
 .game:fullscreen .arena{min-height:calc(100vh - 48px)}
 @media(max-width:850px){.game{grid-template-columns:1fr}.game.playing .settings{display:none}.fields{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.game:fullscreen{padding:12px}.header{padding:12px 16px}.board{gap:8px}}
 @media(max-width:500px){.settings,.arena{padding:14px;border-radius:18px}.tabs{gap:8px}.tab{min-width:0;flex:1;font-size:14px;padding:11px}.board{grid-template-columns:repeat(var(--mobile-cols),minmax(0,1fr));gap:6px}.memory-card{border-radius:12px;aspect-ratio:.95;padding:5px}.memory-card .number{font-size:10px;top:3px;right:3px;width:16px;height:16px}.memory-card .back-icon{display:none}.schulte-board{gap:4px}.schulte-cell{border-radius:8px;font-size:clamp(14px,5vw,25px)}.stat{padding:10px 7px}.stat span{font-size:11px}.nav{width:100%}.nav a{flex:1;font-size:14px;padding:10px}}
+/* Spatial recall — a separate original training activity. */
+.mnemo-workspace{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-items:start}
+.mnemo-workspace.with-bank{grid-template-columns:minmax(0,1fr) minmax(150px,24%)}
+.mnemo-board{--mnemo-size:3;display:grid;grid-template-columns:repeat(var(--mnemo-size),minmax(0,1fr));gap:5px;width:100%;max-width:660px;justify-self:center}
+.mnemo-cell,.mnemo-token{position:relative;display:grid;place-items:center;min-width:0;min-height:0;aspect-ratio:1;border:1px solid #d9d0ed;border-radius:10px;overflow:hidden;padding:2px;background:#f4efff;color:var(--ink);font-weight:bold;cursor:pointer}
+.mnemo-cell:disabled,.mnemo-token:disabled{opacity:1;cursor:default}
+.mnemo-cell.empty-cell{background:#faf8ff;border:2px dashed #dcd3ef}
+.mnemo-cell.correct{box-shadow:inset 0 0 0 3px #259a80;border-color:#259a80}
+.mnemo-cell.incorrect{box-shadow:inset 0 0 0 3px #bf655a;border-color:#bf655a}
+.mnemo-cell.correct:after,.mnemo-cell.incorrect:after{position:absolute;right:2px;top:2px;border-radius:50%;color:white;font-size:12px;width:17px;height:17px;line-height:17px;text-align:center;z-index:2}
+.mnemo-cell.correct:after{content:"✓";background:#177d69}
+.mnemo-cell.incorrect:after{content:"×";background:#b7594b}
+.mnemo-token{border:2px solid transparent;aspect-ratio:1.125;touch-action:manipulation}
+.mnemo-token.chosen{border-color:#5e3ec7;box-shadow:0 0 0 2px #cfc1ff}
+.mnemo-token:disabled{opacity:.27}
+.mnemo-picture{position:absolute;inset:0;border-radius:inherit;background-repeat:no-repeat;background-size:400% 300%;pointer-events:none}
+.mnemo-label{font-size:clamp(10px,2.3vw,20px);line-height:1.1;word-break:normal;overflow-wrap:anywhere;max-width:100%;pointer-events:none;text-align:center}
+.mnemo-board.n-large .mnemo-label{font-size:clamp(8px,1.4vw,15px)}
+.mnemo-board.n-large .mnemo-cell{border-radius:5px}
+.mnemo-color{position:absolute;inset:2px;border-radius:inherit;pointer-events:none}
+.mnemo-qty{position:absolute;right:3px;bottom:3px;z-index:2;background:white;color:#2f2750;font-weight:bold;font-size:11px;padding:1px 5px;border-radius:12px;box-shadow:0 1px 4px #0003;pointer-events:none}
+.mnemo-bank-panel h3{font-size:16px;margin:0 0 5px}
+.mnemo-bank{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:9px;max-height:600px;overflow:auto;padding:3px}
+.mnemo-bank .mnemo-label{font-size:13px;padding:4px}
+.mnemo-small{padding:7px 10px;font-size:12px;margin-top:8px}
+.mnemo-bank-panel .note{margin:4px 0 0;min-height:38px}
+@media(max-width:850px){.mnemo-workspace.with-bank{grid-template-columns:minmax(0,1fr)}.mnemo-bank{grid-template-columns:repeat(6,minmax(0,1fr));max-height:260px}.mnemo-board{max-width:600px}}
+@media(max-width:500px){.mnemo-board{gap:3px}.mnemo-cell{border-radius:5px}.mnemo-bank{grid-template-columns:repeat(4,minmax(0,1fr));max-height:250px}.mnemo-board.n-large .mnemo-label{font-size:8px}.mnemo-cell.correct:after,.mnemo-cell.incorrect:after{font-size:9px;width:12px;height:12px;line-height:12px}}
+
 </style>
 </head>
 <body>
@@ -83,6 +112,7 @@ footer{font-size:13px;text-align:center;padding:20px;color:var(--muted)}
   <nav class="tabs" aria-label="Обери тренажер">
     <button type="button" class="tab" id="memoryTab" aria-pressed="true">🪐 Космічне меморі</button>
     <button type="button" class="tab" id="schulteTab" aria-pressed="false">🔢 Таблиця Шульте</button>
+    <button type="button" class="tab" id="mnemoTab" aria-pressed="false">🌌 Космічна пам’ять</button>
   </nav>
 
   <section class="game" id="memoryGame" aria-label="Космічне меморі">
@@ -138,6 +168,50 @@ footer{font-size:13px;text-align:center;padding:20px;color:var(--muted)}
       <div class="schulte-board" id="schulteBoard" hidden></div>
       <div class="result-actions"><button type="button" class="secondary" id="schulteStop" disabled>Зупинити гру</button></div>
       <div class="result" id="schulteResult" role="status" hidden><h3 id="schulteResultTitle"></h3><p id="schulteResultText"></p><button type="button" id="schulteAgain">Нова таблиця</button></div>
+    </div>
+  </section>
+  <section class="game" id="mnemoGame" aria-label="Космічна пам’ять" hidden>
+    <div class="settings">
+      <h2>Налаштування</h2>
+      <form id="mnemoForm">
+        <fieldset id="mnemoFields"><div class="fields">
+          <div><label for="mnemoSize">Розмір поля</label><select id="mnemoSize"><option value="3" selected>3 × 3</option><option value="4">4 × 4</option><option value="5">5 × 5</option><option value="6">6 × 6</option><option value="7">7 × 7</option><option value="8">8 × 8</option><option value="9">9 × 9</option></select></div>
+          <div><label for="mnemoMode">Режим</label><select id="mnemoMode"><option value="pictures" selected>Сюжетні малюнки</option><option value="words">Слова</option><option value="numbers">Числа</option><option value="colors">Кольори</option></select></div>
+          <div id="mnemoDigitBox" hidden><label for="mnemoDigits">Розрядність чисел</label><select id="mnemoDigits"><option value="1">1 розряд</option><option value="2" selected>2 розряди</option><option value="3">3 розряди</option></select></div>
+          <div><label for="mnemoPreview">Запам’ятовування</label><select id="mnemoPreview"><option value="0" selected>Поки не натисну «Запам’ятав»</option><option value="3">3 секунди</option><option value="5">5 секунд</option><option value="10">10 секунд</option><option value="15">15 секунд</option><option value="20">20 секунд</option><option value="30">30 секунд</option><option value="60">1 хвилина</option><option value="90">1,5 хвилини</option><option value="120">2 хвилини</option><option value="180">3 хвилини</option></select></div>
+        </div></fieldset>
+        <button type="submit" class="start" id="mnemoStart">🚀 Почати</button>
+        <p class="note" id="mnemoNote">На полі 3×3 усі малюнки різні. На більших полях можливі повтори.</p>
+      </form>
+    </div>
+    <div class="arena">
+      <div class="arena-top"><h2>Космічна пам’ять</h2><button type="button" class="secondary" id="mnemoFull">⛶ На весь екран</button></div>
+      <div class="stats">
+        <div class="stat"><span id="mnemoTimeLabel">Час</span><strong id="mnemoTime">00:00</strong></div>
+        <div class="stat"><span>Заповнено клітинок</span><strong id="mnemoFilled">0 / 9</strong></div>
+        <div class="stat"><span>Правильно</span><strong id="mnemoScore">—</strong></div>
+      </div>
+      <div class="instruction" id="mnemoInstruction" aria-live="polite">Запам’ятай місця картинок, а потім віднови поле.</div>
+      <div class="empty" id="mnemoEmpty">Обери розмір поля та почни тренування.</div>
+      <div id="mnemoWorkspace" class="mnemo-workspace" hidden>
+        <div class="mnemo-board" id="mnemoBoard" aria-label="Поле пам’яті"></div>
+        <aside id="mnemoBankPanel" class="mnemo-bank-panel" hidden>
+          <h3>Картки для поля</h3>
+          <p class="note" id="mnemoSelected">Обери картку, потім клітинку.</p>
+          <button type="button" class="secondary mnemo-small" id="mnemoUnselect" disabled>Скасувати вибір</button>
+          <div id="mnemoBank" class="mnemo-bank" aria-label="Доступні картки"></div>
+        </aside>
+      </div>
+      <div class="result-actions">
+        <button type="button" id="mnemoRemembered" hidden>Я запам’ятав / запам’ятала</button>
+        <button type="button" class="secondary" id="mnemoStop" disabled>Зупинити гру</button>
+        <button type="button" class="secondary" id="mnemoClear" hidden>Очистити поле</button>
+        <button type="button" id="mnemoCheck" hidden>Перевірити</button>
+      </div>
+      <div id="mnemoResult" class="result" role="status" hidden>
+        <h3 id="mnemoResultTitle"></h3><p id="mnemoResultText"></p>
+        <div class="result-actions"><button type="button" id="mnemoAgain">Нове поле</button><button type="button" class="secondary" id="mnemoReveal">Показати правильне поле</button></div>
+      </div>
     </div>
   </section>
 </main>
@@ -373,17 +447,250 @@ $("schulteForm").addEventListener("submit",e=>{e.preventDefault();if(s.phase!=="
 $("schulteStop").addEventListener("click",resetSchulte);
 $("schulteAgain").addEventListener("click",startSchulte);
 
+// Spatial recall: original field generation and reconstruction.
+const recallWords="місяць ракета зірка планета комета телескоп ліс озеро гора річка море острів сонце хмара вітер дощ сніг веселка квітка дерево листок трава гриб горіх лисиця сова кролик кіт собака їжак миша білка заєць панда тигр кит риба жаба равлик метелик бджола жук птах качка свічка лампа книга олівець зошит ручка пенал лінійка циркуль гумка м'яч іграшка робот потяг літак човен автобус таксі міст дорога будинок вікно двері дах ключ чашка ложка тарілка чайник яблуко груша слива банан лимон вишня кавун морква картопля капуста помідор огірок сир хліб мед годинник дзвінок кошик рюкзак парасоля черевик рукавиця шапка повітря змій прапор човник".split(" ");
+const recallColors=[["Червоний","#e94d50"],["Жовтий","#f7cd35"],["Зелений","#3f9d63"],["Синій","#387bd1"],["Фіолетовий","#814da8"],["Помаранчевий","#f28c32"],["Рожевий","#e47db0"],["Бірюзовий","#1ba5a1"],["Коричневий","#885434"],["Чорний","#292a30"],["Сірий","#8b97a4"],["Блакитний","#8ed0f5"]];
+function makeRecall(size,mode,digits){
+  if(!Number.isInteger(size)||size<3||size>9)throw new Error("Invalid size");
+  const total=size*size;
+  let items;
+  if(mode==="pictures"){
+    items=themes.adventures.map(([,label],i)=>({id:"p"+i,label,type:"picture",imageIndex:i}));
+  }else if(mode==="words"){
+    items=[...new Set(recallWords)].map((label,i)=>({id:"w"+i,label,type:"word"}));
+  }else if(mode==="numbers"){
+    if(![1,2,3].includes(digits))throw new Error("Invalid digits");
+    const min=10**(digits-1),max=10**digits-1;
+    items=Array.from({length:max-min+1},(_,i)=>({id:"n"+(min+i),label:String(min+i),type:"number"}));
+  }else if(mode==="colors"){
+    items=recallColors.map(([label,color],i)=>({id:"c"+i,label,color,type:"color"}));
+  }else throw new Error("Invalid mode");
+  let chosen=[];
+  while(chosen.length<total)chosen.push(...shuffle(items).slice(0,total-chosen.length));
+  chosen=shuffle(chosen);
+  const palette=shuffle([...new Map(chosen.map(item=>[item.id,item])).values()]);
+  return {answer:chosen.map(item=>item.id),palette};
+}
+let n={phase:"idle",size:3,answer:[],placed:[],palette:[],selected:null,mode:"pictures",start:0,recallStart:0,previewSeconds:0,rememberedTime:0,version:0,clock:null,delay:null,revealed:false};
+const activeMnemo=()=>["loading","preview","recall"].includes(n.phase);
+function clearMnemoTimers(){clearInterval(n.clock);clearTimeout(n.delay);n.clock=null;n.delay=null;n.version++;}
+function mnemoControls(active){
+  $("mnemoGame").classList.toggle("playing",active);
+  $("mnemoFields").disabled=active;$("mnemoStart").disabled=active;$("mnemoStop").disabled=!active;
+}
+function mnemoSettingsNote(){
+  const mode=$("mnemoMode").value,size=Number($("mnemoSize").value),digits=Number($("mnemoDigits").value);
+  $("mnemoDigitBox").hidden=mode!=="numbers";
+  let text="Поле "+size+"×"+size+": "+size*size+" клітинок.";
+  if(mode==="pictures"&&size*size>themes.adventures.length)text+=" У великому полі деякі сюжети повторюються.";
+  if(mode==="colors"&&size*size>recallColors.length)text+=" Кольори можуть повторюватися.";
+  if(mode==="numbers"&&digits===1&&size*size>9)text+=" Однозначні числа можуть повторюватися.";
+  if(size>=7)text+=" Для великих полів зручніше використовувати комп’ютер або планшет.";
+  $("mnemoNote").textContent=text;
+}
+function resetMnemo(){
+  clearMnemoTimers();n.phase="idle";n.answer=[];n.placed=[];n.palette=[];n.selected=null;n.revealed=false;
+  mnemoControls(false);$("mnemoWorkspace").hidden=true;$("mnemoWorkspace").classList.remove("with-bank");
+  $("mnemoBoard").replaceChildren();$("mnemoBank").replaceChildren();$("mnemoBankPanel").hidden=true;
+  $("mnemoEmpty").hidden=false;$("mnemoResult").hidden=true;$("mnemoRemembered").hidden=true;$("mnemoCheck").hidden=true;$("mnemoClear").hidden=true;
+  $("mnemoReveal").textContent="Показати правильне поле";
+  $("mnemoTimeLabel").textContent="Час";$("mnemoTime").textContent="00:00";$("mnemoScore").textContent="—";
+  $("mnemoFilled").textContent="0 / "+Number($("mnemoSize").value)**2;
+  $("mnemoInstruction").textContent="Запам’ятай місця картинок, а потім віднови поле.";
+  mnemoSettingsNote();
+}
+function recallItem(id){return n.palette.find(item=>item.id===id);}
+function recallRemaining(id){return n.answer.filter(x=>x===id).length-n.placed.filter(x=>x===id).length;}
+function paintRecallItem(btn,item){
+  btn.replaceChildren();
+  if(!item)return;
+  const span=document.createElement("span");
+  if(item.type==="picture"){
+    span.className="mnemo-picture";
+    span.style.backgroundImage='url("memo-adventures.png")';
+    span.style.backgroundPosition=((item.imageIndex%4)*100/3)+"% "+(Math.floor(item.imageIndex/4)*50)+"%";
+  }else if(item.type==="color"){
+    span.className="mnemo-color";span.style.background=item.color;
+  }else{
+    span.className="mnemo-label";span.textContent=item.label;
+  }
+  btn.append(span);
+}
+function renderMnemoBoard(){
+  const board=$("mnemoBoard");
+  if(board.children.length!==n.answer.length){
+    board.replaceChildren();
+    board.style.setProperty("--mnemo-size",n.size);
+    board.classList.toggle("n-large",n.size>=7);
+    for(let i=0;i<n.answer.length;i++){
+      const btn=document.createElement("button");btn.type="button";btn.className="mnemo-cell";
+      btn.addEventListener("click",()=>pickRecallCell(i));
+      btn.addEventListener("dragover",e=>{if(n.phase==="recall")e.preventDefault();});
+      btn.addEventListener("drop",e=>{e.preventDefault();if(n.phase==="recall")placeRecall(i,e.dataTransfer?.getData("text/plain"));});
+      board.appendChild(btn);
+    }
+  }
+  for(let i=0;i<n.answer.length;i++){
+    const btn=board.children[i];
+    const id=(n.phase==="preview"||n.revealed)?n.answer[i]:n.placed[i];
+    const item=recallItem(id);
+    paintRecallItem(btn,item);
+    btn.classList.toggle("empty-cell",!item);
+    btn.classList.toggle("correct",n.phase==="done"&&!n.revealed&&n.placed[i]===n.answer[i]);
+    btn.classList.toggle("incorrect",n.phase==="done"&&!n.revealed&&n.placed[i]!==n.answer[i]);
+    btn.disabled=n.phase!=="recall";
+    btn.setAttribute("aria-label","Ряд "+(Math.floor(i/n.size)+1)+", стовпець "+(i%n.size+1)+(item?", "+item.label:", порожньо"));
+  }
+}
+function renderRecallBank(){
+  const bank=$("mnemoBank");
+  if(bank.children.length!==n.palette.length){
+    bank.replaceChildren();
+    n.palette.forEach(item=>{
+      const btn=document.createElement("button");btn.type="button";btn.className="mnemo-token";
+      btn.addEventListener("click",()=>selectRecallItem(item.id));
+      btn.addEventListener("dragstart",e=>{
+        if(n.phase!=="recall"||recallRemaining(item.id)<=0){e.preventDefault();return;}
+        n.selected=item.id;
+        for(let j=0;j<bank.children.length;j++){
+          const chosen=n.palette[j].id===item.id;
+          bank.children[j].classList.toggle("chosen",chosen);
+          bank.children[j].setAttribute("aria-pressed",String(chosen));
+        }
+        $("mnemoSelected").textContent="Обрано: "+item.label+". Натисни клітинку.";
+        $("mnemoUnselect").disabled=false;
+        e.dataTransfer.setData("text/plain",item.id);
+        e.dataTransfer.effectAllowed="copy";
+      });
+      bank.appendChild(btn);
+    });
+  }
+  n.palette.forEach((item,i)=>{
+    const btn=bank.children[i],remaining=recallRemaining(item.id);
+    paintRecallItem(btn,item);
+    const count=document.createElement("span");count.className="mnemo-qty";count.textContent=remaining;btn.append(count);
+    btn.disabled=remaining<=0;btn.draggable=remaining>0;
+    btn.classList.toggle("chosen",n.selected===item.id);
+    btn.setAttribute("aria-pressed",String(n.selected===item.id));
+    btn.setAttribute("aria-label",item.label+", залишилось "+remaining);
+  });
+  $("mnemoSelected").textContent=n.selected?"Обрано: "+recallItem(n.selected).label+". Натисни клітинку.":"Обери картку, потім клітинку. Можна перетягнути.";
+  $("mnemoUnselect").disabled=!n.selected;
+}
+function renderRecallStats(){
+  $("mnemoFilled").textContent=n.placed.filter(x=>x!==null).length+" / "+n.answer.length;
+}
+async function startMnemo(){
+  resetMnemo();
+  const version=n.version;
+  n.size=Number($("mnemoSize").value);n.mode=$("mnemoMode").value;
+  n.previewSeconds=Number($("mnemoPreview").value);
+  const round=makeRecall(n.size,n.mode,Number($("mnemoDigits").value));
+  n.answer=round.answer;n.palette=round.palette;n.placed=Array(n.answer.length).fill(null);
+  n.phase="loading";mnemoControls(true);
+  $("mnemoInstruction").textContent="Готуємо поле…";
+  if(n.mode==="pictures"){
+    try{await loadAtlas("adventures");}catch(e){
+      if(n.version!==version)return;
+      resetMnemo();$("mnemoInstruction").textContent="Не вдалося завантажити memo-adventures.png. Спробуй ще раз.";
+      return;
+    }
+  }
+  if(n.version!==version||n.phase!=="loading")return;
+  n.phase="preview";$("mnemoWorkspace").hidden=false;$("mnemoEmpty").hidden=true;$("mnemoRemembered").hidden=false;
+  $("mnemoInstruction").textContent="Запам’ятай розташування. Коли будеш готовий / готова, натисни кнопку.";
+  $("mnemoTimeLabel").textContent="Запам’ятовування";renderMnemoBoard();renderRecallStats();
+  if(window.innerWidth<=850)$("mnemoGame").scrollIntoView({block:"start",behavior:"auto"});
+  n.start=Date.now();
+  $("mnemoTime").textContent=formatTime(n.previewSeconds);
+  n.clock=setInterval(()=>{
+    if(n.version!==version||n.phase!=="preview")return;
+    const elapsed=(Date.now()-n.start)/1000;
+    $("mnemoTime").textContent=formatTime(n.previewSeconds?Math.ceil(n.previewSeconds-elapsed):elapsed);
+  },100);
+  if(n.previewSeconds)n.delay=setTimeout(()=>{
+    if(n.version===version&&n.phase==="preview")beginRecall();
+  },n.previewSeconds*1000);
+}
+function beginRecall(){
+  if(n.phase!=="preview")return;
+  n.rememberedTime=(Date.now()-n.start)/1000;
+  clearMnemoTimers();n.phase="recall";n.recallStart=Date.now();
+  $("mnemoRemembered").hidden=true;$("mnemoClear").hidden=false;$("mnemoCheck").hidden=false;
+  $("mnemoBankPanel").hidden=false;$("mnemoWorkspace").classList.add("with-bank");
+  $("mnemoInstruction").textContent="Віднови поле: вибери або перетягни картку до потрібної клітинки.";
+  $("mnemoTimeLabel").textContent="Відновлення";$("mnemoTime").textContent="00:00";
+  renderMnemoBoard();renderRecallBank();renderRecallStats();
+  const version=n.version;
+  n.clock=setInterval(()=>{if(n.version===version&&n.phase==="recall")$("mnemoTime").textContent=formatTime((Date.now()-n.recallStart)/1000);},100);
+}
+function selectRecallItem(id){
+  if(n.phase!=="recall"||!recallItem(id)||recallRemaining(id)<=0)return;
+  n.selected=id;renderRecallBank();
+}
+function placeRecall(index,id){
+  if(n.phase!=="recall"||!recallItem(id)||!Number.isInteger(index)||index<0||index>=n.placed.length)return;
+  if(n.placed[index]===id){n.selected=null;renderRecallBank();return;}
+  if(recallRemaining(id)<=0)return;
+  n.placed[index]=id;n.selected=null;renderMnemoBoard();renderRecallBank();renderRecallStats();
+}
+function pickRecallCell(index){
+  if(n.phase!=="recall")return;
+  if(n.selected){placeRecall(index,n.selected);return;}
+  if(n.placed[index]!==null){
+    const previous=n.placed[index];n.placed[index]=null;n.selected=previous;
+    renderMnemoBoard();renderRecallBank();renderRecallStats();
+  }
+}
+function clearRecallField(){
+  if(n.phase!=="recall")return;
+  n.placed.fill(null);n.selected=null;renderMnemoBoard();renderRecallBank();renderRecallStats();
+}
+function finishRecall(){
+  if(n.phase!=="recall")return;
+  const elapsed=(Date.now()-n.recallStart)/1000;
+  clearMnemoTimers();n.phase="done";n.selected=null;n.revealed=false;
+  const correct=n.placed.filter((id,index)=>id===n.answer[index]).length;
+  const max=n.answer.length;
+  mnemoControls(false);$("mnemoBankPanel").hidden=true;$("mnemoWorkspace").classList.remove("with-bank");
+  $("mnemoClear").hidden=true;$("mnemoCheck").hidden=true;$("mnemoResult").hidden=false;
+  $("mnemoTime").textContent=formatTime(elapsed);
+  $("mnemoScore").textContent=correct+" / "+max;
+  $("mnemoInstruction").textContent="Зелені клітинки — правильно, помаранчеві — потрібно повторити.";
+  $("mnemoResult").classList.toggle("partial",correct!==max);
+  $("mnemoResultTitle").textContent=correct===max?"⭐ Чудова пам’ять!":"Результат тренування";
+  $("mnemoResultText").textContent="Правильно: "+correct+" із "+max+" ("+Math.round(correct*100/max)+"%) · Запам’ятовування: "+formatTime(n.rememberedTime)+" · Відновлення: "+formatTime(elapsed);
+  renderMnemoBoard();
+}
+$("mnemoForm").addEventListener("submit",e=>{e.preventDefault();if(!activeMnemo())startMnemo();});
+for(const id of ["mnemoSize","mnemoMode","mnemoDigits","mnemoPreview"])$(id).addEventListener("change",resetMnemo);
+$("mnemoRemembered").addEventListener("click",beginRecall);
+$("mnemoStop").addEventListener("click",resetMnemo);
+$("mnemoUnselect").addEventListener("click",()=>{if(n.phase==="recall"){n.selected=null;renderRecallBank();}});
+$("mnemoClear").addEventListener("click",clearRecallField);
+$("mnemoCheck").addEventListener("click",finishRecall);
+$("mnemoAgain").addEventListener("click",startMnemo);
+$("mnemoReveal").addEventListener("click",()=>{
+  if(n.phase!=="done")return;
+  n.revealed=!n.revealed;
+  $("mnemoReveal").textContent=n.revealed?"Показати мою відповідь":"Показати правильне поле";
+  $("mnemoInstruction").textContent=n.revealed?"Правильне розташування всіх карток.":"Зелені клітинки — правильно, помаранчеві — потрібно повторити.";
+  renderMnemoBoard();
+});
+
 function showGame(game){
-  if(game==="memory"){if(s.phase==="play")resetSchulte();}
-  else{if(["play","preview","loading"].includes(m.phase))resetMemory();}
-  $("memoryGame").hidden=game!=="memory";
-  $("schulteGame").hidden=game!=="schulte";
-  $("memoryTab").setAttribute("aria-pressed",String(game==="memory"));
-  $("schulteTab").setAttribute("aria-pressed",String(game==="schulte"));
+  if(game!=="memory"&&["play","preview","loading"].includes(m.phase))resetMemory();
+  if(game!=="schulte"&&s.phase==="play")resetSchulte();
+  if(game!=="mnemo"&&activeMnemo())resetMnemo();
+  for(const mode of ["memory","schulte","mnemo"]){
+    $(mode+"Game").hidden=game!==mode;
+    $(mode+"Tab").setAttribute("aria-pressed",String(game===mode));
+  }
 }
 $("memoryTab").addEventListener("click",()=>showGame("memory"));
 $("schulteTab").addEventListener("click",()=>showGame("schulte"));
-for(const game of ["memory","schulte"]){
+$("mnemoTab").addEventListener("click",()=>showGame("mnemo"));
+for(const game of ["memory","schulte","mnemo"]){
   const button=$(game+"Full");
   button.hidden=!document.fullscreenEnabled;
   button.addEventListener("click",async()=>{
@@ -394,17 +701,19 @@ for(const game of ["memory","schulte"]){
   });
 }
 document.addEventListener("fullscreenchange",()=>{
-  for(const game of ["memory","schulte"])$(game+"Full").textContent=document.fullscreenElement?"⛶ Вийти":"⛶ На весь екран";
+  for(const game of ["memory","schulte","mnemo"])$(game+"Full").textContent=document.fullscreenElement?"⛶ Вийти":"⛶ На весь екран";
 });
 document.addEventListener("visibilitychange",()=>{
   if(document.hidden){
     if(["play","preview","loading"].includes(m.phase)){resetMemory();$("memoryInstruction").textContent="Гру зупинено. Почни знову, коли будеш готовий.";}
     if(s.phase==="play"){resetSchulte();$("schulteInstruction").textContent="Гру зупинено. Почни знову, коли будеш готовий.";}
+    if(activeMnemo()){resetMnemo();$("mnemoInstruction").textContent="Гру зупинено. Почни знову, коли будеш готовий.";}
   }
 });
 fillCount();
 resetMemory();
 resetSchulte();
+resetMnemo();
 </script>
 </body>
 </html>
