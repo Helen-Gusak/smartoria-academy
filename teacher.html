@@ -110,7 +110,8 @@ footer{padding:20px 0;color:var(--muted);font-size:13px;text-align:center}
       <button class="nav-item" data-view="overview" aria-current="page">🏠 Огляд</button>
       <button class="nav-item" data-view="students">👥 Мої учні</button>
       <button class="nav-item" data-view="trainers">🚀 Тренажери</button>
-      <button class="nav-item" data-view="homework">📝 Домашні завдання</button>
+      <button class="nav-item" data-view="library">📚 Бібліотека текстів</button>
+<button class="nav-item" data-view="homework">📝 Домашні завдання</button>
     </nav>
     <div class="side-bottom"><a href="index.html">← На головну</a><button id="logoutButton" class="logout">Вийти з кабінету</button></div>
   </aside>
@@ -171,7 +172,20 @@ footer{padding:20px 0;color:var(--muted);font-size:13px;text-align:center}
         </article>
       </div>
     </section>
-    <section class="view" id="view-homework" hidden>
+    <section class="view" id="view-library" hidden>
+<h1>📚 Бібліотека текстів</h1><p>ReadPlanet · Приватна колекція вчителя</p>
+<article class="card"><form id="rpForm" style="display:grid;gap:14px">
+<h2 id="rpHeading">Новий текст</h2>
+<label>Назва<input id="rpTitle" required maxlength="180"></label>
+<label>Клас<select id="rpGrade"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
+<label>Мова<select id="rpLang"><option>Українська</option><option>Російська</option></select></label>
+<label>Текст для читання<textarea id="rpBody" rows="10" maxlength="60000" required style="width:100%;min-height:190px"></textarea></label>
+<strong id="rpCount">Слів: 0</strong><div id="rpQuestions"></div>
+<button type="button" id="rpAdd">＋ Додати запитання</button>
+<div><button id="rpSave" type="submit">Зберегти текст</button> <button type="button" id="rpClear">Очистити форму</button></div></form>
+<p role="status" id="rpStatus"></p></article>
+<h2>Мої тексти</h2><input type="search" id="rpSearch" placeholder="Пошук за назвою, класом або мовою"><div id="rpList"></div></section>
+<section class="view" id="view-homework" hidden>
       <h1>Домашні завдання</h1><p class="hint">Завдання, які ви призначили своїм учням.</p>
       <div class="trainer-actions" style="justify-content:flex-start"><button data-view="students">Призначити учневі</button><button id="refreshHomework" class="secondary">Оновити список</button></div>
       <div class="panel" id="homeworkList" role="status"></div>
@@ -791,7 +805,7 @@ document.getElementById("addStudentForm")
 
 
 
-const views = ["overview","students","trainers","homework"];
+const views = ["overview","students","trainers","homework","library"];
 function showView(id) {
   if (!views.includes(id)) return;
   if (id !== "homework") homeworkRequest++;
@@ -887,6 +901,57 @@ document.getElementById("refreshHomework").addEventListener("click", () => {
   if (!dashboard.hidden && auth.currentUser) loadHomework(auth.currentUser.uid);
 });
 
+
+;(()=>{
+const el=k=>document.getElementById("rp"+k), form=el("Form"), qs=el("Questions");
+let edit=null, rows=[],seq=0;
+const msg=t=>el("Status").textContent=t;
+const count=()=>el("Count").textContent="Слів: "+(el("Body").value.match(/[\p{L}\p{N}]+(?:[’'ʼ-][\p{L}\p{N}]+)*/gu)||[]).length;
+el("Body").oninput=count;
+function clear(){form.reset();qs.replaceChildren();edit=null;count();el("Heading").textContent="Новий текст"}
+el("Clear").onclick=clear;
+function add(q={}){
+if(qs.children.length>=20)return msg("Максимум 20 запитань.");
+const d=document.createElement("fieldset");
+d.style="border:1px solid #ded8f5;border-radius:14px;margin:10px 0;min-width:0";
+d.innerHTML='<legend>Запитання</legend><input required maxlength="500" placeholder="Введіть запитання">'+[1,2,3].map(i=>`<input required maxlength="250" placeholder="Відповідь ${i}">`).join("")+'<label>Правильна відповідь<select><option>1</option><option>2</option><option>3</option></select></label> <button type="button">Прибрати</button>';
+d.querySelectorAll("input").forEach((a,i)=>a.value=i?q.answers?.[i-1]||"":q.question||"");
+d.querySelector("select").selectedIndex=q.correct??0;
+d.querySelector("button").onclick=()=>d.remove();qs.append(d)
+}
+el("Add").onclick=()=>add();
+function draw(){
+const list=el("List");list.replaceChildren();
+for(const r of rows){
+const t=r.data(), label=`${t.title} · ${t.grade} клас · ${t.language}`;
+if(!label.toLowerCase().includes(el("Search").value.trim().toLowerCase()))continue;
+const a=document.createElement("article");a.className="card";a.style.marginTop="12px";
+const b=document.createElement("button");b.textContent="Відкрити й редагувати";
+b.onclick=()=>{clear();edit=r.ref;el("Heading").textContent="Редагування";el("Title").value=t.title;el("Grade").value=t.grade;el("Lang").value=t.language;el("Body").value=t.body;t.questions.forEach(add);count();el("Title").focus()};
+a.append(label,document.createElement("br"),b);list.append(a)
+}
+if(!list.children.length)list.textContent=rows.length?"Збігів немає.":"Текстів поки немає."
+}
+el("Search").oninput=draw;
+async function load(){
+const n=++seq,u=auth.currentUser;if(!u)return;
+try{const res=await getDocs(collection(db,"teachers",u.uid,"readingTexts"));if(n!==seq||auth.currentUser!==u)return;rows=res.docs.sort((a,b)=>a.data().title.localeCompare(b.data().title,"uk"));draw()}
+catch(e){if(n===seq)msg("Не вдалося відкрити бібліотеку: "+e.code)}
+}
+document.querySelector('[data-view="library"]').addEventListener("click",load);
+onAuthStateChanged(auth,()=>{seq++;clear();rows=[];el("List").replaceChildren();el("Search").value="";msg("")});
+form.onsubmit=async e=>{
+e.preventDefault();const u=auth.currentUser;if(!u)return;
+if([...form.querySelectorAll("input,textarea")].some(x=>!x.value.trim()))return msg("Заповніть усі поля.");
+const questions=[...qs.children].map(d=>{const [question,...answers]=[...d.querySelectorAll("input")].map(x=>x.value.trim());return {question,answers,correct:d.querySelector("select").selectedIndex}});
+const data={title:el("Title").value.trim(),grade:+el("Grade").value,language:el("Lang").value,body:el("Body").value.trim(),questions};
+el("Save").disabled=true;msg("Зберігаємо…");
+try{if(edit)await updateDoc(edit,data);else await addDoc(collection(db,"teachers",u.uid,"readingTexts"),data);
+if(auth.currentUser===u){clear();msg("Текст збережено.");await load()}}
+catch(err){msg("Не збережено: "+err.code+". Перевірте правила Firestore.")}
+finally{el("Save").disabled=false}
+}
+})();
 </script>
 </body>
 </html>
