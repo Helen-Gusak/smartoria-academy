@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EduPlanet Academy — BrainPlanet</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#302954;--muted:#69637e;--navy:#302b63;--purple:#7659d6;--gold:#ffda7b;--mint:#dff6f1;--bg:#f6f4ff;--line:#e7e1f4}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Arial,sans-serif}
+[hidden]{display:none!important}
+header{background:white;border-bottom:1px solid var(--line)}
+.header{max-width:1320px;margin:auto;padding:16px 24px;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{display:block;width:clamp(170px,22vw,235px);height:auto}
+.nav{display:flex;gap:8px;flex-wrap:wrap}
+button,.button,select{font:inherit}
+button,.button{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:13px;padding:12px 18px;background:var(--purple);color:white;text-decoration:none;font-weight:700;cursor:pointer}
+button:hover:not(:disabled),.button:hover{filter:brightness(.94)}
+button:disabled{cursor:not-allowed;opacity:.53}
+button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #079b96;outline-offset:4px}
+.secondary{background:#eee9fc;color:#514084}
+main{max-width:1320px;margin:auto;padding:28px clamp(14px,3vw,38px)}
+h1,h2,h3,p{margin-top:0}h1{font-size:clamp(28px,4vw,40px);line-height:1.13;margin-bottom:8px}h2{font-size:21px;line-height:1.25;margin-bottom:16px}p:last-child{margin-bottom:0}
+.hint{color:var(--muted)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0}
+.tab{background:white;color:#564985;border:1px solid var(--line);min-width:180px}
+.tab[aria-pressed=true]{background:var(--navy);color:white;border-color:var(--navy)}
+.game{display:grid;grid-template-columns:284px minmax(0,1fr);gap:18px;align-items:start}
+.settings,.arena{background:white;border:1px solid var(--line);border-radius:24px;padding:22px;box-shadow:0 5px 20px #30295407;min-width:0}
+fieldset{border:0;padding:0;margin:0;min-width:0}
+label{display:block;font-size:14px;font-weight:bold;margin:0 0 6px}
+select{width:100%;padding:11px 10px;border:1px solid #d9d3ec;border-radius:11px;margin-bottom:14px;color:var(--ink);background:white}
+.start{width:100%;margin-top:6px}
+.note{font-size:13px;color:var(--muted);margin:12px 0 0}
+.arena-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.arena-top h2{margin:0}.arena-top button{font-size:13px;padding:9px 12px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 14px}
+.stat{background:#f7f4fc;border-radius:14px;padding:10px 12px;min-width:0}
+.stat span{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.stat strong{display:block;font-size:clamp(18px,3vw,27px);font-variant-numeric:tabular-nums;line-height:1.2;margin-top:5px}
+.instruction{min-height:45px;display:flex;align-items:center;justify-content:center;text-align:center;background:#fff1c9;color:#6f4b16;border-radius:14px;padding:10px 14px;font-weight:bold;margin-bottom:14px}
+.board{--cols:4;--mobile-cols:3;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:10px;max-width:880px;margin:0 auto;min-width:0}
+.memory-card{position:relative;display:grid;place-items:center;overflow:hidden;aspect-ratio:1.15;min-width:0;min-height:0;border-radius:17px;border:2px solid transparent;background:linear-gradient(140deg,#484075,#7460bb);color:white;padding:8px;isolation:isolate}
+.memory-card .symbol{font-family:Arial,"Segoe UI Emoji","Apple Color Emoji",sans-serif;font-size:clamp(27px,4.6vw,60px);line-height:1;user-select:none}
+.memory-card.face .symbol{position:absolute;inset:0;background-repeat:no-repeat;background-size:400% 300%;border-radius:inherit}
+.memory-card .number{z-index:2;position:absolute;top:6px;right:8px;font-size:12px;line-height:20px;width:20px;height:20px;border-radius:50%;background:#ffffff23;color:#fff;display:grid;place-items:center}
+.memory-card .back-icon{position:absolute;bottom:8px;left:10px;color:#d7cbff;font-size:13px}
+.memory-card:disabled{opacity:1;cursor:default}
+.memory-card.face{background:#f1ebff;border-color:#d9ccfa;color:var(--ink)}
+.memory-card.face .number{background:#fff;color:#302954;box-shadow:0 1px 5px #30295423}
+.memory-card.face .back-icon{display:none}
+.memory-card.matched{background:#dff6f1;border-color:#56b6a5;box-shadow:inset 0 0 0 1px #9dd8ca}
+.memory-card.matched .number{background:#bde8dc;color:#175c53}
+.memory-card.matched:after{content:"✓";position:absolute;top:6px;left:8px;z-index:2;background:#287d70;color:white;border-radius:50%;width:23px;height:23px;display:grid;place-items:center;font-weight:bold}
+.memory-card.wrong{background:#ffecdf;border-color:#d79872}
+.memory-card:not(.face):not(:disabled):hover{border-color:#d7c4ff;filter:brightness(1.12)}
+.schulte-board{--size:5;display:grid;grid-template-columns:repeat(var(--size),minmax(0,1fr));gap:7px;max-width:520px;margin:0 auto;min-width:0}
+.schulte-cell{aspect-ratio:1;min-width:0;min-height:0;padding:3px;border:1px solid #dcd5ef;border-radius:13px;background:#f5f1ff;color:var(--ink);font-size:clamp(18px,4vw,32px);font-weight:bold;font-variant-numeric:tabular-nums}
+.schulte-cell:disabled{opacity:1;cursor:default}
+.schulte-cell.found{background:#def4ed;color:#27685b;border-color:#a6d9ca}
+.schulte-cell.wrong{background:#ffeadc;border-color:#e2a788;color:#8b4428}
+.schulte-cell:not(:disabled):hover{background:#e8dfff}
+.empty{display:grid;place-items:center;min-height:285px;border:2px dashed #ded6f1;color:var(--muted);border-radius:20px;padding:20px;text-align:center;background:#faf8ff}
+.result{margin-top:18px;border-radius:16px;background:#e7f6ef;padding:20px;color:#245b4f}
+.result.partial{background:#fff2d3;color:#6f4b16}
+.result h3{margin-bottom:6px;font-size:21px}.result p{margin-bottom:12px}
+.result-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+footer{font-size:13px;text-align:center;padding:20px;color:var(--muted)}
+.game:fullscreen{background:var(--bg);padding:24px;overflow:auto;align-content:start}
+.game:fullscreen .arena{min-height:calc(100vh - 48px)}
+@media(max-width:850px){.game{grid-template-columns:1fr}.game.playing .settings{display:none}.fields{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.game:fullscreen{padding:12px}.header{padding:12px 16px}.board{gap:8px}}
+@media(max-width:500px){.settings,.arena{padding:14px;border-radius:18px}.tabs{gap:8px}.tab{min-width:0;flex:1;font-size:14px;padding:11px}.board{grid-template-columns:repeat(var(--mobile-cols),minmax(0,1fr));gap:6px}.memory-card{border-radius:12px;aspect-ratio:.95;padding:5px}.memory-card .number{font-size:10px;top:3px;right:3px;width:16px;height:16px}.memory-card .back-icon{display:none}.schulte-board{gap:4px}.schulte-cell{border-radius:8px;font-size:clamp(14px,5vw,25px)}.stat{padding:10px 7px}.stat span{font-size:11px}.nav{width:100%}.nav a{flex:1;font-size:14px;padding:10px}}
+</style>
+</head>
+<body>
+<header><div class="header">
+  <a href="index.html"><img class="logo" src="logo.png" alt="EduPlanet Academy"></a>
+  <div class="nav"><a class="button secondary" href="teacher.html">Кабінет учителя</a><a class="button secondary" href="student.html">Кабінет учня</a></div>
+</div></header>
+<main>
+  <h1>🧠 BrainPlanet</h1>
+  <p class="hint">Тренуй пам’ять і увагу у своєму темпі.</p>
+  <nav class="tabs" aria-label="Обери тренажер">
+    <button type="button" class="tab" id="memoryTab" aria-pressed="true">🪐 Космічне меморі</button>
+    <button type="button" class="tab" id="schulteTab" aria-pressed="false">🔢 Таблиця Шульте</button>
+  </nav>
+
+  <section class="game" id="memoryGame" aria-label="Космічне меморі">
+    <div class="settings">
+      <h2>Налаштування</h2>
+      <form id="memoryForm">
+        <fieldset id="memoryFields"><div class="fields">
+          <div><label for="memoryGroup">Знайти однакові</label><select id="memoryGroup"><option value="2" selected>Пари — 2 картки</option><option value="3">Трійки — 3 картки</option></select></div>
+          <div><label for="memoryCount">Кількість карток</label><select id="memoryCount"></select></div>
+          <div><label for="memoryPreview">Час запам’ятовування</label><select id="memoryPreview"><option value="3" selected>3 секунди</option><option value="4">4 секунди</option><option value="5">5 секунд</option></select></div>
+          <div><label for="memoryLimit">Час пошуку</label><select id="memoryLimit"><option value="0" selected>Без обмеження</option><option value="30">30 секунд</option><option value="60">60 секунд</option><option value="90">90 секунд</option></select></div>
+        </div></fieldset>
+        <button class="start" type="submit" id="memoryStart">🚀 Почати</button>
+      </form>
+    </div>
+    <div class="arena">
+      <div class="arena-top"><h2>Космічні пригоди</h2><button type="button" class="secondary" id="memoryFull">⛶ На весь екран</button></div>
+      <div class="stats">
+        <div class="stat"><span>Час</span><strong id="memoryTime">00:00</strong></div>
+        <div class="stat"><span>Знайдено комплектів</span><strong id="memoryMatched">0 / 4</strong></div>
+        <div class="stat"><span>Помилки</span><strong id="memoryMistakes">0</strong></div>
+      </div>
+      <div class="instruction" id="memoryInstruction" aria-live="polite">Обери налаштування і почни гру.</div>
+      <div class="empty" id="memoryEmpty">Запам’ятай, де герої EduPlanet подорожують космосом. Потім знайди однакові пригоди.</div>
+      <div class="board" id="memoryBoard" hidden></div>
+      <div class="result-actions"><button type="button" id="memoryStop" class="secondary" disabled>Зупинити гру</button></div>
+      <div class="result" id="memoryResult" role="status" hidden><h3 id="memoryResultTitle"></h3><p id="memoryResultText"></p><button type="button" id="memoryAgain">Грати ще раз</button></div>
+    </div>
+  </section>
+
+  <section class="game" id="schulteGame" aria-label="Таблиця Шульте" hidden>
+    <div class="settings">
+      <h2>Налаштування</h2>
+      <form id="schulteForm">
+        <fieldset id="schulteFields">
+          <label for="schulteSize">Розмір таблиці</label><select id="schulteSize"><option value="3">3 × 3 (1–9)</option><option value="4">4 × 4 (1–16)</option><option value="5" selected>5 × 5 (1–25)</option><option value="6">6 × 6 (1–36)</option></select>
+          <label for="schulteOrder">Порядок пошуку</label><select id="schulteOrder"><option value="asc" selected>Від найменшого до найбільшого</option><option value="desc">Від найбільшого до найменшого</option></select>
+          <label for="schulteMark">Відмічати знайдені числа</label><select id="schulteMark"><option value="yes" selected>Так</option><option value="no">Ні</option></select>
+        </fieldset>
+        <button class="start" type="submit" id="schulteStart">🚀 Почати</button>
+        <p class="note">Знаходь числа по черзі. Кожна нова таблиця має випадкове розташування.</p>
+      </form>
+    </div>
+    <div class="arena">
+      <div class="arena-top"><h2>Моя увага</h2><button type="button" class="secondary" id="schulteFull">⛶ На весь екран</button></div>
+      <div class="stats">
+        <div class="stat"><span>Час</span><strong id="schulteTime">00:00</strong></div>
+        <div class="stat"><span>Знайдено чисел</span><strong id="schulteFound">0 / 25</strong></div>
+        <div class="stat"><span>Помилки</span><strong id="schulteMistakes">0</strong></div>
+      </div>
+      <div class="instruction" id="schulteInstruction" aria-live="polite">Обери розмір і почни тренування.</div>
+      <div class="empty" id="schulteEmpty">Таблиця з числами з'явиться після натискання «Почати».</div>
+      <div class="schulte-board" id="schulteBoard" hidden></div>
+      <div class="result-actions"><button type="button" class="secondary" id="schulteStop" disabled>Зупинити гру</button></div>
+      <div class="result" id="schulteResult" role="status" hidden><h3 id="schulteResultTitle"></h3><p id="schulteResultText"></p><button type="button" id="schulteAgain">Нова таблиця</button></div>
+    </div>
+  </section>
+</main>
+<footer>EduPlanet Academy © 2026</footer>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const themes={
+  adventures:[["","Фоксі в ракеті"],["","Мудрик в обсерваторії"],["","Букві на Марсі"],["","Лінго ремонтує супутник"],["","Веселковий міст"],["","Космічна бібліотека"],["","Місячна оранжерея"],["","Фоксі на крижаній кометі"],["","Підводний світ Букві"],["","Мудрик у повітряній кулі"],["","Лінго в інопланетному лісі"],["","Спільна пригода героїв"]]
+};
+function shuffle(items){
+  const a=[...items];
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  return a;
+}
+function makeCards(group,count,theme){
+  if(![2,3].includes(group)||!Number.isInteger(count)||count<8||count>20||count%group||!themes[theme])throw new Error("Invalid card settings");
+  const images=shuffle(themes[theme].map(([symbol,label],imageIndex)=>({symbol,label,imageIndex}))).slice(0,count/group);
+  return shuffle(images.flatMap(({symbol,label,imageIndex},key)=>Array.from({length:group},()=>({key,symbol,label,imageIndex,theme,matched:false}))));
+}
+function makeSchulte(size){
+  if(![3,4,5,6].includes(size))throw new Error("Invalid size");
+  return shuffle(Array.from({length:size*size},(_,i)=>i+1));
+}
+function formatTime(seconds){
+  const n=Math.max(0,Math.floor(seconds));
+  return String(Math.floor(n/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0");
+}
+function fillCount(){
+  const group=Number($("memoryGroup").value);
+  const previous=Number($("memoryCount").value)||8;
+  const available=Array.from({length:13},(_,i)=>i+8).filter(n=>n%group===0);
+  $("memoryCount").replaceChildren();
+  available.forEach(n=>{const option=document.createElement("option");option.value=String(n);option.textContent=String(n);$("memoryCount").appendChild(option);});
+  $("memoryCount").value=String(available.includes(previous)?previous:available[0]);
+  $("memoryMatched").textContent="0 / "+Number($("memoryCount").value)/group;
+}
+let m={phase:"idle",cards:[],selected:[],matched:0,mistakes:0,group:2,limit:0,started:0,previewEnd:0,clock:null,delay:null,version:0,locked:false};
+function clearMemoryTimers(){clearInterval(m.clock);clearTimeout(m.delay);m.clock=null;m.delay=null;m.version++;}
+function memoryControls(active){
+  $("memoryGame").classList.toggle("playing",active);
+  $("memoryFields").disabled=active;$("memoryStart").disabled=active;$("memoryStop").disabled=!active;
+}
+function paintMemory(showAll=false){
+  const board=$("memoryBoard");
+  m.cards.forEach((card,i)=>{
+    const btn=board.children[i];
+    const face=showAll||m.phase==="preview"||card.matched||m.selected.includes(i);
+    btn.classList.toggle("face",face);
+    btn.classList.toggle("matched",card.matched);
+    btn.classList.toggle("wrong",m.locked&&!card.matched&&m.selected.includes(i));
+    const faceIcon=btn.querySelector(".symbol");
+    faceIcon.textContent=face?"":"✦";
+    faceIcon.style.backgroundImage=face?'url("memo-'+card.theme+'.png")':"none";
+    faceIcon.style.backgroundPosition=face?((card.imageIndex%4)*100/3)+"% "+(Math.floor(card.imageIndex/4)*50)+"%":"center";
+    btn.disabled=m.phase!=="play"||m.locked||card.matched||m.selected.includes(i);
+    btn.setAttribute("aria-label",face?"Картка "+(i+1)+": "+card.label+(card.matched?", знайдено":""):"Картка "+(i+1)+", закрита");
+  });
+}
+function updateMemoryStats(){
+  $("memoryMatched").textContent=m.matched+" / "+m.cards.length/m.group;
+  $("memoryMistakes").textContent=String(m.mistakes);
+}
+function resetMemory(){
+  clearMemoryTimers();m.phase="idle";m.cards=[];m.selected=[];m.matched=0;m.mistakes=0;m.locked=false;
+  memoryControls(false);$("memoryBoard").replaceChildren();$("memoryBoard").hidden=true;
+  $("memoryEmpty").hidden=false;$("memoryResult").hidden=true;
+  $("memoryTime").textContent="00:00";$("memoryMistakes").textContent="0";
+  $("memoryMatched").textContent="0 / "+Number($("memoryCount").value)/Number($("memoryGroup").value);
+  $("memoryInstruction").textContent="Обери налаштування і почни гру.";
+}
+const loadedAtlases=new Map();
+function loadAtlas(theme){
+  if(loadedAtlases.has(theme))return loadedAtlases.get(theme);
+  const job=new Promise((resolve,reject)=>{
+    const img=new Image();
+    const timeout=setTimeout(()=>reject(new Error("Image load timeout")),12000);
+    img.onload=async()=>{
+      try{if(img.decode)await img.decode();clearTimeout(timeout);resolve(img);}
+      catch(error){clearTimeout(timeout);reject(error);}
+    };
+    img.onerror=()=>{clearTimeout(timeout);reject(new Error("Image not found"));};
+    img.src="memo-"+theme+".png";
+  });
+  loadedAtlases.set(theme,job);
+  job.catch(()=>loadedAtlases.delete(theme));
+  return job;
+}
+async function startMemory(){
+  clearMemoryTimers();const v=m.version;
+  const group=Number($("memoryGroup").value),count=Number($("memoryCount").value),preview=Number($("memoryPreview").value);
+  const theme="adventures";
+  m.group=group;m.limit=Number($("memoryLimit").value);m.cards=makeCards(group,count,theme);
+  m.phase="loading";m.selected=[];m.matched=0;m.mistakes=0;m.locked=false;
+  memoryControls(true);$("memoryResult").hidden=true;$("memoryEmpty").hidden=true;
+  $("memoryBoard").hidden=true;
+  $("memoryInstruction").textContent="Завантаження малюнків…";
+  try{
+    await loadAtlas(theme);
+  }catch(error){
+    if(m.version!==v)return;
+    resetMemory();
+    $("memoryInstruction").textContent="Не вдалося завантажити малюнки. Перевірте файл memo-adventures.png та спробуйте ще раз.";
+    return;
+  }
+  if(m.version!==v||m.phase!=="loading")return;
+  m.phase="preview";
+  const board=$("memoryBoard");board.hidden=false;board.replaceChildren();
+  const columns=count<=8?4:count<=12?4:5;
+  board.style.setProperty("--cols",columns);
+  board.style.setProperty("--mobile-cols",count<=8?4:count<=12?3:4);
+  m.cards.forEach((card,i)=>{
+    const btn=document.createElement("button");btn.type="button";btn.className="memory-card";
+    const icon=document.createElement("span");icon.className="symbol";
+    const number=document.createElement("span");number.className="number";number.textContent=i+1;
+    const back=document.createElement("span");back.className="back-icon";back.textContent="✧";
+    btn.append(icon,number,back);
+    btn.addEventListener("click",()=>selectMemory(i));
+    board.appendChild(btn);
+  });
+  $("memoryInstruction").textContent="Запам’ятовуй малюнки!";
+  $("memoryTime").textContent=formatTime(preview);
+  updateMemoryStats();paintMemory();
+  if(window.innerWidth<=850)$("memoryGame").scrollIntoView({block:"start",behavior:"auto"});
+  m.previewEnd=Date.now()+preview*1000;
+  m.clock=setInterval(()=>{
+    if(m.version!==v)return;
+    if(m.phase==="preview")$("memoryTime").textContent=formatTime(Math.ceil((m.previewEnd-Date.now())/1000));
+    if(m.phase==="play"){
+      const elapsed=(Date.now()-m.started)/1000;
+      $("memoryTime").textContent=formatTime(m.limit?Math.ceil(m.limit-elapsed):elapsed);
+      if(m.limit&&elapsed>=m.limit)finishMemory(false);
+    }
+  },100);
+  m.delay=setTimeout(()=>{
+    if(m.version!==v||m.phase!=="preview")return;
+    m.phase="play";m.started=Date.now();
+    $("memoryInstruction").textContent=m.group===2?"Знайди однакові пари.":"Знайди трійки однакових малюнків.";
+    $("memoryTime").textContent=formatTime(m.limit);
+    paintMemory();
+  },preview*1000);
+}
+function selectMemory(i){
+  if(m.phase!=="play"||m.locked||m.cards[i].matched||m.selected.includes(i))return;
+  if(m.limit&&Date.now()-m.started>=m.limit*1000){finishMemory(false);return;}
+  m.selected.push(i);
+  if(m.selected.length<m.group){paintMemory();return;}
+  const keys=m.selected.map(j=>m.cards[j].key);
+  if(keys.every(key=>key===keys[0])){
+    m.selected.forEach(j=>m.cards[j].matched=true);
+    m.selected=[];m.matched++;updateMemoryStats();paintMemory();
+    if(m.matched===m.cards.length/m.group){finishMemory(true);return;}
+    $("memoryInstruction").textContent="Правильно! Шукай наступний комплект.";
+  }else{
+    m.mistakes++;m.locked=true;updateMemoryStats();paintMemory();
+    $("memoryInstruction").textContent="Не збігаються. Спробуй ще.";
+    const v=m.version;
+    m.delay=setTimeout(()=>{
+      if(m.version!==v||m.phase!=="play")return;
+      m.selected=[];m.locked=false;paintMemory();
+      $("memoryInstruction").textContent=m.group===2?"Знайди однакові пари.":"Знайди трійки однакових малюнків.";
+    },850);
+  }
+}
+function finishMemory(success){
+  if(m.phase!=="play")return;
+  const elapsed=(Date.now()-m.started)/1000;
+  clearMemoryTimers();m.phase="done";m.locked=false;m.selected=[];
+  memoryControls(false);paintMemory(true);
+  $("memoryTime").textContent=formatTime(m.limit?Math.max(0,Math.ceil(m.limit-elapsed)):elapsed);
+  $("memoryInstruction").textContent=success?"Усі комплекти знайдено!":"Час вичерпано. Можеш переглянути малюнки.";
+  $("memoryResult").hidden=false;$("memoryResult").classList.toggle("partial",!success);
+  $("memoryResultTitle").textContent=success?"⭐ Чудова робота!":"Спробуй ще раз!";
+  $("memoryResultText").textContent="Знайдено: "+m.matched+" із "+m.cards.length/m.group+" · Помилки: "+m.mistakes+" · Час пошуку: "+formatTime(elapsed);
+}
+$("memoryGroup").addEventListener("change",()=>{fillCount();resetMemory();});
+$("memoryCount").addEventListener("change",resetMemory);
+$("memoryForm").addEventListener("submit",e=>{e.preventDefault();if(!["play","preview","loading"].includes(m.phase))startMemory();});
+$("memoryStop").addEventListener("click",resetMemory);
+$("memoryAgain").addEventListener("click",startMemory);
+
+let s={phase:"idle",size:5,order:1,mark:true,target:1,found:0,mistakes:0,started:0,clock:null,version:0};
+function clearSchulteTimer(){clearInterval(s.clock);s.clock=null;s.version++;}
+function schulteControls(active){$("schulteGame").classList.toggle("playing",active);$("schulteFields").disabled=active;$("schulteStart").disabled=active;$("schulteStop").disabled=!active;}
+function resetSchulte(){
+  clearSchulteTimer();s.phase="idle";s.found=0;s.mistakes=0;
+  schulteControls(false);$("schulteBoard").replaceChildren();$("schulteBoard").hidden=true;$("schulteEmpty").hidden=false;$("schulteResult").hidden=true;
+  $("schulteTime").textContent="00:00";$("schulteMistakes").textContent="0";
+  $("schulteFound").textContent="0 / "+Number($("schulteSize").value)**2;
+  $("schulteInstruction").textContent="Обери розмір і почни тренування.";
+}
+function startSchulte(){
+  clearSchulteTimer();const v=s.version;
+  s.size=Number($("schulteSize").value);s.order=$("schulteOrder").value==="asc"?1:-1;s.mark=$("schulteMark").value==="yes";
+  s.target=s.order===1?1:s.size*s.size;s.found=0;s.mistakes=0;s.phase="play";s.started=Date.now();
+  schulteControls(true);$("schulteEmpty").hidden=true;$("schulteResult").hidden=true;
+  $("schulteTime").textContent="00:00";$("schulteMistakes").textContent="0";
+  $("schulteFound").textContent="0 / "+s.size*s.size;
+  $("schulteInstruction").textContent="Знайди число "+s.target;
+  const board=$("schulteBoard");board.hidden=false;board.replaceChildren();board.style.setProperty("--size",s.size);
+  makeSchulte(s.size).forEach(number=>{
+    const btn=document.createElement("button");btn.type="button";btn.className="schulte-cell";btn.textContent=number;
+    btn.addEventListener("click",()=>selectSchulte(number,btn));board.append(btn);
+  });
+  if(window.innerWidth<=850)$("schulteGame").scrollIntoView({block:"start",behavior:"auto"});
+  s.started=Date.now();
+  s.clock=setInterval(()=>{if(s.version===v&&s.phase==="play")$("schulteTime").textContent=formatTime((Date.now()-s.started)/1000);},100);
+}
+function selectSchulte(number,btn){
+  if(s.phase!=="play")return;
+  if(number!==s.target){
+    s.mistakes++;$("schulteMistakes").textContent=s.mistakes;
+    btn.classList.add("wrong");
+    const v=s.version;setTimeout(()=>{if(v===s.version)btn.classList.remove("wrong");},350);
+    return;
+  }
+  s.found++;
+  if(s.mark){btn.classList.add("found");btn.disabled=true;}
+  $("schulteFound").textContent=s.found+" / "+s.size*s.size;
+  if(s.found===s.size*s.size){finishSchulte();return;}
+  s.target+=s.order;$("schulteInstruction").textContent="Знайди число "+s.target;
+}
+function finishSchulte(){
+  const elapsed=(Date.now()-s.started)/1000;clearSchulteTimer();s.phase="done";schulteControls(false);
+  Array.from($("schulteBoard").children).forEach(btn=>{btn.disabled=true;btn.classList.remove("wrong");});
+  $("schulteTime").textContent=formatTime(elapsed);
+  $("schulteInstruction").textContent="Усі числа знайдено!";
+  $("schulteResult").hidden=false;$("schulteResultTitle").textContent="⭐ Чудова робота!";
+  $("schulteResultText").textContent="Таблиця: "+s.size+" × "+s.size+" · Час: "+elapsed.toFixed(1).replace(".",",")+" с · Помилки: "+s.mistakes;
+}
+$("schulteSize").addEventListener("change",resetSchulte);
+$("schulteForm").addEventListener("submit",e=>{e.preventDefault();if(s.phase!=="play")startSchulte();});
+$("schulteStop").addEventListener("click",resetSchulte);
+$("schulteAgain").addEventListener("click",startSchulte);
+
+function showGame(game){
+  if(game==="memory"){if(s.phase==="play")resetSchulte();}
+  else{if(["play","preview","loading"].includes(m.phase))resetMemory();}
+  $("memoryGame").hidden=game!=="memory";
+  $("schulteGame").hidden=game!=="schulte";
+  $("memoryTab").setAttribute("aria-pressed",String(game==="memory"));
+  $("schulteTab").setAttribute("aria-pressed",String(game==="schulte"));
+}
+$("memoryTab").addEventListener("click",()=>showGame("memory"));
+$("schulteTab").addEventListener("click",()=>showGame("schulte"));
+for(const game of ["memory","schulte"]){
+  const button=$(game+"Full");
+  button.hidden=!document.fullscreenEnabled;
+  button.addEventListener("click",async()=>{
+    try{
+      if(document.fullscreenElement)await document.exitFullscreen();
+      else if($(game+"Game").requestFullscreen)await $(game+"Game").requestFullscreen();
+    }catch(e){console.warn("Повноекранний режим недоступний",e);}
+  });
+}
+document.addEventListener("fullscreenchange",()=>{
+  for(const game of ["memory","schulte"])$(game+"Full").textContent=document.fullscreenElement?"⛶ Вийти":"⛶ На весь екран";
+});
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden){
+    if(["play","preview","loading"].includes(m.phase)){resetMemory();$("memoryInstruction").textContent="Гру зупинено. Почни знову, коли будеш готовий.";}
+    if(s.phase==="play"){resetSchulte();$("schulteInstruction").textContent="Гру зупинено. Почни знову, коли будеш готовий.";}
+  }
+});
+fillCount();
+resetMemory();
+resetSchulte();
+</script>
+</body>
+</html>
