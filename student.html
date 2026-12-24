@@ -4,226 +4,157 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SMARTORIA Academy — Кабінет учня</title>
-
+<title>EduPlanet Academy — Кабінет учня</title>
 <style>
-* {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-  background: #f0f3ff;
-  color: #24304d;
-}
-
-header {
-  background: linear-gradient(135deg, #6558ed, #9874ff);
-  color: white;
-  padding: 25px;
-  text-align: center;
-}
-
-.container {
-  max-width: 1100px;
-  margin: auto;
-  padding: 25px;
-}
-
-.welcome {
-  background: linear-gradient(135deg, #ffe6ad, #fff5d9);
-  padding: 30px;
-  border-radius: 25px;
-  margin-bottom: 25px;
-}
-
-.welcome h1 {
-  margin-top: 0;
-}
-
-.demo {
-  background: white;
-  padding: 12px;
-  border-radius: 12px;
-  margin-bottom: 20px;
-}
-
-.cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 20px;
-}
-
-.card {
-  padding: 25px;
-  border-radius: 22px;
-  box-shadow: 0 5px 15px #00000009;
-}
-
-.icon {
-  font-size: 48px;
-}
-
-.number {
-  font-size: 36px;
-  font-weight: bold;
-}
-
-.stars { background: #fff0cc; }
-.awards { background: #eee5ff; }
-.lessons { background: #dff2ff; }
-.homework { background: #e1f7e7; }
-.games { background: #ffe4ee; }
-.progress { background: #ffebd7; }
-
-button, .button {
-  display: inline-block;
-  background: #6558ed;
-  color: white;
-  border: none;
-  padding: 12px 20px;
-  border-radius: 12px;
-  font-size: 16px;
-  text-decoration: none;
-}
-
-button:disabled {
-  opacity: 0.6;
-}
-
-footer {
-  text-align: center;
-  padding: 30px;
-  color: #667085;
-}
+*{box-sizing:border-box}
+:root{--ink:#302954;--muted:#686680;--purple:#7659d6;--navy:#302b63;--gold:#ffda7b;--bg:#f6f4ff;--border:#e8e3f6}
+html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.5 Arial,sans-serif;background:var(--bg);color:var(--ink)}
+h1,h2,h3,p{margin-top:0}h1{font-size:clamp(28px,4.4vw,42px);line-height:1.15}h2{font-size:22px;line-height:1.25}h3{font-size:18px}
+a{color:var(--purple)}
+button,input{font:inherit}
+button,.button{padding:12px 18px;display:inline-block;text-decoration:none;border:none;border-radius:12px;background:var(--purple);color:white;font-weight:bold;cursor:pointer}
+button:hover:not(:disabled),.button:hover{filter:brightness(.94)}
+button:disabled{background:#e5e1ed;color:#625d75;cursor:not-allowed;font-size:14px}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #10aaa8;outline-offset:4px}
+input{width:100%;padding:13px 14px;border-radius:11px;border:1px solid #d9d5e8;margin:6px 0 15px;color:var(--ink);background:white}
+label{display:block;font-size:14px;font-weight:bold}
+.logo{width:100%;max-width:255px;height:auto;display:block;object-fit:contain}
+.login{width:calc(100% - 32px);max-width:440px;margin:clamp(24px,9vh,80px) auto;background:white;border:1px solid var(--border);padding:32px;border-radius:28px;box-shadow:0 20px 65px #302b6310}
+.login .logo{margin:0 auto 28px}.login h1{font-size:27px}.login p{color:var(--muted)}
+.login button{width:100%;margin-top:8px}.login #loginMessage{min-height:24px;color:#a7213d;margin:12px 0}
+.login .back-home{font-size:14px;text-decoration:none}
+header{background:#fff;border-bottom:1px solid var(--border)}
+.topbar{max-width:1260px;margin:auto;min-height:90px;padding:18px clamp(16px,4vw,40px);display:flex;align-items:center;justify-content:space-between;gap:20px}
+.topbar .logo{width:clamp(175px,23vw,248px)}
+.top-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.quiet-button{background:#eee9fc;color:#4c398a}
+.logout{background:#302b63}
+.container{max-width:1260px;margin:auto;padding:28px clamp(16px,4vw,40px)}
+.welcome{background:linear-gradient(120deg,#303b76,#6650ae 74%,#8264df);color:white;border-radius:26px;padding:clamp(24px,4.5vw,46px);min-height:228px;display:grid;grid-template-columns:minmax(0,1fr) 160px;align-items:center;gap:10px;overflow:hidden;position:relative}
+.welcome h1{margin-bottom:14px}.welcome p{color:#f5f0ff;max-width:530px;margin-bottom:20px}
+.welcome .button{background:var(--gold);color:#362951}
+.planet{font-size:clamp(80px,12vw,128px);text-align:center;position:relative;line-height:1.2;isolation:isolate}
+.planet:before,.planet:after{content:"✦";color:#ffdb83;position:absolute;font-size:24px}
+.planet:before{left:3%;top:-4%}.planet:after{right:8%;bottom:-2%;font-size:16px}
+.section-heading{margin:30px 0 16px;font-size:25px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.card{padding:23px;border-radius:22px;border:1px solid var(--border);box-shadow:0 5px 16px #32285306;min-width:0}
+.card h2{margin-bottom:10px}.card p{color:#5c5574;margin-bottom:16px}
+.icon{font-size:38px;line-height:1.2;margin-bottom:13px}
+.number{font-size:39px;font-weight:800;line-height:1.1;margin-bottom:8px;font-variant-numeric:tabular-nums}
+.stars{background:#fff2ce}.stars .number{color:#875400}
+.awards{background:#eee5ff}.awards .number{color:#6042b3}
+.lessons{background:#e2f1ff}
+.games{background:#dff6f1}
+.progress{background:#ffeaf0}
+.homework{background:#fff;margin-top:18px;padding:clamp(18px,3vw,30px);scroll-margin-top:20px}
+.homework-head{display:flex;gap:16px;align-items:center;margin-bottom:15px}
+.homework-head .icon{background:#eee9fc;border-radius:15px;padding:10px;line-height:1;margin-bottom:0}
+.homework-head h2,.homework-head p{margin-bottom:0}.homework-head p{font-size:14px;color:var(--muted)}
+#homeworkList{color:var(--muted);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px}
+.homework-item{background:#f9f7ff;border:1px solid var(--border);border-radius:17px;padding:19px;min-width:0;overflow-wrap:anywhere;color:var(--ink)}
+.homework-item p{white-space:normal;margin:8px 0;color:var(--ink)}
+.homework-item h3{margin-bottom:10px;color:#503a99}
+.homework-item .status{font-weight:bold;margin:13px 0}
+.homework-item input[type=file]{margin:10px 0 0;padding:9px;font-size:14px}
+.homework-item .file-download,.homework-item .send-work{width:100%;text-align:center;margin-top:10px;font-size:15px}
+.homework-item .send-work{background:#16766c}
+footer{text-align:center;color:var(--muted);padding:26px 16px;font-size:14px}
+@media(max-width:800px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.topbar{flex-wrap:wrap;gap:12px}.top-actions{width:100%}.top-actions .button,.top-actions button{font-size:14px;flex:1;text-align:center;padding:10px}.welcome{grid-template-columns:1fr;padding:24px}.planet{grid-row:1;justify-self:start;font-size:62px}.welcome h1{font-size:30px}.cards{grid-template-columns:1fr;gap:12px}.card{padding:20px}.login{padding:24px}.container{padding-top:18px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
-
 <body>
-
-<div id="studentLogin" style="max-width:400px;margin:40px auto;padding:30px;background:white;border-radius:20px;">
-
-  <h2>🦊 Вхід до SMARTORIA Academy</h2>
-
+<section id="studentLogin" class="login">
+  <img class="logo" src="logo.png" alt="EduPlanet Academy">
+  <h1>🚀 Вхід до кабінету</h1>
+  <p>Увійди, щоб продовжити свою подорож планетою знань.</p>
   <form id="studentLoginForm">
-
-    
-<p>Твій логін</p>
-
-<input type="text" id="studentEmail"
-placeholder="Введи свій логін"
-autocomplete="username" required
-autocapitalize="none" spellcheck="false"
-style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;">
-
-
-    <p>Пароль</p>
-
-    <input type="password" id="studentPassword"
-    autocomplete="current-password" required
-    style="width:100%;padding:12px;">
-
-    <button type="submit"
-    style="width:100%;margin-top:20px;padding:15px;background:#6655ee;color:white;border:0;border-radius:12px;">
-      🚀 Увійти
-    </button>
-
+    <label for="studentEmail">Твій логін</label>
+    <input type="text" id="studentEmail" placeholder="Введи свій логін" autocomplete="username" required autocapitalize="none" spellcheck="false">
+    <label for="studentPassword">Пароль</label>
+    <input type="password" id="studentPassword" placeholder="Введи пароль" autocomplete="current-password" required>
+    <button type="submit">🚀 Увійти</button>
     <p id="loginMessage" role="status"></p>
-
   </form>
-
-</div>
+  <a class="back-home" href="index.html">← На головну</a>
+</section>
 
 <div id="studentDashboard" style="display:none;">
-
-<header>
-  <h1>🌟 SMARTORIA Academy</h1>
-  <p>Навчайся. Думай. Відкривай.</p>
-</header>
-
-<div class="container">
-
-  <div class="demo">
-    🛠 Демоверсія кабінету учня
-  </div>
-
-  <div class="welcome">
-    <h1>Привіт, юний розумнику! 👋</h1>
-    <p>Сьогодні на тебе чекають нові пригоди!</p>
-    <p>🦊 Фоксі та його друзі вже готові до навчання.</p>
-    <a class="button" href="index.html">
-      🏠 На головну
-    </a>
-      <button type="button" id="studentLogout"
-    style="background:#ff647c;color:white;border:0;padding:12px 20px;border-radius:12px;cursor:pointer;">
-    🚪 Вийти
-  </button>
-
-  </div>
-
-  <div class="cards">
-
-    <div class="card stars">
-      <div class="icon">⭐</div>
-      <h2>Мої зірочки</h2>
-      <div class="number" id="studentStars">0</div>
-      <p>Навчайся та отримуй зірочки!</p>
+  <header>
+    <div class="topbar">
+      <a href="index.html"><img class="logo" src="logo.png" alt="EduPlanet Academy"></a>
+      <div class="top-actions">
+        <a class="button quiet-button" href="index.html">🏠 На головну</a>
+        <button type="button" id="studentLogout" class="logout">Вийти</button>
+      </div>
     </div>
-
-    <div class="card awards">
-      <div class="icon">🏆</div>
-      <h2>Мої нагороди</h2>
-      <div class="number">0</div>
-      <p>Збирай нагороди за свої успіхи.</p>
+  </header>
+  <main class="container">
+    <div class="welcome">
+      <div>
+        <h1>Вітаємо! 👋</h1>
+        <p>Твоя планета знань чекає на нові відкриття. Готовий до навчальної пригоди?</p>
+        <a class="button" href="#homeworkSection">📝 Мої домашні завдання</a>
+      </div>
+      <div class="planet" aria-hidden="true">🪐</div>
     </div>
-
-    <div class="card lessons">
-      <div class="icon">🦊</div>
-      <h2>Мої уроки</h2>
-      <p>Математика з Фоксі</p>
-      <button disabled>Скоро відкриття</button>
+    <h2 class="section-heading">Моя планета знань</h2>
+    <div class="cards">
+      <div class="card stars">
+        <div class="icon" aria-hidden="true">⭐</div>
+        <h2>Мої зірочки</h2>
+        <div class="number" id="studentStars">0</div>
+        <p style="margin-bottom:0">Зірочки за твої навчальні успіхи.</p>
+      </div>
+      <div class="card awards">
+        <div class="icon" aria-hidden="true">🏆</div>
+        <h2>Мої нагороди</h2>
+        <p>Тут з'являтимуться твої нагороди.</p>
+        <button disabled>Скоро відкриття</button>
+      </div>
+      <div class="card lessons">
+        <div class="icon" aria-hidden="true">🦊</div>
+        <h2>Мої уроки</h2>
+        <p>Відкривай нове разом із Фоксі та друзями.</p>
+        <button disabled>Скоро відкриття</button>
+      </div>
+      <div class="card games">
+        <div class="icon" aria-hidden="true">🎮</div>
+        <h2>Тренажери та ігри</h2>
+        <p>Математика, ментальний рахунок, читання й логіка.</p>
+        <button disabled>Скоро відкриття</button>
+      </div>
+      <div class="card progress">
+        <div class="icon" aria-hidden="true">📊</div>
+        <h2>Мої досягнення</h2>
+        <p>Спостерігай за своїми успіхами.</p>
+        <button disabled>Скоро відкриття</button>
+      </div>
+      <div class="card" style="background:#fff5e8">
+        <div class="icon" aria-hidden="true">📝</div>
+        <h2>Домашні завдання</h2>
+        <p>Переглядай завдання від учителя та надсилай виконані роботи.</p>
+        <a class="button" href="#homeworkSection">Відкрити завдання</a>
+      </div>
     </div>
-
-    <div class="card homework">
-  <div class="icon">📝</div>
-  <h2>Мої домашні завдання</h2>
-  <p>Виконуй цікаві завдання від учителя!</p>
-  <div id="homeworkList">
-    Завантаження завдань...
-  </div>
-</div>
-
-    <div class="card games">
-      <div class="icon">🎮</div>
-      <h2>Навчальні ігри</h2>
-      <p>Грай та розвивай свої здібності!</p>
-      <button disabled>Скоро відкриття</button>
-    </div>
-
-    <div class="card progress">
-      <div class="icon">📊</div>
-      <h2>Мої досягнення</h2>
-      <p>Спостерігай за своїми успіхами.</p>
-      <button disabled>Скоро відкриття</button>
-    </div>
-
-  </div>
-</div>
-
-<footer>
-  SMARTORIA Academy © 2026
-  <p>Кожна дитина — маленький геній!</p>
-</footer>
- 
+    <section class="card homework" id="homeworkSection">
+      <div class="homework-head">
+        <div class="icon" aria-hidden="true">📚</div>
+        <div><h2>Мої домашні завдання</h2><p>Завдання від твого вчителя</p></div>
+      </div>
+      <div id="homeworkList" aria-live="polite">Завантаження завдань...</div>
+    </section>
+  </main>
+  <footer>EduPlanet Academy © 2026</footer>
 </div>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-
 import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-
-import { getFirestore, collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+import { getFirestore, collection, query, where, getDocs, writeBatch, doc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyBK5KPt1_UthdWuWK5aaR9NhG3ZZ24Q6UQ",
@@ -238,28 +169,22 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 
-  
 async function loadStudent(user) {
   const q = query(
     collection(db, "students"),
     where("authUid", "==", user.uid),
     where("status", "==", "active")
   );
-
   const snapshot = await getDocs(q);
-
-  if (snapshot.size !== 1) {
-    return null;
-  }
-
+  if (snapshot.size !== 1) return null;
   return {
-  ...snapshot.docs[0].data(),
-  id: snapshot.docs[0].id
-};
+    ...snapshot.docs[0].data(),
+    id: snapshot.docs[0].id
+  };
 }
+
 async function loadHomework(student, user) {
   const list = document.getElementById("homeworkList");
-
   list.textContent = "Завантаження завдань...";
 
   try {
@@ -268,11 +193,8 @@ async function loadHomework(student, user) {
       where("studentId", "==", student.id),
       where("teacherId", "==", student.teacherId)
     );
-
     const snapshot = await getDocs(q);
-
     if (auth.currentUser?.uid !== user.uid) return;
-
     list.replaceChildren();
 
     if (snapshot.empty) {
@@ -282,13 +204,8 @@ async function loadHomework(student, user) {
 
     snapshot.forEach((item) => {
       const data = item.data();
-
-      const card = document.createElement("div");
-
-      card.style.cssText =
-        "background:white;padding:16px;" +
-        "border-radius:15px;margin-top:12px;" +
-        "overflow-wrap:anywhere;";
+      const card = document.createElement("article");
+      card.className = "homework-item";
 
       const title = document.createElement("h3");
       title.textContent = "📚 " + data.title;
@@ -301,139 +218,96 @@ async function loadHomework(student, user) {
       date.textContent = "📅 Виконати до: " + data.dueDate;
 
       const status = document.createElement("p");
-
+      status.className = "status";
       const statuses = {
         assigned: "🟠 До виконання",
         completed: "🟢 Виконано",
         checked: "⭐ Перевірено"
       };
+      status.textContent = statuses[data.status] || "Невідомий статус";
+      card.append(title, description, date, status);
 
-      status.textContent =
-        statuses[data.status] || "Невідомий статус";
+      if (
+        data.fileName &&
+        typeof data.fileUrl === "string" &&
+        /^data:(image\/(png|jpeg|webp)|application\/pdf|application\/vnd.openxmlformats-officedocument.wordprocessingml.document);base64,/i.test(data.fileUrl)
+      ) {
+        const fileLink = document.createElement("a");
+        fileLink.href = data.fileUrl;
+        fileLink.download = data.fileName;
+        fileLink.textContent = "📥 Завантажити файл";
+        fileLink.className = "button file-download";
+        card.appendChild(fileLink);
+      }
 
-     card.append(title, description, date, status);
+      if (data.status === "assigned") {
+        const upload = document.createElement("input");
+        upload.type = "file";
+        upload.accept = ".pdf,.docx,.jpg,.jpeg,.png,.webp";
+        upload.setAttribute("aria-label", "Прикріпити виконане завдання");
 
-if (
-  data.fileName &&
-  typeof data.fileUrl === "string" &&
-  /^data:(image\/(png|jpeg|webp)|application\/pdf|application\/vnd.openxmlformats-officedocument.wordprocessingml.document);base64,/i.test(data.fileUrl)
-) {
-  const fileLink = document.createElement("a");
+        const sendBtn = document.createElement("button");
+        sendBtn.type = "button";
+        sendBtn.textContent = "📤 Надіслати роботу";
+        sendBtn.className = "send-work";
 
-  fileLink.href = data.fileUrl;
-  fileLink.download = data.fileName;
-  fileLink.textContent = "📥 Завантажити файл";
+        sendBtn.onclick = async () => {
+          if (auth.currentUser?.uid !== user.uid) return;
+          const file = upload.files[0];
 
-  fileLink.style.display = "block";
-  fileLink.style.marginTop = "15px";
-  fileLink.style.padding = "12px";
-  fileLink.style.background = "#6366f1";
-  fileLink.style.color = "white";
-  fileLink.style.borderRadius = "10px";
-  fileLink.style.textAlign = "center";
-  fileLink.style.textDecoration = "none";
+          if (!file) {
+            alert("Спочатку прикріпи файл!");
+            return;
+          }
+          if (file.size > 200 * 1024) {
+            alert("Файл не повинен перевищувати 200 КБ.");
+            return;
+          }
+          if (!/\.(pdf|docx|jpg|jpeg|png|webp)$/i.test(file.name)) {
+            alert("Цей формат файлу не підтримується.");
+            return;
+          }
 
-  card.appendChild(fileLink);
-}
+          sendBtn.disabled = true;
 
-if (data.status === "assigned") {
+          try {
+            const result = await new Promise((resolve, reject) => {
+              const reader = new FileReader();
+              reader.onload = () => resolve(reader.result);
+              reader.onerror = reject;
+              reader.readAsDataURL(file);
+            });
 
-  const upload = document.createElement("input");
-  upload.type = "file";
-  upload.accept = ".pdf,.docx,.jpg,.jpeg,.png,.webp";
-  upload.style.width = "100%";
-  upload.style.marginTop = "15px";
+            if (auth.currentUser?.uid !== user.uid) return;
+            const batch = writeBatch(db);
+            const submissionRef = doc(item.ref, "submissions", user.uid);
+            batch.set(submissionRef, {
+              fileName: file.name,
+              fileUrl: result,
+              submittedAt: serverTimestamp()
+            });
+            batch.update(item.ref, { status: "completed" });
+            await batch.commit();
+            alert("Роботу успішно надіслано!");
+            location.reload();
+          } catch (error) {
+            console.error(error);
+            alert("Не вдалося надіслати роботу.");
+            sendBtn.disabled = false;
+          }
+        };
 
-  const sendBtn = document.createElement("button");
-  sendBtn.textContent = "📤 Надіслати роботу";
-
-  sendBtn.style.background = "#22c55e";
-  sendBtn.style.color = "white";
-  sendBtn.style.padding = "12px";
-  sendBtn.style.border = "none";
-  sendBtn.style.borderRadius = "10px";
-  sendBtn.style.width = "100%";
-  sendBtn.style.marginTop = "10px";
-  sendBtn.style.cursor = "pointer";
-
-  sendBtn.onclick = async () => {
-
-    const file = upload.files[0];
-
-    if (!file) {
-      alert("Спочатку прикріпи файл!");
-      return;
-    }
-
-    if (file.size > 200 * 1024) {
-      alert("Файл не повинен перевищувати 200 КБ.");
-      return;
-    }
-
-    if (!/\.(pdf|docx|jpg|jpeg|png|webp)$/i.test(file.name)) {
-      alert("Цей формат файлу не підтримується.");
-      return;
-    }
-
-    sendBtn.disabled = true;
-
-    try {
-
-      const result = await new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-
-      const batch = writeBatch(db);
-
-const submissionRef = doc(
-  item.ref,
-  "submissions",
-  user.uid
-);
-
-batch.set(submissionRef, {
-  fileName: file.name,
-  fileUrl: result,
-  submittedAt: serverTimestamp()
-});
-
-batch.update(item.ref, {
-  status: "completed"
-});
-
-await batch.commit();
-
-      alert("Роботу успішно надіслано!");
-      location.reload();
-
-    } catch (error) {
-      console.error(error);
-      alert("Не вдалося надіслати роботу.");
-      sendBtn.disabled = false;
-    }
-
-  };
-
-  card.appendChild(upload);
-  card.appendChild(sendBtn);
-}
-
-list.appendChild(card);
+        card.appendChild(upload);
+        card.appendChild(sendBtn);
+      }
+      list.appendChild(card);
     });
-
   } catch (error) {
     if (auth.currentUser?.uid !== user.uid) return;
-
-    list.textContent =
-      "Не вдалося завантажити домашні завдання.";
-
+    list.textContent = "Не вдалося завантажити домашні завдання.";
     console.error(error);
   }
 }
-
 
 const loginForm = document.getElementById("studentLoginForm");
 const loginBox = document.getElementById("studentLogin");
@@ -442,33 +316,33 @@ const message = document.getElementById("loginMessage");
 
 loginForm.addEventListener("submit", async (e) => {
   e.preventDefault();
-
- 
-const login = document.getElementById("studentEmail").value.trim().toLowerCase();
-
-const email = login.includes("@")
-  ? login
-  : login + "@example.com";
-
+  const login = document.getElementById("studentEmail").value.trim().toLowerCase();
+  const email = login.includes("@") ? login : login + "@example.com";
   const password = document.getElementById("studentPassword").value;
-
+  const submit = loginForm.querySelector("button[type=submit]");
+  submit.disabled = true;
   message.textContent = "Завантаження...";
-
   try {
     await signInWithEmailAndPassword(auth, email, password);
+    document.getElementById("studentPassword").value = "";
   } catch (error) {
-    message.textContent = "Не вдалося увійти. Перевір пошту та пароль.";
+    message.textContent = "Не вдалося увійти. Перевір логін та пароль.";
+  } finally {
+    submit.disabled = false;
   }
 });
 
 onAuthStateChanged(auth, async (user) => {
   dashboard.style.display = "none";
   loginBox.style.display = "block";
-
+  document.getElementById("homeworkList").textContent = "Завантаження завдань...";
+  document.getElementById("studentStars").textContent = "0";
+  dashboard.querySelector(".welcome h1").textContent = "Вітаємо! 👋";
   if (!user) return;
 
   try {
     const student = await loadStudent(user);
+    if (auth.currentUser?.uid !== user.uid) return;
 
     if (!student) {
       await signOut(auth);
@@ -476,32 +350,30 @@ onAuthStateChanged(auth, async (user) => {
       return;
     }
 
+    dashboard.querySelector(".welcome h1").textContent = "Привіт, " + student.name + "! 👋";
+    document.getElementById("studentStars").textContent = student.stars ?? 0;
+    message.textContent = "";
     loginBox.style.display = "none";
     dashboard.style.display = "block";
-
-    const greeting = dashboard.querySelector(".welcome h1");
-
-document.getElementById("studentStars").textContent = student.stars ?? 0;
-await loadHomework(student, user);
-    if (greeting) {
-      greeting.textContent = "Привіт, " + student.name + "! 👋";
-    }
-
+    await loadHomework(student, user);
   } catch (error) {
+    if (auth.currentUser?.uid !== user.uid) return;
     message.textContent = "Помилка завантаження профілю.";
+    console.error(error);
   }
 });
 
-document.getElementById("studentLogout")
-  .addEventListener("click", async () => {
-    try {
-      await signOut(auth);
-      window.location.reload();
-    } catch (error) {
-      alert("Не вдалося вийти. Спробуй ще раз.");
-    }
-  });
-
+document.getElementById("studentLogout").addEventListener("click", async () => {
+  try {
+    await signOut(auth);
+    window.location.reload();
+  } catch (error) {
+    alert("Не вдалося вийти. Спробуй ще раз.");
+  }
+});
+</script>
+</body>
+</html>
 </script>
 
 </body>
