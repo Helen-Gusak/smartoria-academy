@@ -352,7 +352,8 @@ async function saveAssignedRound(){
         if(student.authUid!==session.uid||student.teacherId!==task.teacherId||student.status!=="active")throw new Error("access");
         tx.update(studentRef,{stars:student.stars+1,lastAwardHomework:session.ref.id});
       }
-      const change={progress,status:done?"completed":"assigned",starAwarded:done};
+      const roundResults={...(task.roundResults||{}),["r"+progress]:{...pending.metrics,at:session.api.serverTimestamp()}};
+      const change={progress,status:done?"completed":"assigned",starAwarded:done,roundResults};
       tx.update(session.ref,change);
       return {...task,...change};
     });
@@ -374,13 +375,18 @@ async function saveAssignedRound(){
     if(assignmentSession===session){assignmentBusy=false;syncAssignmentButtons();}
   }
 }
-function assignmentRoundFinished(game,success){
+function assignmentRoundFinished(game,success,metrics){
   if(!assignmentId||assignmentBlocked(game))return;
   if(!success){
     assignmentInfo("Спробуй ще раз. Вправу буде зараховано після правильного виконання.");
     return;
   }
-  assignmentPending={progress:assignmentSession.task.progress};
+  const ms=value=>Math.min(604800000,Math.max(0,Math.round(Number(value)*1000)||0));
+  assignmentPending={progress:assignmentSession.task.progress,metrics:{
+    durationMs:ms(metrics.elapsed),memorizeMs:ms(metrics.memorize||0),
+    mistakes:Math.min(1000000,Math.max(0,Math.round(metrics.mistakes)||0)),
+    correct:metrics.correct,total:metrics.total
+  }};
   saveAssignedRound();
 }
 async function initAssignedHomework(){
@@ -605,7 +611,7 @@ function finishMemory(success){
   $("memoryResult").hidden=false;$("memoryResult").classList.toggle("partial",!success);
   $("memoryResultTitle").textContent=success?"⭐ Чудова робота!":"Спробуй ще раз!";
   $("memoryResultText").textContent="Знайдено: "+m.matched+" із "+m.cards.length/m.group+" · Помилки: "+m.mistakes+" · Час пошуку: "+formatTime(elapsed);
-  assignmentRoundFinished("memory",success&&m.matched===m.cards.length/m.group);
+  assignmentRoundFinished("memory",success&&m.matched===m.cards.length/m.group,{elapsed,mistakes:m.mistakes,correct:m.matched,total:m.cards.length/m.group});
 }
 $("memoryGroup").addEventListener("change",()=>{fillCount();resetMemory();});
 $("memoryCount").addEventListener("change",resetMemory);
@@ -662,7 +668,7 @@ function finishSchulte(){
   $("schulteInstruction").textContent="Усі числа знайдено!";
   $("schulteResult").hidden=false;$("schulteResultTitle").textContent="⭐ Чудова робота!";
   $("schulteResultText").textContent="Таблиця: "+s.size+" × "+s.size+" · Час: "+elapsed.toFixed(1).replace(".",",")+" с · Помилки: "+s.mistakes;
-  assignmentRoundFinished("schulte",s.found===s.size*s.size);
+  assignmentRoundFinished("schulte",s.found===s.size*s.size,{elapsed,mistakes:s.mistakes,correct:s.found,total:s.size*s.size});
 }
 $("schulteSize").addEventListener("change",resetSchulte);
 $("schulteForm").addEventListener("submit",e=>{e.preventDefault();if(s.phase!=="play")startSchulte();});
@@ -920,7 +926,7 @@ function finishRecall(){
   $("mnemoResultTitle").textContent=correct===max?"⭐ Чудова пам’ять!":"Результат тренування";
   $("mnemoResultText").textContent="Правильно: "+correct+" із "+max+" ("+Math.round(correct*100/max)+"%) · Запам’ятовування: "+formatTime(n.rememberedTime)+" · Відновлення: "+formatTime(elapsed);
   renderMnemoBoard();
-  assignmentRoundFinished("mnemo",correct===max);
+  assignmentRoundFinished("mnemo",correct===max,{elapsed,memorize:n.rememberedTime,mistakes:max-correct,correct,total:max});
 }
 $("mnemoForm").addEventListener("submit",e=>{e.preventDefault();if(!activeMnemo())startMnemo();});
 for(const id of ["mnemoSize","mnemoMode","mnemoCategory","mnemoDigits","mnemoPreview"])$(id).addEventListener("change",resetMnemo);

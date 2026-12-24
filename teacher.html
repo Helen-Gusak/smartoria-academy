@@ -63,6 +63,19 @@ footer{padding:20px 0;color:var(--muted);font-size:13px;text-align:center}
 #homeworkDialog select{width:100%}
 #hwTrainer{padding:12px;background:#f5f2ff;border-radius:12px;margin-bottom:12px}
 #hwRewardHint{font-size:14px;font-weight:bold}
+
+.progress-summary,.progress-records,.progress-badges{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:10px;margin:12px 0 20px}
+.progress-stat,.progress-record,.progress-badge,.progress-item{background:#f6f2ff;border:1px solid #e6e1f4;border-radius:14px;padding:14px;min-width:0;overflow-wrap:anywhere}
+.progress-stat strong{display:block;color:#6042b3;font-size:24px;line-height:1.2}.progress-stat span,.progress-badge span{display:block;font-size:13px;color:#686680;margin-top:5px}
+.progress-records{grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
+.progress-record p,.progress-item p{margin:6px 0;font-size:14px;color:#514b6a}
+.progress-badge{background:#faf8fd}.progress-badge.earned{background:#fff2cb;border-color:#f1d88d}
+.progress-item{background:#fff;margin-bottom:8px}.progress-item>div{display:flex;gap:4px 15px;justify-content:space-between;flex-wrap:wrap}
+.progress-item>div span,.progress-note{font-size:13px;color:#66627b}.progress-note{margin:12px 0}
+.progress-history{margin:12px 0}.progress-history button{margin-top:6px}
+.progress-root select{display:block;font:inherit;width:100%;max-width:320px;margin:5px 0 10px;padding:9px;border:1px solid #ded7ec;border-radius:10px;background:white;color:#302954}
+
+#progressDialog{width:min(980px,94vw)}
 </style>
 </head>
 <body>
@@ -209,6 +222,13 @@ footer{padding:20px 0;color:var(--muted);font-size:13px;text-align:center}
     <button type="button" onclick="this.closest('dialog').close()" style="background:#64748b">Скасувати</button>
   </form>
 </dialog>
+<dialog id="progressDialog">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap">
+    <h2 id="progressTitle">📊 Карта успішності</h2>
+    <button class="secondary" type="button" onclick="this.closest('dialog').close()">Закрити</button>
+  </div>
+  <div class="progress-root" id="teacherProgress" aria-live="polite"></div>
+</dialog>
 <script type="module">
 
 import { initializeApp } from
@@ -298,6 +318,8 @@ onAuthStateChanged(auth, async (user) => {
   document.getElementById("starCount").textContent = "—";
   document.getElementById("welcome").textContent = "";
   document.getElementById("homeworkDialog").close();
+  document.getElementById("progressDialog").close();
+  document.getElementById("teacherProgress").replaceChildren();
   showView("overview");
 
   if (!user) return;
@@ -377,6 +399,127 @@ hwEl("hwKind").addEventListener("change",hwSyncFields);
 hwEl("hwMnemoMode").addEventListener("change",hwSyncFields);
 hwEl("hwMemoryGroup").addEventListener("change",hwFillMemoryCount);
 hwFillMemoryCount();hwSyncFields();
+
+
+const progressNames={memory:"Меморі",schulte:"Таблиця Шульте",mnemo:"Мнемотехніка"};
+function progressSettings(t){
+  if(t.game==="memory")return t.count+" карток · "+(t.group===2?"пари":"трійки")+" · показ "+t.preview+" с"+(t.limit?" · пошук "+t.limit+" с":" · без ліміту");
+  if(t.game==="schulte")return t.size+"×"+t.size+" · "+(t.order==="asc"?"зростання":"спадання")+" · "+(t.mark==="yes"?"з позначками":"без позначок");
+  const modes={pictures:"малюнки",words:"слова",numbers:"числа",colors:"кольори"};
+  const categories={all:"всі теми",objects:"предмети",animals:"тварини",food:"їжа",nature:"природа",transport:"транспорт",professions:"професії"};
+  return t.size+"×"+t.size+" · "+(modes[t.mode]||t.mode)+(t.mode==="pictures"?" · "+(categories[t.category]||t.category):t.mode==="numbers"?" · "+t.digits+" розр.":"")+" · "+(t.preview?"показ "+t.preview+" с":"без ліміту");
+}
+function progressKey(t){
+  return JSON.stringify([t.game,...(t.game==="memory"?[t.count,t.group,t.preview,t.limit]:t.game==="schulte"?[t.size,t.order,t.mark]:[t.size,t.mode,t.mode==="pictures"?t.category:null,t.mode==="numbers"?t.digits:null,t.preview])]);
+}
+function progressText(tag,content,cls){
+  const el=document.createElement(tag);if(cls)el.className=cls;el.textContent=content;return el;
+}
+function progressSeconds(ms){
+  if(!Number.isFinite(ms))return "—";
+  return (ms/1000).toLocaleString("uk-UA",{minimumFractionDigits:1,maximumFractionDigits:1})+" с";
+}
+function progressRecords(tasks){
+  const rows=[];
+  tasks.forEach(h=>{
+    if(!h.trainer||!progressNames[h.trainer.game])return;
+    for(let i=1;i<=Math.min(5,Number(h.progress)||0);i++){
+      const result=h.roundResults?.["r"+i];
+      if(!result||!Number.isFinite(result.durationMs)||!Number.isFinite(result.correct)||!Number.isFinite(result.total)||!Number.isFinite(result.mistakes))continue;
+      const at=result.at?.toDate?.();
+      if(!(at instanceof Date)||!Number.isFinite(at.getTime()))continue;
+      rows.push({...result,at,round:i,trainer:h.trainer,title:h.title||progressNames[h.trainer.game]});
+    }
+  });
+  return rows.sort((a,b)=>b.at-a.at);
+}
+function renderProgress(root,tasks,stars,studentMode=false){
+  const rows=progressRecords(tasks);
+  const completed=tasks.filter(h=>["completed","checked"].includes(h.status)).length;
+  const trainerRounds=tasks.reduce((sum,h)=>sum+(h.trainer?Number(h.progress)||0:0),0);
+  root.replaceChildren();
+  const summary=document.createElement("div");summary.className="progress-summary";
+  for(const [value,label] of [[stars??0,"⭐ Зірочки"],[completed,"Завершені ДЗ"],[rows.length,"Збережені вправи"],[rows.reduce((sum,r)=>sum+r.mistakes,0),"Помилки у записах"]]){
+    const tile=document.createElement("div");tile.className="progress-stat";
+    tile.append(progressText("strong",String(value)),progressText("span",label));summary.append(tile);
+  }
+  root.append(summary);
+  if(studentMode){
+    const badges=document.createElement("div");badges.className="progress-badges";
+    for(const [min,icon,name] of [[1,"🚀","Перший політ"],[5,"🪐","Дослідник планет"],[10,"🌟","Підкорювач зірок"]]){
+      const tile=document.createElement("div");tile.className="progress-badge"+(rows.length>=min?" earned":"");
+      tile.append(progressText("strong",icon+" "+name),progressText("span",rows.length>=min?"Отримано":Math.min(rows.length,min)+" / "+min+" вправ"));badges.append(tile);
+    }
+    root.append(progressText("h3","Космічні медалі"),badges);
+  }
+  if(trainerRounds>rows.length)root.append(progressText("p","Вправи без збережених показників: "+(trainerRounds-rows.length)+". Раніше час і помилки не записувалися.", "progress-note"));
+  if(!rows.length){root.append(progressText("p","Історія з’явиться після першого нового виконаного тренажера з ДЗ.","progress-note"));return;}
+  const groups=new Map();
+  rows.forEach(r=>{const key=progressKey(r.trainer);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(r);});
+  root.append(progressText("h3","Особисті результати"));
+  const bestBox=document.createElement("div");bestBox.className="progress-records";
+  for(const same of groups.values()){
+    const newest=same[0];
+    const best=[...same].sort((a,b)=>a.mistakes-b.mistakes||a.durationMs-b.durationMs)[0];
+    const card=document.createElement("article");card.className="progress-record";
+    card.append(progressText("strong",progressNames[newest.trainer.game]),progressText("p",progressSettings(newest.trainer)),progressText("p","Найкраща вправа: "+progressSeconds(best.durationMs)+" · помилки: "+best.mistakes));
+    if(same.length>1){
+      const prev=same[1], delta=newest.durationMs-prev.durationMs;
+      const accuracyDelta=newest.mistakes-prev.mistakes;
+      const compare=accuracyDelta===0?"Час: "+(delta===0?"без змін":progressSeconds(Math.abs(delta))+(delta<0?" швидше":" довше")):accuracyDelta<0?"Менше помилок: "+Math.abs(accuracyDelta):"Помилок більше: "+accuracyDelta;
+      card.append(progressText("p","Остання спроба порівняно з попередньою: "+compare,"progress-note"));
+    }
+    bestBox.append(card);
+  }
+  root.append(bestBox,progressText("h3","Історія тренувань"));
+  const label=progressText("label","Тренажер");const select=document.createElement("select");
+  label.append(select);
+  for(const [value,name] of [["all","Усі"],...Object.entries(progressNames)]){
+    const option=document.createElement("option");option.value=value;option.textContent=name;select.append(option);
+  }
+  root.append(label);
+  const history=document.createElement("div");history.className="progress-history";root.append(history);
+  let visible=20;
+  function showHistory(){
+    history.replaceChildren();
+    const filtered=rows.filter(r=>select.value==="all"||r.trainer.game===select.value);
+    if(!filtered.length){history.append(progressText("p","Для цього тренажера ще немає записів."));return;}
+    for(const r of filtered.slice(0,visible)){
+      const row=document.createElement("article");row.className="progress-item";
+      const head=document.createElement("div");head.append(progressText("strong",progressNames[r.trainer.game]),progressText("span",r.at.toLocaleString("uk-UA",{dateStyle:"short",timeStyle:"short",timeZone:"Europe/Kyiv"})));
+      row.append(head,progressText("p",progressSettings(r.trainer)),progressText("p","Вправа "+r.round+" · "+progressSeconds(r.durationMs)+" · правильно: "+r.correct+"/"+r.total+" · помилки: "+r.mistakes+(r.trainer.game==="mnemo"?" · запам’ятовування: "+progressSeconds(r.memorizeMs):"")));
+      history.append(row);
+    }
+    if(filtered.length>visible){
+      const more=progressText("button","Показати ще");more.type="button";more.onclick=()=>{visible+=20;showHistory();};history.append(more);
+    }
+  }
+  select.addEventListener("change",()=>{visible=20;showHistory();});showHistory();
+  root.append(progressText("p","Показники надходять із браузера учня. В історії — успішно зараховані вправи з ДЗ, без вільних тренувань. Рекорди порівнюються лише за однакових налаштувань.","progress-note"));
+}
+
+let progressRequest=0;
+async function openStudentProgress(studentId,teacherId){
+  const request=++progressRequest, dialog=hwEl("progressDialog"), root=hwEl("teacherProgress");
+  hwEl("progressTitle").textContent="📊 Карта успішності";
+  root.textContent="Завантаження статистики…";
+  if(!dialog.open)dialog.showModal();
+  try{
+    const [profile, snapshot]=await Promise.all([
+      getDoc(doc(db,"students",studentId)),
+      getDocs(query(collection(db,"homework"),where("teacherId","==",teacherId),where("studentId","==",studentId)))
+    ]);
+    if(auth.currentUser?.uid!==teacherId||request!==progressRequest||!dialog.open||dashboard.hidden)return;
+    const student=profile.data();
+    if(!profile.exists()||student.teacherId!==teacherId)throw new Error("no access");
+    hwEl("progressTitle").textContent="📊 "+(student.name||"Учень")+" — карта успішності";
+    renderProgress(root,snapshot.docs.map(d=>d.data()),student.stars);
+  }catch(error){
+    if(auth.currentUser?.uid!==teacherId||request!==progressRequest||!dialog.open||dashboard.hidden)return;
+    console.error(error);root.textContent="Не вдалося завантажити статистику. Закрийте вікно й спробуйте ще раз.";
+  }
+}
+hwEl("progressDialog").addEventListener("close",()=>{progressRequest++;hwEl("teacherProgress").replaceChildren();hwEl("progressTitle").textContent="📊 Карта успішності";});
 
 async function loadStudents(teacherId) {
   let list = document.getElementById("studentsList");
@@ -466,6 +609,8 @@ function addAction(label, color, handler) {
 
   actions.appendChild(btn);
 }
+
+addAction("📊 Успішність", "#16766c",()=>openStudentProgress(student.id,teacherId));
 
 addAction("✏️ Редагувати", "#6366f1", async () => {
   const newName = prompt("Ім'я учня:", data.name);
