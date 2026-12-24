@@ -85,7 +85,7 @@ footer{font-size:13px;text-align:center;padding:20px;color:var(--muted)}
 .mnemo-token{border:2px solid transparent;aspect-ratio:1.125;touch-action:manipulation}
 .mnemo-token.chosen{border-color:#5e3ec7;box-shadow:0 0 0 2px #cfc1ff}
 .mnemo-token:disabled{opacity:.27}
-.mnemo-picture{position:absolute;inset:0;border-radius:inherit;background-repeat:no-repeat;background-size:400% 300%;pointer-events:none}
+.mnemo-picture{position:absolute;inset:0;border-radius:inherit;background-repeat:no-repeat;pointer-events:none;background-color:white}
 .mnemo-label{font-size:clamp(10px,2.3vw,20px);line-height:1.1;word-break:normal;overflow-wrap:anywhere;max-width:100%;pointer-events:none;text-align:center}
 .mnemo-board.n-large .mnemo-label{font-size:clamp(8px,1.4vw,15px)}
 .mnemo-board.n-large .mnemo-cell{border-radius:5px}
@@ -176,12 +176,12 @@ footer{font-size:13px;text-align:center;padding:20px;color:var(--muted)}
       <form id="mnemoForm">
         <fieldset id="mnemoFields"><div class="fields">
           <div><label for="mnemoSize">Розмір поля</label><select id="mnemoSize"><option value="3" selected>3 × 3</option><option value="4">4 × 4</option><option value="5">5 × 5</option><option value="6">6 × 6</option><option value="7">7 × 7</option><option value="8">8 × 8</option><option value="9">9 × 9</option></select></div>
-          <div><label for="mnemoMode">Режим</label><select id="mnemoMode"><option value="pictures" selected>Сюжетні малюнки</option><option value="words">Слова</option><option value="numbers">Числа</option><option value="colors">Кольори</option></select></div>
-          <div id="mnemoDigitBox" hidden><label for="mnemoDigits">Розрядність чисел</label><select id="mnemoDigits"><option value="1">1 розряд</option><option value="2" selected>2 розряди</option><option value="3">3 розряди</option></select></div>
+          <div><label for="mnemoMode">Режим</label><select id="mnemoMode"><option value="pictures" selected>Малюнки</option><option value="words">Слова</option><option value="numbers">Числа</option><option value="colors">Кольори</option></select></div>
+          <div id="mnemoCategoryBox"><label for="mnemoCategory">Тема малюнків</label><select id="mnemoCategory"><option value="all" selected>Усі теми</option><option value="objects">Предмети та іграшки</option><option value="animals">Тварини</option><option value="food">Їжа</option><option value="nature">Природа</option><option value="transport">Транспорт</option><option value="professions">Професії</option></select></div><div id="mnemoDigitBox" hidden><label for="mnemoDigits">Розрядність чисел</label><select id="mnemoDigits"><option value="1">1 розряд</option><option value="2" selected>2 розряди</option><option value="3">3 розряди</option></select></div>
           <div><label for="mnemoPreview">Запам’ятовування</label><select id="mnemoPreview"><option value="0" selected>Поки не натисну «Запам’ятав»</option><option value="3">3 секунди</option><option value="5">5 секунд</option><option value="10">10 секунд</option><option value="15">15 секунд</option><option value="20">20 секунд</option><option value="30">30 секунд</option><option value="60">1 хвилина</option><option value="90">1,5 хвилини</option><option value="120">2 хвилини</option><option value="180">3 хвилини</option></select></div>
         </div></fieldset>
         <button type="submit" class="start" id="mnemoStart">🚀 Почати</button>
-        <p class="note" id="mnemoNote">На полі 3×3 усі малюнки різні. На більших полях можливі повтори.</p>
+        <p class="note" id="mnemoNote">Запам’ятовуй розташування та вигадуй власну історію.</p>
       </form>
     </div>
     <div class="arena">
@@ -450,12 +450,43 @@ $("schulteAgain").addEventListener("click",startSchulte);
 // Spatial recall: original field generation and reconstruction.
 const recallWords="місяць ракета зірка планета комета телескоп ліс озеро гора річка море острів сонце хмара вітер дощ сніг веселка квітка дерево листок трава гриб горіх лисиця сова кролик кіт собака їжак миша білка заєць панда тигр кит риба жаба равлик метелик бджола жук птах качка свічка лампа книга олівець зошит ручка пенал лінійка циркуль гумка м'яч іграшка робот потяг літак човен автобус таксі міст дорога будинок вікно двері дах ключ чашка ложка тарілка чайник яблуко груша слива банан лимон вишня кавун морква картопля капуста помідор огірок сир хліб мед годинник дзвінок кошик рюкзак парасоля черевик рукавиця шапка повітря змій прапор човник".split(" ");
 const recallColors=[["Червоний","#e94d50"],["Жовтий","#f7cd35"],["Зелений","#3f9d63"],["Синій","#387bd1"],["Фіолетовий","#814da8"],["Помаранчевий","#f28c32"],["Рожевий","#e47db0"],["Бірюзовий","#1ba5a1"],["Коричневий","#885434"],["Чорний","#292a30"],["Сірий","#8b97a4"],["Блакитний","#8ed0f5"]];
-function makeRecall(size,mode,digits){
+const recallPhotoSheets=[
+ {atlas:"objects",cols:9,rows:9,x:[0,152,292,433,571,708,851,986,1122,1254],y:[0,155,298,455,596,735,873,1000,1118,1254],labels:[
+  ["яблуко","груша","банан","лимон","полуниця","кавун","морква","картопля","огірок"],
+  ["ключ","парасоля","зубна щітка","чашка","ложка","ножиці","олівець","книга","будильник"],
+  ["кіт","собака","кролик","їжак","білка","качка","метелик","бджола","равлик"],
+  ["іграшкова вантажівка","потяг","літак","корабель","велосипед","футбольний м'яч","тенісна ракетка","повітряний змій","ведмедик"],
+  ["соняшник","тюльпан","кактус","шишка","гриб","дубовий листок","жолудь","мушля","камінчик"],
+  ["рюкзак","кепка","чобіт","рукавиця","шарф","окуляри","гребінець","шкарпетка","ремінь"],
+  ["стілець","лампа","лійка","чайник","склянка води","миска","виделка","пательня","заварник"],
+  ["апельсин","виноград","вишня","ананас","помідор","броколі","кукурудза","хліб","сир"],
+  ["лев","слон","жирафа","пінгвін","черепаха","жаба","золота рибка","сова","кінь"]
+ ],categories:[["food"],["objects"],["animals"],["transport","transport","transport","transport","transport","objects","objects","objects","objects"],["nature"],["objects"],["objects"],["food"],["animals"]]},
+ {atlas:"transport-professions",cols:5,rows:5,x:[0,250,501,752,1003,1254],y:[0,251,502,752,1003,1254],labels:[
+  ["автобус","таксі","вантажівка","літак","гелікоптер"],
+  ["трактор","пожежна машина","швидка допомога","поліцейська машина","скутер"],
+  ["трамвай","вітрильник","лікарка","пожежник","учителька"],
+  ["кухар","поліцейська","будівельник","ветеринарка","фермер"],
+  ["художниця","механік","космонавтка","листоноша","садівниця"]
+ ],categories:[["transport"],["transport"],["transport","transport","professions","professions","professions"],["professions"],["professions"]]}
+];
+const recallPhotos=recallPhotoSheets.flatMap(sheet=>sheet.labels.flatMap((row,r)=>row.map((label,c)=>({
+  id:"p-"+sheet.atlas+"-"+r+"-"+c,label,type:"picture",atlas:sheet.atlas,cols:sheet.cols,rows:sheet.rows,col:c,row:r,
+  x0:sheet.x[c]+1,x1:sheet.x[c+1]-1,y0:sheet.y[r]+1,y1:sheet.y[r+1]-1,width:sheet.x[sheet.x.length-1],height:sheet.y[sheet.y.length-1],
+  category:sheet.categories[r][c]||sheet.categories[r][0]
+}))));
+function photoPool(category="all"){
+  // Avoid duplicate concepts across atlases, keeping each theme clear and varied.
+  const pictures=recallPhotos.filter(p=>category==="all"||p.category===category);
+  return [...new Map(pictures.map(p=>[p.label,p])).values()];
+}
+function makeRecall(size,mode,digits,category="all"){
   if(!Number.isInteger(size)||size<3||size>9)throw new Error("Invalid size");
   const total=size*size;
   let items;
   if(mode==="pictures"){
-    items=themes.adventures.map(([,label],i)=>({id:"p"+i,label,type:"picture",imageIndex:i}));
+    items=photoPool(category);
+    if(!items.length)throw new Error("Invalid picture category");
   }else if(mode==="words"){
     items=[...new Set(recallWords)].map((label,i)=>({id:"w"+i,label,type:"word"}));
   }else if(mode==="numbers"){
@@ -481,8 +512,9 @@ function mnemoControls(active){
 function mnemoSettingsNote(){
   const mode=$("mnemoMode").value,size=Number($("mnemoSize").value),digits=Number($("mnemoDigits").value);
   $("mnemoDigitBox").hidden=mode!=="numbers";
+  $("mnemoCategoryBox").hidden=mode!=="pictures";
   let text="Поле "+size+"×"+size+": "+size*size+" клітинок.";
-  if(mode==="pictures"&&size*size>themes.adventures.length)text+=" У великому полі деякі сюжети повторюються.";
+  if(mode==="pictures"){const count=photoPool($("mnemoCategory").value||"all").length;text+=" "+count+" різних малюнків у темі.";if(size*size>count)text+=" На великому полі деякі малюнки повторяться.";else text+=" Усі малюнки на полі різні.";}
   if(mode==="colors"&&size*size>recallColors.length)text+=" Кольори можуть повторюватися.";
   if(mode==="numbers"&&digits===1&&size*size>9)text+=" Однозначні числа можуть повторюватися.";
   if(size>=7)text+=" Для великих полів зручніше використовувати комп’ютер або планшет.";
@@ -507,8 +539,10 @@ function paintRecallItem(btn,item){
   const span=document.createElement("span");
   if(item.type==="picture"){
     span.className="mnemo-picture";
-    span.style.backgroundImage='url("memo-adventures.png")';
-    span.style.backgroundPosition=((item.imageIndex%4)*100/3)+"% "+(Math.floor(item.imageIndex/4)*50)+"%";
+    span.style.backgroundImage='url("memo-'+item.atlas+'.png")';
+    const w=item.x1-item.x0,h=item.y1-item.y0;
+    span.style.backgroundSize=(item.width*100/w)+"% "+(item.height*100/h)+"%";
+    span.style.backgroundPosition=(item.x0*100/(item.width-w))+"% "+(item.y0*100/(item.height-h))+"%";
   }else if(item.type==="color"){
     span.className="mnemo-color";span.style.background=item.color;
   }else{
@@ -585,20 +619,20 @@ async function startMnemo(){
   const version=n.version;
   n.size=Number($("mnemoSize").value);n.mode=$("mnemoMode").value;
   n.previewSeconds=Number($("mnemoPreview").value);
-  const round=makeRecall(n.size,n.mode,Number($("mnemoDigits").value));
+  const round=makeRecall(n.size,n.mode,Number($("mnemoDigits").value),$("mnemoCategory").value||"all");
   n.answer=round.answer;n.palette=round.palette;n.placed=Array(n.answer.length).fill(null);
   n.phase="loading";mnemoControls(true);
   $("mnemoInstruction").textContent="Готуємо поле…";
   if(n.mode==="pictures"){
-    try{await loadAtlas("adventures");}catch(e){
+    try{await Promise.all([...new Set(n.palette.map(item=>item.atlas))].map(loadAtlas));}catch(e){
       if(n.version!==version)return;
-      resetMnemo();$("mnemoInstruction").textContent="Не вдалося завантажити memo-adventures.png. Спробуй ще раз.";
+      resetMnemo();$("mnemoInstruction").textContent="Не вдалося завантажити малюнки. Перевір файли memo-objects.png і memo-transport-professions.png.";
       return;
     }
   }
   if(n.version!==version||n.phase!=="loading")return;
   n.phase="preview";$("mnemoWorkspace").hidden=false;$("mnemoEmpty").hidden=true;$("mnemoRemembered").hidden=false;
-  $("mnemoInstruction").textContent="Запам’ятай розташування. Коли будеш готовий / готова, натисни кнопку.";
+  $("mnemoInstruction").textContent="Запам’ятай розташування. Спробуй пов’язати малюнки у власну історію. Коли будеш готовий / готова, натисни кнопку.";
   $("mnemoTimeLabel").textContent="Запам’ятовування";renderMnemoBoard();renderRecallStats();
   if(window.innerWidth<=850)$("mnemoGame").scrollIntoView({block:"start",behavior:"auto"});
   n.start=Date.now();
@@ -663,7 +697,7 @@ function finishRecall(){
   renderMnemoBoard();
 }
 $("mnemoForm").addEventListener("submit",e=>{e.preventDefault();if(!activeMnemo())startMnemo();});
-for(const id of ["mnemoSize","mnemoMode","mnemoDigits","mnemoPreview"])$(id).addEventListener("change",resetMnemo);
+for(const id of ["mnemoSize","mnemoMode","mnemoCategory","mnemoDigits","mnemoPreview"])$(id).addEventListener("change",resetMnemo);
 $("mnemoRemembered").addEventListener("click",beginRecall);
 $("mnemoStop").addEventListener("click",resetMnemo);
 $("mnemoUnselect").addEventListener("click",()=>{if(n.phase==="recall"){n.selected=null;renderRecallBank();}});
