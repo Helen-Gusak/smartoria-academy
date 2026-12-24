@@ -149,6 +149,10 @@ footer{font-size:13px;text-align:center;padding:20px;color:var(--muted)}
   #mnemoGame.playing .instruction{font-size:12px;padding:4px}
 }
 
+#assignmentBanner{background:white;border:1px solid var(--line);padding:13px 16px;border-radius:16px;margin:12px 0}
+#assignmentBanner h2{font-size:19px;margin:0 0 6px}
+#assignmentBanner p{margin:0 0 8px;color:var(--ink)}
+#assignmentBanner .button,#assignmentBanner button{padding:7px 12px;font-size:14px}
 </style>
 </head>
 <body>
@@ -159,7 +163,13 @@ footer{font-size:13px;text-align:center;padding:20px;color:var(--muted)}
 <main>
   <h1>🧠 BrainPlanet</h1>
   <p class="hint">Тренуй пам’ять і увагу у своєму темпі.</p>
-  <nav class="tabs" aria-label="Обери тренажер">
+  <section id="assignmentBanner" hidden aria-live="polite">
+    <h2 id="assignmentTitle">Домашнє завдання</h2>
+    <p id="assignmentMessage">Завантажуємо завдання…</p>
+    <a class="button secondary" href="student.html#homeworkSection">← До моїх завдань</a>
+    <button type="button" id="assignmentRetry" hidden>Повторити збереження</button>
+  </section>
+  <nav class="tabs" id="trainerTabs" aria-label="Обери тренажер">
     <button type="button" class="tab" id="memoryTab" aria-pressed="true">🪐 Космічне меморі</button>
     <button type="button" class="tab" id="schulteTab" aria-pressed="false">🔢 Таблиця Шульте</button>
     <button type="button" class="tab" id="mnemoTab" aria-pressed="false">🌌 Космічна пам’ять</button>
@@ -269,6 +279,164 @@ footer{font-size:13px;text-align:center;padding:20px;color:var(--muted)}
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
+const assignmentId=typeof location==="undefined"?"":(new URLSearchParams(location.search).get("homework")||"");
+let assignmentSession=null, assignmentPending=null, assignmentBusy=false;
+function assignmentBlocked(game){
+  return Boolean(assignmentId)&&(!assignmentSession||assignmentSession.task.trainer.game!==game||assignmentSession.task.status!=="assigned"||assignmentSession.task.starAwarded||assignmentBusy||assignmentPending);
+}
+function applyAssignmentSettings(t){
+  const set=(id,value)=>{$(id).value=String(value);};
+  if(t.game==="memory"){
+    set("memoryGroup",t.group);fillCount();set("memoryCount",t.count);set("memoryPreview",t.preview);set("memoryLimit",t.limit);
+  }else if(t.game==="schulte"){
+    set("schulteSize",t.size);set("schulteOrder",t.order);set("schulteMark",t.mark);
+  }else if(t.game==="mnemo"){
+    set("mnemoSize",t.size);set("mnemoMode",t.mode);set("mnemoCategory",t.category);set("mnemoDigits",t.digits);set("mnemoPreview",t.preview);
+  }
+}
+function beginAssignedRound(game){
+  if(!assignmentId)return true;
+  if(assignmentBlocked(game))return false;
+  applyAssignmentSettings(assignmentSession.task.trainer);
+  return true;
+}
+function syncAssignmentButtons(){
+  if(!assignmentId)return;
+  for(const [game,phase] of [["memory",m.phase],["schulte",s.phase],["mnemo",n.phase]]){
+    const blocked=assignmentBlocked(game);
+    $(game+"Fields").disabled=true;
+    $(game+"Start").disabled=blocked||["preview","recall","play","loading"].includes(phase);
+    $(game+"Again").disabled=blocked;
+  }
+  $("assignmentRetry").hidden=!assignmentPending||assignmentBusy;
+}
+function assignmentInfo(message){
+  $("assignmentMessage").textContent=message;
+}
+function updateAssignmentBanner(){
+  if(!assignmentSession)return;
+  const task=assignmentSession.task;
+  $("assignmentTitle").textContent="ДЗ: "+task.title;
+  if(task.starAwarded || task.status==="completed"){
+    assignmentInfo("✅ Усі вправи виконано. ⭐ Ти отримав / отримала одну зірочку! Повернися до кабінету.");
+  }else{
+    assignmentInfo("Виконано вправ: "+task.progress+" / "+task.trainer.rounds+". За все завдання — одна зірочка.");
+  }
+}
+async function saveAssignedRound(){
+  if(!assignmentSession||!assignmentPending||assignmentBusy)return;
+  const session=assignmentSession, pending=assignmentPending;
+  if(session.auth.currentUser?.uid!==session.uid)return;
+  assignmentBusy=true;syncAssignmentButtons();assignmentInfo("Зберігаємо виконання…");
+  try{
+    const saved=await session.api.runTransaction(session.db,async tx=>{
+      const snap=await tx.get(session.ref);
+      if(!snap.exists())throw new Error("assignment missing");
+      const task=snap.data();
+      if(task.studentId!==session.task.studentId||task.teacherId!==session.task.teacherId||!task.trainer)throw new Error("assignment changed");
+      if(task.starAwarded||task.status==="completed")return task;
+      if(task.status!=="assigned")throw new Error("assignment closed");
+      // An uncertain retry or a second tab cannot count the same progress index twice.
+      if(task.progress!==pending.progress)return task;
+      if(JSON.stringify(task.trainer)!==JSON.stringify(session.task.trainer)){
+        // Firestore may return map keys in a different order.
+        const a=task.trainer,b=session.task.trainer;
+        if(Object.keys(a).length!==Object.keys(b).length||Object.keys(a).some(k=>a[k]!==b[k]))throw new Error("settings changed");
+      }
+      const progress=task.progress+1, done=progress===task.trainer.rounds;
+      if(done){
+        const studentRef=session.api.doc(session.db,"students",task.studentId);
+        const studentSnap=await tx.get(studentRef);
+        if(!studentSnap.exists())throw new Error("student");
+        const student=studentSnap.data();
+        if(student.authUid!==session.uid||student.teacherId!==task.teacherId||student.status!=="active")throw new Error("access");
+        tx.update(studentRef,{stars:student.stars+1,lastAwardHomework:session.ref.id});
+      }
+      const change={progress,status:done?"completed":"assigned",starAwarded:done};
+      tx.update(session.ref,change);
+      return {...task,...change};
+    });
+    if(assignmentSession!==session)return;
+    session.task=saved;assignmentPending=null;updateAssignmentBanner();
+    if(saved.starAwarded){
+      $(saved.trainer.game+"ResultTitle").textContent="⭐ ДЗ виконано! Зірочка нарахована.";
+      $("assignmentBanner").scrollIntoView({block:"start",behavior:"auto"});
+    }else{
+      $(saved.trainer.game+"ResultTitle").textContent="Вправу зараховано! "+saved.progress+" / "+saved.trainer.rounds;
+    }
+  }catch(error){
+    console.error("assignment save",error);
+    if(assignmentSession===session){
+      assignmentInfo("Не вдалося зберегти. Натисни «Повторити збереження», не потрібно виконувати вправу знову.");
+      $("assignmentBanner").scrollIntoView({block:"start",behavior:"auto"});
+    }
+  }finally{
+    if(assignmentSession===session){assignmentBusy=false;syncAssignmentButtons();}
+  }
+}
+function assignmentRoundFinished(game,success){
+  if(!assignmentId||assignmentBlocked(game))return;
+  if(!success){
+    assignmentInfo("Спробуй ще раз. Вправу буде зараховано після правильного виконання.");
+    return;
+  }
+  assignmentPending={progress:assignmentSession.task.progress};
+  saveAssignedRound();
+}
+async function initAssignedHomework(){
+  if(!assignmentId)return;
+  $("assignmentBanner").hidden=false;$("trainerTabs").hidden=true;
+  for(const game of ["memory","schulte","mnemo"])$(game+"Game").hidden=true;
+  $("assignmentRetry").addEventListener("click",saveAssignedRound);
+  if(!/^[A-Za-z0-9_-]{1,128}$/.test(assignmentId)){assignmentInfo("Неправильне посилання на завдання.");return;}
+  try{
+    const [firebase,authApi,api]=await Promise.all([
+      import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js"),
+      import("https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js"),
+      import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js")
+    ]);
+    const app=firebase.initializeApp({
+      apiKey:"AIzaSyBK5KPt1_UthdWuWK5aaR9NhG3ZZ24Q6UQ",
+      authDomain:"smartoria-academy.firebaseapp.com",projectId:"smartoria-academy",
+      storageBucket:"smartoria-academy.firebasestorage.app",
+      messagingSenderId:"721644349399",appId:"1:721644349399:web:3b0c80a5689fee1cbb0d92"
+    });
+    const auth=authApi.getAuth(app), db=api.getFirestore(app);
+    let loadVersion=0;
+    authApi.onAuthStateChanged(auth,async user=>{
+      const version=++loadVersion;
+      assignmentSession=null;assignmentPending=null;assignmentBusy=false;
+      resetMemory();resetSchulte();resetMnemo();
+      for(const game of ["memory","schulte","mnemo"])$(game+"Game").hidden=true;
+      syncAssignmentButtons();$("assignmentTitle").textContent="Домашнє завдання";
+      if(!user){assignmentInfo("Увійди в кабінет учня, щоб виконати призначене ДЗ.");return;}
+      try{
+        const ref=api.doc(db,"homework",assignmentId), snap=await api.getDoc(ref);
+        if(version!==loadVersion||auth.currentUser?.uid!==user.uid)return;
+        if(!snap.exists())throw new Error("not found");
+        const task=snap.data();
+        if(!task.trainer||!["memory","schulte","mnemo"].includes(task.trainer.game))throw new Error("not a trainer");
+        const studentSnap=await api.getDoc(api.doc(db,"students",task.studentId));
+        if(version!==loadVersion||auth.currentUser?.uid!==user.uid)return;
+        const student=studentSnap.data();
+        if(!studentSnap.exists()||student.authUid!==user.uid||student.status!=="active"||student.teacherId!==task.teacherId)throw new Error("not assigned");
+        assignmentSession={auth,db,api,uid:user.uid,ref,task};
+        updateAssignmentBanner();
+        if(task.status==="assigned"&&!task.starAwarded){
+          applyAssignmentSettings(task.trainer);
+          showGame(task.trainer.game);
+          if(task.trainer.game==="memory")resetMemory();
+          if(task.trainer.game==="schulte")resetSchulte();
+          if(task.trainer.game==="mnemo")resetMnemo();
+        }
+        syncAssignmentButtons();
+      }catch(error){
+        if(version!==loadVersion)return;
+        console.error(error);assignmentInfo("Завдання недоступне. Увійди під своїм учнівським логіном або звернися до вчителя.");
+      }
+    });
+  }catch(error){console.error(error);assignmentInfo("Не вдалося підключитися до Firebase. Перевір з’єднання або відкрий завдання повторно.");}
+}
 const themes={
   adventures:[["","Фоксі в ракеті"],["","Мудрик в обсерваторії"],["","Букві на Марсі"],["","Лінго ремонтує супутник"],["","Веселковий міст"],["","Космічна бібліотека"],["","Місячна оранжерея"],["","Фоксі на крижаній кометі"],["","Підводний світ Букві"],["","Мудрик у повітряній кулі"],["","Лінго в інопланетному лісі"],["","Спільна пригода героїв"]]
 };
@@ -303,7 +471,7 @@ let m={phase:"idle",cards:[],selected:[],matched:0,mistakes:0,group:2,limit:0,st
 function clearMemoryTimers(){clearInterval(m.clock);clearTimeout(m.delay);m.clock=null;m.delay=null;m.version++;}
 function memoryControls(active){
   $("memoryGame").classList.toggle("playing",active);
-  $("memoryFields").disabled=active;$("memoryStart").disabled=active;$("memoryStop").disabled=!active;
+  $("memoryFields").disabled=active||Boolean(assignmentId);$("memoryStart").disabled=active||assignmentBlocked("memory");$("memoryStop").disabled=!active;
 }
 function paintMemory(showAll=false){
   const board=$("memoryBoard");
@@ -351,6 +519,7 @@ function loadAtlas(theme){
   return job;
 }
 async function startMemory(){
+  if(!beginAssignedRound("memory"))return;
   clearMemoryTimers();const v=m.version;
   const group=Number($("memoryGroup").value),count=Number($("memoryCount").value),preview=Number($("memoryPreview").value);
   const theme="adventures";
@@ -436,6 +605,7 @@ function finishMemory(success){
   $("memoryResult").hidden=false;$("memoryResult").classList.toggle("partial",!success);
   $("memoryResultTitle").textContent=success?"⭐ Чудова робота!":"Спробуй ще раз!";
   $("memoryResultText").textContent="Знайдено: "+m.matched+" із "+m.cards.length/m.group+" · Помилки: "+m.mistakes+" · Час пошуку: "+formatTime(elapsed);
+  assignmentRoundFinished("memory",success&&m.matched===m.cards.length/m.group);
 }
 $("memoryGroup").addEventListener("change",()=>{fillCount();resetMemory();});
 $("memoryCount").addEventListener("change",resetMemory);
@@ -445,7 +615,7 @@ $("memoryAgain").addEventListener("click",startMemory);
 
 let s={phase:"idle",size:5,order:1,mark:true,target:1,found:0,mistakes:0,started:0,clock:null,version:0};
 function clearSchulteTimer(){clearInterval(s.clock);s.clock=null;s.version++;}
-function schulteControls(active){$("schulteGame").classList.toggle("playing",active);$("schulteFields").disabled=active;$("schulteStart").disabled=active;$("schulteStop").disabled=!active;}
+function schulteControls(active){$("schulteGame").classList.toggle("playing",active);$("schulteFields").disabled=active||Boolean(assignmentId);$("schulteStart").disabled=active||assignmentBlocked("schulte");$("schulteStop").disabled=!active;}
 function resetSchulte(){
   clearSchulteTimer();s.phase="idle";s.found=0;s.mistakes=0;
   schulteControls(false);$("schulteBoard").replaceChildren();$("schulteBoard").hidden=true;$("schulteEmpty").hidden=false;$("schulteResult").hidden=true;
@@ -454,6 +624,7 @@ function resetSchulte(){
   $("schulteInstruction").textContent="Обери розмір і почни тренування.";
 }
 function startSchulte(){
+  if(!beginAssignedRound("schulte"))return;
   clearSchulteTimer();const v=s.version;
   s.size=Number($("schulteSize").value);s.order=$("schulteOrder").value==="asc"?1:-1;s.mark=$("schulteMark").value==="yes";
   s.target=s.order===1?1:s.size*s.size;s.found=0;s.mistakes=0;s.phase="play";s.started=Date.now();
@@ -491,6 +662,7 @@ function finishSchulte(){
   $("schulteInstruction").textContent="Усі числа знайдено!";
   $("schulteResult").hidden=false;$("schulteResultTitle").textContent="⭐ Чудова робота!";
   $("schulteResultText").textContent="Таблиця: "+s.size+" × "+s.size+" · Час: "+elapsed.toFixed(1).replace(".",",")+" с · Помилки: "+s.mistakes;
+  assignmentRoundFinished("schulte",s.found===s.size*s.size);
 }
 $("schulteSize").addEventListener("change",resetSchulte);
 $("schulteForm").addEventListener("submit",e=>{e.preventDefault();if(s.phase!=="play")startSchulte();});
@@ -557,7 +729,7 @@ const activeMnemo=()=>["loading","preview","recall"].includes(n.phase);
 function clearMnemoTimers(){clearInterval(n.clock);clearTimeout(n.delay);n.clock=null;n.delay=null;n.version++;}
 function mnemoControls(active){
   $("mnemoGame").classList.toggle("playing",active);
-  $("mnemoFields").disabled=active;$("mnemoStart").disabled=active;$("mnemoStop").disabled=!active;
+  $("mnemoFields").disabled=active||Boolean(assignmentId);$("mnemoStart").disabled=active||assignmentBlocked("mnemo");$("mnemoStop").disabled=!active;
 }
 function mnemoSettingsNote(){
   const mode=$("mnemoMode").value,size=Number($("mnemoSize").value),digits=Number($("mnemoDigits").value);
@@ -667,6 +839,7 @@ function renderRecallStats(){
   $("mnemoFilled").textContent=n.placed.filter(x=>x!==null).length+" / "+n.answer.length;
 }
 async function startMnemo(){
+  if(!beginAssignedRound("mnemo"))return;
   resetMnemo();
   const version=n.version;
   n.size=Number($("mnemoSize").value);n.mode=$("mnemoMode").value;
@@ -747,6 +920,7 @@ function finishRecall(){
   $("mnemoResultTitle").textContent=correct===max?"⭐ Чудова пам’ять!":"Результат тренування";
   $("mnemoResultText").textContent="Правильно: "+correct+" із "+max+" ("+Math.round(correct*100/max)+"%) · Запам’ятовування: "+formatTime(n.rememberedTime)+" · Відновлення: "+formatTime(elapsed);
   renderMnemoBoard();
+  assignmentRoundFinished("mnemo",correct===max);
 }
 $("mnemoForm").addEventListener("submit",e=>{e.preventDefault();if(!activeMnemo())startMnemo();});
 for(const id of ["mnemoSize","mnemoMode","mnemoCategory","mnemoDigits","mnemoPreview"])$(id).addEventListener("change",resetMnemo);
@@ -765,6 +939,7 @@ $("mnemoReveal").addEventListener("click",()=>{
 });
 
 function showGame(game){
+  if(assignmentId&&(!assignmentSession||assignmentSession.task.trainer.game!==game))return;
   if(game!=="memory"&&["play","preview","loading"].includes(m.phase))resetMemory();
   if(game!=="schulte"&&s.phase==="play")resetSchulte();
   if(game!=="mnemo"&&activeMnemo())resetMnemo();
@@ -800,6 +975,7 @@ fillCount();
 resetMemory();
 resetSchulte();
 resetMnemo();
+initAssignedHomework();
 </script>
 </body>
 </html>
