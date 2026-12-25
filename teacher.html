@@ -46,7 +46,15 @@ main{padding:32px clamp(16px,4vw,52px);max-width:1500px;width:100%;margin:auto}
 .student-card{margin-bottom:12px}.student-card h3{margin-bottom:10px}.student-card p{margin:6px 0}
 .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px}
 .form-grid>button{align-self:end;margin-bottom:12px}
-#studentCourse{grid-column:1/-1}
+.course-field{border:1px solid var(--line);background:#faf8ff;border-radius:14px;margin:0 0 16px;padding:12px 14px 14px;min-width:0;grid-column:1/-1}
+.course-field legend{font-size:15px;font-weight:700;padding:0 6px}
+.course-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:8px}
+.course-option{display:flex;align-items:center;gap:9px;padding:10px 12px;font-size:15px;line-height:1.3;border:1px solid var(--line);border-radius:10px;background:white;cursor:pointer;min-width:0;overflow-wrap:anywhere}
+.course-option:has(input:checked){background:#eee8fc;border-color:#8c72db;color:#392b77}
+.course-option input[type=checkbox]{width:18px;height:18px;flex:0 0 18px;margin:0;padding:0;accent-color:var(--purple)}
+.course-field .hint{font-size:13px;margin:2px 0 10px}
+.course-error{font-size:14px;color:#b42318;margin:0 0 10px}.course-error:empty{display:none}
+#courseDialog h2{margin-bottom:6px}#courseDialog .trainer-actions{justify-content:flex-start}
 #studentsList{margin-top:20px}
 section.view>h1{margin-bottom:8px}
 dialog{width:min(540px,94vw);max-height:90vh;overflow:auto;border:0;border-radius:22px;padding:28px;color:var(--ink);box-shadow:0 12px 50px #0003}
@@ -152,13 +160,18 @@ footer{padding:20px 0;color:var(--muted);font-size:13px;text-align:center}
       min="4" max="12"
       required>
 
-    <select id="studentCourse" aria-label="Курс" required>
-      <option value="">Оберіть курс</option>
-      <option>Математика</option>
-      <option>Ментальна арифметика</option>
-      <option>Читання</option>
-      <option>Англійська мова</option>
+    <label for="studentLanguage">Мова кабінету учня</label>
+    <select id="studentLanguage" required>
+      <option value="uk" selected>Українська</option>
+      <option value="ru">Російська</option>
     </select>
+
+    <fieldset class="course-field">
+      <legend>Навчальні курси</legend>
+      <p class="hint">Оберіть один або кілька курсів.</p>
+      <div id="studentCourse" class="course-options"></div>
+      <p class="course-error" id="studentCourseError" role="status"></p>
+    </fieldset>
 
     <label for="newStudentLogin">Логін (латинські літери та цифри)</label>
     <input id="newStudentLogin" required pattern="[a-zA-Z0-9]{4,32}" autocomplete="off" placeholder="student003">
@@ -206,6 +219,28 @@ footer{padding:20px 0;color:var(--muted);font-size:13px;text-align:center}
   </main>
 </div>
 </section>
+<dialog id="courseDialog" aria-labelledby="courseDialogTitle">
+  <h2 id="courseDialogTitle">📚 Курси та мова учня</h2>
+  <p id="courseStudentName"></p>
+  <form id="editCourseForm">
+    <fieldset class="course-field">
+      <legend>Навчальні курси</legend>
+      <p class="hint">Оберіть курси, які відвідує учень.</p>
+      <div id="editStudentCourse" class="course-options"></div>
+    </fieldset>
+    <label for="editStudentLanguage">Мова кабінету учня</label>
+    <select id="editStudentLanguage">
+      <option value="">Не визначено — вибір учня</option>
+      <option value="uk">Українська</option>
+      <option value="ru">Російська</option>
+    </select>
+    <p id="editCourseError" class="course-error" role="status"></p>
+    <div class="trainer-actions">
+      <button type="submit" id="saveCourses">Зберегти зміни</button>
+      <button type="button" id="cancelCourses" class="secondary">Скасувати</button>
+    </div>
+  </form>
+</dialog>
 <dialog id="homeworkDialog">
   <h2>📝 Призначити домашнє завдання</h2>
   <p>Учень: <strong id="homeworkStudent"></strong></p>
@@ -306,6 +341,136 @@ const dashboard = document.getElementById("dashboard");
 const message = document.getElementById("message");
 const loginButton = document.getElementById("loginButton");
 
+// Courses remain a string in Firestore to preserve the existing profile schema.
+const courseOptions = [
+  ["Математика", "Математика"],
+  ["Ментальна арифметика", "Ментальна арифметика"],
+  ["Читання", "Читання / швидкочитання"],
+  ["Англійська мова", "Англійська мова"],
+  ["Логіка", "Логіка"],
+  ["Українська мова", "Українська мова"]
+];
+function splitCourses(value) {
+  if (typeof value !== "string") return [];
+  return [...new Set(value.split(",").map(v => v.trim()).filter(Boolean)
+    .map(v => v === "Швидкочитання" ? "Читання" : v))];
+}
+function renderCourseChoices(container, value = "") {
+  const selected = splitCourses(value);
+  const options = [...courseOptions, ...selected.filter(v => !courseOptions.some(([key]) => key === v)).map(v => [v, v])];
+  container.replaceChildren(...options.map(([key, label]) => {
+    const wrapper = document.createElement("label");
+    wrapper.className = "course-option";
+    const input = document.createElement("input");
+    input.type = "checkbox";
+    input.name = "courses";
+    input.value = key;
+    input.checked = selected.includes(key);
+    const caption = document.createElement("span");
+    caption.textContent = label;
+    wrapper.append(input, caption);
+    return wrapper;
+  }));
+}
+function readCourseChoices(container) {
+  return [...container.querySelectorAll('input[type="checkbox"]:checked')].map(input => input.value).join(", ");
+}
+const newCourseChoices = document.getElementById("studentCourse");
+const newCourseError = document.getElementById("studentCourseError");
+const courseDialog = document.getElementById("courseDialog");
+const courseEditChoices = document.getElementById("editStudentCourse");
+const courseEditError = document.getElementById("editCourseError");
+const editStudentLanguage = document.getElementById("editStudentLanguage");
+function validStudentLanguage(value) { return value === "uk" || value === "ru"; }
+function studentLanguageLabel(value) {
+  return value === "uk" ? "Українська" : value === "ru" ? "Російська" : "Не визначено (вибір учня)";
+}
+const courseSave = document.getElementById("saveCourses");
+const courseCancel = document.getElementById("cancelCourses");
+let courseEditTarget = null;
+renderCourseChoices(newCourseChoices);
+newCourseChoices.addEventListener("change", () => { newCourseError.textContent = ""; });
+courseEditChoices.addEventListener("change", () => { courseEditError.textContent = ""; });
+document.getElementById("addStudentForm").addEventListener("reset", () => { newCourseError.textContent = ""; });
+function clearCourseEditor() {
+  courseEditTarget = null;
+  courseEditChoices.replaceChildren();
+  editStudentLanguage.value = "";
+  editStudentLanguage.disabled = false;
+  courseEditError.textContent = "";
+  document.getElementById("courseStudentName").textContent = "";
+  courseSave.disabled = false;
+  courseCancel.disabled = false;
+}
+function openCourseEditor(student, teacherId) {
+  if (dashboard.hidden || auth.currentUser?.uid !== teacherId || courseDialog.open) return;
+  const data = student.data();
+  if (data.teacherId !== teacherId) return;
+  clearCourseEditor();
+  courseEditTarget = { ref: student.ref, teacherId, original: data.course, originalLanguage: data.language };
+  editStudentLanguage.options[0].hidden = validStudentLanguage(data.language);
+  editStudentLanguage.options[0].disabled = validStudentLanguage(data.language);
+  editStudentLanguage.value = validStudentLanguage(data.language) ? data.language : "";
+  document.getElementById("courseStudentName").textContent = data.name || "Учень";
+  renderCourseChoices(courseEditChoices, data.course);
+  courseDialog.showModal();
+}
+courseCancel.addEventListener("click", () => courseDialog.close());
+courseDialog.addEventListener("cancel", event => { if (courseSave.disabled) event.preventDefault(); });
+courseDialog.addEventListener("close", () => { if (!courseDialog.open) clearCourseEditor(); });
+document.getElementById("editCourseForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  const target = courseEditTarget;
+  if (!target || dashboard.hidden || auth.currentUser?.uid !== target.teacherId || courseSave.disabled) return;
+  const course = readCourseChoices(courseEditChoices);
+  if (!course) {
+    courseEditError.textContent = "Оберіть хоча б один курс.";
+    courseEditChoices.querySelector("input")?.focus();
+    return;
+  }
+  const language = editStudentLanguage.value;
+  if ((!validStudentLanguage(language) && language !== "") ||
+      (language === "" && validStudentLanguage(target.originalLanguage))) {
+    courseEditError.textContent = "Оберіть мову кабінету.";
+    editStudentLanguage.focus();
+    return;
+  }
+  courseSave.disabled = true;
+  courseCancel.disabled = true;
+  editStudentLanguage.disabled = true;
+  courseEditChoices.querySelectorAll("input").forEach(input => { input.disabled = true; });
+  courseEditError.textContent = "Збереження…";
+  try {
+    await runTransaction(db, async tx => {
+      const current = await tx.get(target.ref);
+      if (auth.currentUser?.uid !== target.teacherId || courseEditTarget !== target ||
+          !current.exists() || current.data().teacherId !== target.teacherId) throw new Error("session-changed");
+      if (current.data().course !== target.original || current.data().language !== target.originalLanguage) throw new Error("course-changed");
+      // Keep the existing account and learning history. A legacy profile may leave its language unset.
+      const changes = {};
+      if (course !== target.original) changes.course = course;
+      if (validStudentLanguage(language) && language !== target.originalLanguage) changes.language = language;
+      if (Object.keys(changes).length) tx.update(target.ref, changes);
+    });
+    if (courseEditTarget !== target || auth.currentUser?.uid !== target.teacherId) return;
+    courseDialog.close();
+    await loadStudents(target.teacherId);
+  } catch (error) {
+    if (courseEditTarget !== target || auth.currentUser?.uid !== target.teacherId) return;
+    courseEditError.textContent = error.message === "course-changed"
+      ? "Налаштування вже змінили в іншій вкладці. Закрийте вікно, оновіть сторінку та повторіть."
+      : "Не вдалося зберегти налаштування. Перевірте правила Firestore та спробуйте ще раз.";
+    console.error(error);
+  } finally {
+    if (courseEditTarget === target) {
+      courseSave.disabled = false;
+      courseCancel.disabled = false;
+      editStudentLanguage.disabled = false;
+      courseEditChoices.querySelectorAll("input").forEach(input => { input.disabled = false; });
+    }
+  }
+});
+
 document.getElementById("loginForm")
 .addEventListener("submit", async (event) => {
 
@@ -346,6 +511,8 @@ onAuthStateChanged(auth, async (user) => {
   document.getElementById("welcome").textContent = "";
   document.getElementById("homeworkDialog").close();
   document.getElementById("progressDialog").close();
+  courseDialog.close();
+  clearCourseEditor();
   document.getElementById("teacherProgress").replaceChildren();
   showView("overview");
 
@@ -629,9 +796,9 @@ function reportRender(win,data,lang,notes,logo){
   const dateTime=d=>d.toLocaleString(L.locale,{dateStyle:"short",timeStyle:"short",timeZone:"Europe/Kyiv"});
   const fmtDay=s=>s&&/^\d{4}-\d{2}-\d{2}$/.test(s)?s.split("-").reverse().join("."):L.noDue;
   const period=[data.from?L.from+" "+fmtDay(data.from):"",data.to?L.to+" "+fmtDay(data.to):""].filter(Boolean).join(" ")||L.all;
-  const courseMap=lang==="ru"?{"Математика":"Математика","Ментальна арифметика":"Ментальная арифметика","Швидкочитання":"Скорочтение","Логіка":"Логика","Англійська мова":"Английский язык","Українська мова":"Украинский язык","Підготовка до школи":"Подготовка к школе"}:{};
-  const course=String(data.student.course||"—");
-  for(const [label,value] of [[L.student,data.student.name||"—"],[L.course,courseMap[course]||course],[L.period,period],[L.generated,date(new Date())]]){const p=el("p");p.append(el("strong",label+": "),D.createTextNode(value));personal.append(p);}
+  const courseMap=lang==="ru"?{"Математика":"Математика","Ментальна арифметика":"Ментальная арифметика","Швидкочитання":"Скорочтение","Читання":"Чтение / скорочтение","Логіка":"Логика","Англійська мова":"Английский язык","Українська мова":"Украинский язык","Підготовка до школи":"Подготовка к школе"}:{};
+  const course=splitCourses(data.student.course).map(v=>courseMap[v]||v).join(", ")||"—";
+  for(const [label,value] of [[L.student,data.student.name||"—"],[L.course,course],[L.period,period],[L.generated,date(new Date())]]){const p=el("p");p.append(el("strong",label+": "),D.createTextNode(value));personal.append(p);}
   head.append(brand,el("h1",L.title),personal);main.append(head);
   const done=data.tasks.filter(t=>["completed","checked"].includes(t.status)).length;
   const summary=el("div",undefined,"summary");
@@ -808,7 +975,8 @@ async function loadStudents(teacherId) {
 
       const details = [
         "Вік: " + (data.age ?? "—"),
-        "Курс: " + (data.course || "—"),
+        "Курси: " + (splitCourses(data.course).map(v=>courseOptions.find(([key])=>key===v)?.[1]||v).join(", ") || "—"),
+        "Мова: " + studentLanguageLabel(data.language),
         "⭐ Зірочки: " + (data.stars ?? 0),
         "Статус: " + (data.status || "—"),
         "Доступ: " + (data.authUid ? "Акаунт прив’язано" : "Акаунт не прив’язано")
@@ -874,6 +1042,8 @@ addAction("✏️ Редагувати", "#6366f1", async () => {
 
   await loadStudents(teacherId);
 });
+
+addAction("📚 Курси та мова", "#7659d6", () => openCourseEditor(student, teacherId));
 
 addAction("⭐ +1 зірочка", "#e5a000", async () => {
   await runTransaction(db, async tx => {
@@ -980,9 +1150,18 @@ document.getElementById("addStudentForm")
 
     const name = document.getElementById("studentName").value.trim();
     const age = Number(document.getElementById("studentAge").value);
-    const course = document.getElementById("studentCourse").value;
+    const course = readCourseChoices(newCourseChoices);
+    const language = document.getElementById("studentLanguage").value;
 
-    if (!name || !course || !Number.isInteger(age) || age < 4 || age > 12) {
+    if (!validStudentLanguage(language)) {
+      alert("Оберіть мову кабінету учня."); return;
+    }
+    if (!course) {
+      newCourseError.textContent = "Оберіть хоча б один курс.";
+      newCourseChoices.querySelector("input")?.focus();
+      return;
+    }
+    if (!name || !Number.isInteger(age) || age < 4 || age > 12) {
       alert("Перевірте дані учня.");
       return;
     }
@@ -1006,6 +1185,7 @@ document.getElementById("addStudentForm")
         name: name,
         age: age,
         course: course,
+        language,
         role: "student",
         stars: 0,
         status: "active",

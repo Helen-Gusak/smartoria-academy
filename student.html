@@ -84,7 +84,7 @@ footer{text-align:center;color:var(--muted);padding:26px 16px;font-size:14px}
 @media(max-width:520px){.top-actions .button,.top-actions button{flex:1 1 42%;white-space:normal}.password-dialog{padding:18px}}
 </style>
 </head>
-<body><div style="text-align:right;padding:8px"><button type="button" style="background:#57389c;color:white;border:none;border-radius:18px;padding:9px 16px;cursor:pointer" onclick="try{localStorage.setItem('eduLang',2)}catch{}location.href='student-ru.html'+location.search.replace(/([?&])lang=(uk|ru)(&|$)/,'$1').replace(/[?&]$/,'')+location.hash">🌐 Русский</button></div>
+<body><div style="text-align:right;padding:8px"><button type="button" style="background:#57389c;color:white;border:none;border-radius:18px;padding:9px 16px;cursor:pointer" id="studentLanguageSwitch">🌐 Русский</button></div>
 <section id="studentLogin" class="login">
   <img class="logo" src="logo.png" alt="EduPlanet Academy">
   <h1>🚀 Вхід до кабінету</h1>
@@ -482,8 +482,51 @@ const loginBox = document.getElementById("studentLogin");
 const dashboard = document.getElementById("studentDashboard");
 const message = document.getElementById("loginMessage");
 
+// Teacher-assigned language is the default for this account. A manual switch
+// is scoped to the current signed-in student and tab until the next login.
+const PAGE_LANGUAGE = "uk";
+const LANG_OVERRIDE_KEY = "eduStudentLanguageOverrideV1";
+let assignedStudentLanguage = null;
+function normalizeStudentLanguage(value) {
+  return value === "uk" || value === "ru" ? value : null;
+}
+function clearStudentLanguageOverride() {
+  try { sessionStorage.removeItem(LANG_OVERRIDE_KEY); } catch {}
+}
+function rememberDisplayLanguage(language) {
+  try { localStorage.setItem("eduLang", language === "ru" ? "2" : "1"); } catch {}
+}
+function readStudentLanguageOverride(uid, assigned) {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(LANG_OVERRIDE_KEY) || "null");
+    if (saved?.uid === uid && saved.assigned === assigned) return normalizeStudentLanguage(saved.language);
+  } catch {}
+  return null;
+}
+function languagePageUrl(language) {
+  const url = new URL(language === "ru" ? "student-ru.html" : "student.html", location.href);
+  url.search = location.search;
+  url.searchParams.set("lang", language);
+  url.hash = location.hash;
+  return url.href;
+}
+function chooseStudentLanguage(uid, assigned) {
+  return readStudentLanguageOverride(uid, assigned) || assigned || PAGE_LANGUAGE;
+}
+document.getElementById("studentLanguageSwitch").addEventListener("click", () => {
+  const language = PAGE_LANGUAGE === "uk" ? "ru" : "uk";
+  if (activeStudentUid && auth.currentUser?.uid === activeStudentUid) {
+    try { sessionStorage.setItem(LANG_OVERRIDE_KEY, JSON.stringify({
+      uid: activeStudentUid, assigned: assignedStudentLanguage, language
+    })); } catch {}
+  }
+  rememberDisplayLanguage(language);
+  location.href = languagePageUrl(language);
+});
+
 loginForm.addEventListener("submit", async (e) => {
   e.preventDefault();
+  clearStudentLanguageOverride();
   const login = document.getElementById("studentEmail").value.trim().toLowerCase();
   const email = login.includes("@") ? login : login + "@example.com";
   const password = document.getElementById("studentPassword").value;
@@ -529,7 +572,7 @@ pwdForm.addEventListener("submit",async e=>{
 });
 
 onAuthStateChanged(auth, async (user) => {
-  const version=++authVersion;activeStudentUid=null;
+  const version=++authVersion;activeStudentUid=null;assignedStudentLanguage=null;
   if(pwdDialog.open)pwdDialog.close();clearPasswordForm();
   dashboard.style.display = "none";
   loginBox.style.display = "block";
@@ -537,7 +580,7 @@ onAuthStateChanged(auth, async (user) => {
   document.getElementById("studentStars").textContent = "0";
   document.getElementById("studentProgress").textContent="Завантаження результатів…";
   dashboard.querySelector(".welcome h1").textContent = "Вітаємо! 👋";
-  if (!user) return;
+  if (!user) { clearStudentLanguageOverride(); return; }
 
   try {
     const student = await loadStudent(user);
@@ -546,6 +589,14 @@ onAuthStateChanged(auth, async (user) => {
     if (!student) {
       await signOut(auth);
       message.textContent = "Профіль учня не знайдено.";
+      return;
+    }
+
+    assignedStudentLanguage = normalizeStudentLanguage(student.language);
+    const chosenLanguage = chooseStudentLanguage(user.uid, assignedStudentLanguage);
+    rememberDisplayLanguage(chosenLanguage);
+    if (chosenLanguage !== PAGE_LANGUAGE) {
+      location.replace(languagePageUrl(chosenLanguage));
       return;
     }
 
@@ -564,6 +615,7 @@ onAuthStateChanged(auth, async (user) => {
 });
 
 document.getElementById("studentLogout").addEventListener("click", async () => {
+  clearStudentLanguageOverride();
   try {
     await signOut(auth);
     window.location.reload();
