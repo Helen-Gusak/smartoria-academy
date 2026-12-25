@@ -142,7 +142,7 @@ footer{padding:20px 0;color:var(--muted);font-size:13px;text-align:center}
         <article class="card"><div class="icon">👥</div><h3>Активні учні</h3><div class="number" id="studentCount">—</div><button class="secondary" data-view="students">Переглянути</button></article>
         <article class="card"><div class="icon">⭐</div><h3>Зірочки всіх учнів</h3><div class="number" id="starCount">—</div></article>
         <article class="card"><div class="icon">📝</div><h3>Домашні завдання</h3><p>Призначайте та переглядайте завдання.</p><button data-view="homework">Відкрити</button></article>
-        <article class="card"><div class="icon">🚀</div><h3>Тренажери</h3><p>Меморі, таблиця Шульте та мнемотехніка.</p><button data-view="trainers">Відкрити</button></article>
+        <article class="card"><div class="icon">🚀</div><h3>Тренажери</h3><p>Пам’ять, увага та швидкочитання.</p><button data-view="trainers">Відкрити</button></article>
       </div>
     </section>
     <section class="view" id="view-students" hidden>
@@ -193,6 +193,15 @@ footer{padding:20px 0;color:var(--muted);font-size:13px;text-align:center}
           <h2>BrainPlanet</h2>
           <p>Космічне меморі: 8–20 карток, показ 3–5 секунд, пари або трійки. Таблиця Шульте: 3×3, 4×4, 5×5, 6×6.</p>
           <a class="button" href="logic.html">🚀 Відкрити тренажери</a>
+        </article>
+        <article class="card">
+          <div class="icon" aria-hidden="true">📖</div>
+          <h2>ReadPlanet — швидкочитання</h2>
+          <p>Читання зі шторкою, метрономом і деформованими текстами. Використовуйте тексти зі своєї бібліотеки.</p>
+          <div class="trainer-actions" style="justify-content:flex-start">
+            <a class="button" href="reading.html" data-reading-language="uk">Відкрити українською</a>
+            <a class="button secondary" href="reading-ru.html" data-reading-language="ru">Открыть на русском</a>
+          </div>
         </article>
       </div>
     </section>
@@ -1230,6 +1239,12 @@ function showView(id) {
   if (["overview","students"].includes(id) && !dashboard.hidden && auth.currentUser) loadStudents(auth.currentUser.uid);
 }
 document.querySelectorAll("[data-view]").forEach(b => b.addEventListener("click", () => showView(b.dataset.view)));
+function rememberReadingLanguage(lang) {
+  try { localStorage.setItem("eduLang", lang === "ru" ? "2" : "1"); } catch {}
+}
+document.querySelectorAll("[data-reading-language]").forEach(link => {
+  link.addEventListener("click", () => rememberReadingLanguage(link.dataset.readingLanguage));
+});
 
 let homeworkRequest = 0;
 async function loadHomework(teacherId) {
@@ -1384,7 +1399,7 @@ if(!label.toLowerCase().includes(el("Search").value.trim().toLowerCase()))contin
 const a=document.createElement("article");a.className="card";a.style.marginTop="12px";
 const b=document.createElement("button");b.textContent="Відкрити й редагувати";
 b.onclick=()=>{clear();edit=r.ref;el("Heading").textContent="Редагування";el("Title").value=t.title;el("Grade").value=t.grade;el("Lang").value=t.language;el("Body").value=t.body;t.questions.forEach(add);count();el("Title").focus()};
-const play=document.createElement("button");play.textContent="▶ Читати";play.style.margin="6px";play.onclick=()=>location.href="reading.html?id="+encodeURIComponent(r.id);a.append(label,document.createElement("br"),b,play);list.append(a)
+const play=document.createElement("button");play.textContent="▶ Читати";play.style.margin="6px";play.onclick=()=>{const lang=t.language==="Російська"?"ru":"uk";rememberReadingLanguage(lang);location.href=(lang==="ru"?"reading-ru.html":"reading.html")+"?id="+encodeURIComponent(r.id)};a.append(label,document.createElement("br"),b,play);list.append(a)
 }
 if(!list.children.length)list.textContent=rows.length?"Збігів немає.":"Текстів поки немає."
 }
