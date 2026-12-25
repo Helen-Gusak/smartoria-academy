@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EduPlanet Academy — перевірка доступу</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f0fb;color:#29244c;font:16px/1.5 system-ui,sans-serif}main{max-width:850px;padding:25px 18px 60px;margin:auto}header{display:flex;align-items:center;justify-content:space-between;gap:15px;margin:18px 0 30px}header img{width:190px;max-width:50%}a{color:#514396}h1{font-size:clamp(26px,5vw,36px);line-height:1.15;margin:12px 0}h2{font-size:21px;margin:0 0 10px}.panel{background:#fff;border:1px solid #ded9ee;border-radius:20px;padding:22px;margin:16px 0}.note{background:#ece6fb;padding:13px 16px;border-radius:12px}.warn{color:#815118}button{font:inherit;font-weight:650;background:#694fc0;color:#fff;border:0;border-radius:10px;padding:11px 17px;cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}textarea,select{display:block;width:100%;font:inherit;margin:10px 0;padding:10px;border:1px solid #bdb4d9;border-radius:9px;color:#29244c}textarea{resize:vertical}label{display:block;margin:10px 0}.result{display:flex;align-items:start;gap:12px;justify-content:space-between;border-top:1px solid #ebe8f2;padding:12px 0}.result b{white-space:nowrap}.ok{color:#16734b}.bad{color:#b22e38}.wait{color:#8b6719}small{color:#616079}[hidden]{display:none!important}footer{font-size:13px;color:#615e70;margin-top:20px}
+</style>
+</head>
+<body><main>
+<header><img src="logo.png" alt="EduPlanet Academy"><a href="student.html">← Кабінет учня</a></header>
+<h1>Перевірка доступу до даних</h1>
+<p>Це тимчасова службова сторінка. Працює тільки з наявною сесією Firebase. Не просить пароля, не змінює документи та не відображає їхній вміст.</p>
+<div id="session" class="note" role="status">Перевіряємо сесію…</div>
+<section class="panel" id="preflight" hidden>
+<h2>1. Оберіть тестове завдання</h2>
+<p>Використовуйте лише вигадані профілі та завдання, створені для діагностики.</p>
+<label><input type="checkbox" id="confirm"> Підтверджую: це тестовий профіль без даних справжньої дитини.</label>
+<button id="load" disabled>Завантажити тестові завдання</button>
+<div id="selection" hidden><label for="task">Завдання, створене для перевірки</label><select id="task"></select><button id="own">Перевірити свій доступ</button></div>
+<div id="codebox" hidden><label for="code">Код тестового запису (для другого тестового профілю)</label><textarea id="code" readonly rows="2"></textarea><button id="copy">Копіювати код</button> <small id="copyNote"></small><p>Збережіть код лише на час перевірки. Поверніться до кабінету, вийдіть та увійдіть під іншим тестовим профілем. Потім знову відкрийте цю сторінку в тій самій вкладці.</p></div>
+</section>
+<section id="crossSection" class="panel" hidden>
+<h2>2. Перевірка іншого тестового профілю</h2>
+<label for="other">Вставте код першого тестового профілю</label><textarea id="other" rows="2" maxlength="700" spellcheck="false"></textarea><button id="cross" disabled>Перевірити розмежування</button>
+</section>
+<section class="panel" aria-live="polite">
+<h2>Результати перевірки</h2>
+<div id="results"><small>Результати з'являться після запуску.</small></div>
+<p id="summary" role="status"></p>
+</section>
+<footer>Діагностика лише читання. Не є повним аудитом правил або перевіркою запису, нарахування зірок чи правильності відповідей. Не використовуйте реальні профілі.</footer>
+</main>
+<script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
+import {getAuth,initializeAuth,inMemoryPersistence,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
+import {getFirestore,collection,query,where,doc,getDocsFromServer,getDocFromServer} from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
+const firebaseConfig = {
+  apiKey: "AIzaSyBK5KPt1_UthdWuWK5aaR9NhG3ZZ24Q6UQ",
+  authDomain: "smartoria-academy.firebaseapp.com",
+  projectId: "smartoria-academy",
+  storageBucket: "smartoria-academy.firebasestorage.app",
+  messagingSenderId: "721644349399",
+  appId: "1:721644349399:web:3b0c80a5689fee1cbb0d92"
+};
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
+const anonApp=initializeApp(firebaseConfig,'diagnostic-no-auth');
+const anonAuth=initializeAuth(anonApp,{persistence:inMemoryPersistence}),anonDb=getFirestore(anonApp);
+const $=id=>document.getElementById(id);
+let profile=null,tasks=[],version=0,busy=false,checks=[];
+function row(label,kind,detail){
+ const div=document.createElement('div');div.className='result';
+ const span=document.createElement('span');span.textContent=label;
+ const status=document.createElement('b');status.className=kind;status.textContent=detail;
+ div.append(span,status);$('results').append(div);checks.push(kind);
+}
+function restart(){checks=[];$('results').replaceChildren();$('summary').textContent='';}
+function summarize(){
+ const failures=checks.filter(x=>x==='bad').length,waiting=checks.filter(x=>x==='wait').length;
+ $('summary').textContent=failures?'Є неочікуваний результат. Не відкривайте доступ батькам до зʼясування причини.':waiting?'Не всі сценарії перевірено.':'Усі запущені перевірки читання пройдено.';
+ $('summary').className=failures?'bad':waiting?'wait':'ok';
+}
+function isDenied(e){return e?.code==='permission-denied'||e?.code==='firestore/permission-denied'}
+async function access(db,path,expected,label,v){
+ if(v!==version)return;
+ try{
+  const snapshot=await getDocFromServer(doc(db,...path));
+  if(v!==version)return;
+  if(expected==='deny')row(label,'bad','✕ Не заблоковано');
+  else if(snapshot.exists())row(label,'ok','✓ Дозволено');
+  else row(label,'wait','— Документа немає');
+ }catch(e){
+  if(v!==version)return;
+  if(isDenied(e))row(label,expected==='deny'?'ok':'bad',expected==='deny'?'✓ Заблоковано':'✕ Відмовлено');
+  else row(label,'wait','— Не перевірено');
+ }
+}
+function buttons(){
+ $('load').disabled=busy||!auth.currentUser||!$('confirm').checked;
+ $('own').disabled=busy||!profile||!$('task').value;
+ $('cross').disabled=busy||!profile||!$('other').value.trim();
+}
+function reset(){
+ profile=null;tasks=[];busy=false;$('selection').hidden=true;$('codebox').hidden=true;$('crossSection').hidden=true;$('confirm').checked=false;$('task').replaceChildren();$('code').value='';$('other').value='';$('copyNote').textContent='';restart();buttons();
+}
+onAuthStateChanged(auth,user=>{
+ ++version;reset();
+ $('preflight').hidden=!user;
+ $('session').textContent=user?'Сесію знайдено. Для перевірки підтвердьте, що це вигаданий тестовий профіль.':'Немає входу. Відкрийте кабінет учня, увійдіть тестовим профілем і поверніться сюди в тій самій вкладці.';
+});
+$('confirm').onchange=()=>{if(!$('confirm').checked){++version;reset();}buttons();};
+$('task').onchange=()=>{$('codebox').hidden=true;buttons();};
+$('other').oninput=buttons;
+$('load').onclick=async()=>{
+ if(busy||!$('confirm').checked||!auth.currentUser)return;
+ const v=version,user=auth.currentUser;busy=true;buttons();restart();
+ try{
+  const s=await getDocsFromServer(query(collection(db,'students'),where('authUid','==',user.uid),where('status','==','active')));
+  if(v!==version)return;
+  if(s.size!==1){row('Активний профіль учня','bad','✕ Не знайдено один профіль');return}
+  profile=s.docs[0].id;
+  const hw=await getDocsFromServer(query(collection(db,'homework'),where('studentId','==',profile),where('teacherId','==',s.docs[0].get('teacherId'))));
+  if(v!==version)return;
+  tasks=hw.docs.map(d=>({id:d.id,title:String(d.get('title')||'Завдання'),reading:d.get('trainer.game')==='reading'}));
+  if(!tasks.length){row('Перелік власних завдань','wait','— Немає завдань');profile=null;return}
+  $('task').replaceChildren(...tasks.map((t,i)=>new Option(t.title+' · '+(i+1),t.id)));
+  $('selection').hidden=false;$('crossSection').hidden=false;row('Власний профіль і список завдань','ok','✓ Доступні');
+ }catch(e){if(v===version){profile=null;row('Завантаження тестових записів','wait','— Не вдалося');}}
+ finally{if(v===version){busy=false;buttons();summarize()}}
+};
+$('own').onclick=async()=>{
+ if(busy||!profile||!$('confirm').checked)return;
+ const t=tasks.find(x=>x.id===$('task').value);if(!t)return;
+ const v=version,p=profile;busy=true;buttons();restart();$('codebox').hidden=true;
+ try{
+  await access(db,['students',p],'allow','Свій профіль: вхід учня',v);
+  await access(db,['homework',t.id],'allow','Своє завдання: вхід учня',v);
+  await access(anonDb,['students',p],'deny','Профіль без авторизації',v);
+  await access(anonDb,['homework',t.id],'deny','Завдання без авторизації',v);
+  let quiz=false;
+  if(t.reading&&v===version){
+   try {const sheet=await getDocFromServer(doc(db,'homework',t.id,'quiz','sheet'));quiz=sheet.exists();if(v===version)row('Свої запитання до тексту',quiz?'ok':'wait',quiz?'✓ Дозволено':'— Запитань немає');}
+   catch(e){if(v===version)row('Свої запитання до тексту','wait','— Не перевірено')}
+   if(quiz)await access(db,['homework',t.id,'quiz','key'],'deny','Ключ правильних відповідей',v);
+  }
+  if(v!==version)return;
+  $('code').value=JSON.stringify({student:p,homework:t.id,quiz});
+  $('codebox').hidden=false;
+ }finally{if(v===version){busy=false;buttons();summarize()}}
+};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('code').value);$('copyNote').textContent='Скопійовано';}catch{$('code').select();$('copyNote').textContent='Натисніть Ctrl+C';}};
+function parseCode(str){
+ const x=JSON.parse(str);
+ if(!x||typeof x!=='object'||typeof x.student!=='string'||typeof x.homework!=='string'||typeof x.quiz!=='boolean'||!(/^[a-zA-Z0-9_-]{1,128}$/).test(x.student)||!(/^[a-zA-Z0-9_-]{1,128}$/).test(x.homework))throw Error('invalid');
+ return x;
+}
+$('cross').onclick=async()=>{
+ if(busy||!profile||!$('confirm').checked)return;
+ let x;
+ try{x=parseCode($('other').value)}catch{$('summary').textContent='Перевірте код: скопіюйте його цілком.';return}
+ if(x.student===profile||tasks.some(t=>t.id===x.homework)){$('summary').textContent='Потрібен код іншого тестового профілю.';return}
+ const v=version;busy=true;buttons();
+ try{
+  await access(db,['students',x.student],'deny','Профіль іншого учня',v);
+  await access(db,['homework',x.homework],'deny','Завдання іншого учня',v);
+  if(x.quiz){
+   await access(db,['homework',x.homework,'quiz','sheet'],'deny','Запитання іншого учня',v);
+   await access(db,['homework',x.homework,'quiz','key'],'deny','Ключ іншого учня',v);
+  }
+ }finally{if(v===version){busy=false;buttons();summarize()}}
+};
+</script>
+</body></html>
