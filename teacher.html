@@ -130,7 +130,7 @@ footer{padding:20px 0;color:var(--muted);font-size:13px;text-align:center}
         <article class="card"><div class="icon">👥</div><h3>Активні учні</h3><div class="number" id="studentCount">—</div><button class="secondary" data-view="students">Переглянути</button></article>
         <article class="card"><div class="icon">⭐</div><h3>Зірочки всіх учнів</h3><div class="number" id="starCount">—</div></article>
         <article class="card"><div class="icon">📝</div><h3>Домашні завдання</h3><p>Призначайте та переглядайте завдання.</p><button data-view="homework">Відкрити</button></article>
-        <article class="card"><div class="icon">🚀</div><h3>Тренажери</h3><p>Космічне меморі й таблиця Шульте.</p><button data-view="trainers">Відкрити</button></article>
+        <article class="card"><div class="icon">🚀</div><h3>Тренажери</h3><p>Меморі, таблиця Шульте та мнемотехніка.</p><button data-view="trainers">Відкрити</button></article>
       </div>
     </section>
     <section class="view" id="view-students" hidden>
@@ -460,10 +460,10 @@ function progressRecords(tasks){
 function renderProgress(root,tasks,stars,studentMode=false){
   const rows=progressRecords(tasks);
   const completed=tasks.filter(h=>["completed","checked"].includes(h.status)).length;
-  const trainerRounds=tasks.reduce((sum,h)=>sum+(h.trainer?Number(h.progress)||0:0),0);
+  const trainerRounds=tasks.reduce((sum,h)=>sum+(h.trainer&&progressNames[h.trainer.game]?Number(h.progress)||0:0),0);
   root.replaceChildren();
   const summary=document.createElement("div");summary.className="progress-summary";
-  for(const [value,label] of [[stars??0,"⭐ Зірочки"],[completed,"Завершені ДЗ"],[rows.length,"Збережені вправи"],[rows.reduce((sum,r)=>sum+r.mistakes,0),"Помилки у записах"]]){
+  for(const [value,label] of [[stars??0,"⭐ Зірочки"],[completed,"Завершені ДЗ"],[rows.length,"Збережені вправи · логіка"],[rows.reduce((sum,r)=>sum+r.mistakes,0),"Помилки у записах"]]){
     const tile=document.createElement("div");tile.className="progress-stat";
     tile.append(progressText("strong",String(value)),progressText("span",label));summary.append(tile);
   }

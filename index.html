@@ -302,10 +302,7 @@ footer {
     Відкривай нові можливості разом з EduPlanet Academy!
   </p>
 
-  <button class="gold"
-          onclick="show('test')">
-    🚀 Почати пригоду
-  </button>
+  <a class="button gold" href="student.html">🚀 Увійти до кабінету учня</a>
 
 </div>
 
@@ -322,12 +319,12 @@ footer {
 
   <button data-page="test"
           onclick="show('test')">
-    🧠 Діагностика
+    🧠 Математична розминка
   </button>
 
   <button data-page="lesson"
           onclick="show('lesson')">
-    🦊 Урок з Фоксі
+    🦊 Вправа з Фоксі
   </button>
 </nav>
 
@@ -336,11 +333,11 @@ footer {
 <section id="home">
 
   <h2 class="section-title">
-    Обери свою планету!
+    Навчальні планети
   </h2>
 
   <p class="subtitle">
-    Кожна планета — новий світ знань.
+    Виконуй завдання від учителя, тренуй пам’ять та увагу й збирай зірочки.
   </p>
 
   <div class="planets">
@@ -350,7 +347,7 @@ footer {
       <h3>MathPlanet</h3>
       <p>Математика з Фоксі</p>
       <button onclick="show('lesson')">
-        Спробувати
+        Спробувати вправу
       </button>
     </div>
 
@@ -358,64 +355,56 @@ footer {
       <span>🧮</span>
       <h3>MentalPlanet</h3>
       <p>Ментальна арифметика</p>
-      <p>Готуємо тренажери</p>
+      <p>Онлайн-тренажер ще в підготовці.</p>
     </div>
 
     <div class="planet-card reading">
       <span>📚</span>
       <h3>ReadPlanet</h3>
       <p>Читання та швидкочитання</p>
-      <p>Готуємо тренажери</p>
+      <p>Тексти, режими читання та запитання від учителя.</p><a class="button" href="student.html#homeworkSection">Мої завдання</a>
     </div>
 
     <div class="planet-card brain">
       <span>🧠</span>
       <h3>BrainPlanet</h3>
       <p>Пам'ять та увага</p>
-      <p>Готуємо тренажери</p>
+      <p>Меморі, таблиця Шульте, мнемотехніка.</p><a class="button" href="logic.html">Відкрити тренажери</a>
     </div>
 
     <div class="planet-card logic">
       <span>🧩</span>
       <h3>LogicPlanet</h3>
       <p>Логічне мислення</p>
-      <p>Готуємо тренажери</p>
+      <p>Вправи на пам’ять, увагу й логіку.</p><a class="button" href="logic.html">Тренуватися</a>
     </div>
 
     <div class="planet-card english">
       <span>🤖</span>
       <h3>EnglishPlanet</h3>
       <p>Англійська мова</p>
-      <p>Готуємо тренажери</p>
+      <p>Онлайн-тренажер ще в підготовці.</p>
     </div>
 
     <div class="planet-card junior">
       <span>🎨</span>
       <h3>JuniorPlanet</h3>
       <p>Підготовка до школи</p>
-      <p>Готуємо тренажери</p>
+      <p>Онлайн-тренажер ще в підготовці.</p>
     </div>
 
   </div>
 
-  <div class="card" style="text-align:center">
-
-    <h2>🌟 Готовий до космічної подорожі?</h2>
-
-    <input id="student"
-           aria-label="Твоє ім'я"
-           placeholder="Як тебе звати?">
-
-    <br><br>
-
-    <button onclick="welcome()">
-      Почати пригоду!
-    </button>
-
-    <p id="welcome" role="status"></p>
-
+  <div class="card" id="parents">
+    <h2>Для батьків</h2>
+    <p>Учитель надає кожній дитині персональний логін і тимчасовий пароль. У кабінеті доступні призначені завдання, тренажери, зірочки та результати навчання.</p>
+    <p>Виберіть мову кабінету. Для зміни пароля відкрийте налаштування безпосередньо в кабінеті учня.</p>
+    <div class="login-buttons">
+      <a class="button" href="student.html?lang=uk">🇺🇦 Кабінет українською</a>
+      <a class="button teacher" href="student-ru.html?lang=ru">Кабинет на русском</a>
+      <a class="button teacher" href="family.html">Інструкція для батьків</a>
+    </div>
   </div>
-
 </section>
 
 <section id="courses" hidden>
@@ -427,10 +416,10 @@ footer {
     <p>Числа, приклади, задачі, дроби та рівняння.</p>
 
     <h3>🧮 MentalPlanet</h3>
-    <p>Абакус, флеш-картки та ментальний рахунок.</p>
+    <p>Ментальна арифметика — напрям у підготовці для онлайн-тренажерів.</p>
 
     <h3>📚 ReadPlanet</h3>
-    <p>Читання, таблиці Шульте та робота з текстами.</p>
+    <p>Читання, режими роботи з текстом і запитання для перевірки розуміння.</p>
 
     <h3>🧠 BrainPlanet</h3>
     <p>Вправи для розвитку пам'яті та уваги.</p>
@@ -439,10 +428,10 @@ footer {
     <p>Головоломки, закономірності та логічні задачі.</p>
 
     <h3>🤖 EnglishPlanet</h3>
-    <p>Англійська мова через інтерактивні вправи.</p>
+    <p>Англійська мова — напрям у підготовці.</p>
 
     <h3>🎨 JuniorPlanet</h3>
-    <p>Розвивальні завдання та підготовка до школи.</p>
+    <p>Розвивальні завдання та підготовка до школи — напрям у підготовці.</p>
 
     <button onclick="show('home')">
       ← До планет
@@ -455,9 +444,9 @@ footer {
 
   <div class="card">
 
-    <h2>🧠 Мінідіагностика з математики</h2>
+    <h2>🧠 Математична розминка</h2>
 
-    <p>Обери правильну відповідь.</p>
+    <p>Обери правильну відповідь. Результат цієї відкритої розминки не зберігається в кабінеті.</p>
 
     <p id="testProgress"></p>
 
@@ -478,7 +467,7 @@ footer {
 
   <div class="card">
 
-    <h2>🦊 Урок 1. Знайомство з числами</h2>
+    <h2>🦊 Вправа. Знайомство з числами</h2>
 
     <p>
       Привіт! Я Фоксі.
@@ -533,17 +522,7 @@ function show(id) {
   }
 }
 
-function welcome(){
 
-  const name=document.getElementById('student').value.trim();
-
-  document.getElementById('welcome').textContent=
-
-    name
-    ? 'Вітаємо, '+name+'! Твоя космічна пригода починається! ⭐'
-    : 'Напиши своє ім’я!';
-
-}
 
 const questions=[
   {q:'Скільки буде 5 + 3?',a:[6,8,9],c:8},
@@ -646,7 +625,7 @@ function nextQuestion(){
     finished=true;
 
     document.getElementById('question').textContent=
-      '🎉 Діагностику завершено!';
+      '🎉 Розминку завершено!';
 
     document.getElementById('answers').replaceChildren();
 
