@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EduPlanet Academy · Тест Струпа</title>
+<style>
+:root{--ink:#302954;--navy:#302b63;--purple:#7659d6;--purple2:#5940a4;--bg:#f6f4ff;--line:#e7e1f4;--muted:#6f6787;--mint:#dcf3eb;--good:#176f59;--bad:#a63845;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Arial,sans-serif}button,select,input{font:inherit}button,a,select,input{touch-action:manipulation}button{cursor:pointer}button:disabled{cursor:default;opacity:.6}[hidden]{display:none!important}button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #198c87;outline-offset:4px}a{color:inherit;text-decoration:none}h1,h2,h3,p{margin-top:0}p:last-child{margin-bottom:0}
+header{background:#fff;border-bottom:1px solid var(--line)}.top{max-width:1180px;margin:auto;padding:14px 24px;display:flex;justify-content:space-between;gap:14px;align-items:center;flex-wrap:wrap}.brand{display:flex;align-items:center;gap:12px;font-size:16px;font-weight:800}.brand img{width:164px;height:52px;object-fit:contain}.nav{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.soft,.primary,.nav a{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;padding:11px 16px;font-weight:750;background:#eee9fb;color:var(--navy)}.primary{background:var(--purple);color:#fff;padding:15px 22px;font-size:18px;box-shadow:0 4px 0 var(--purple2)}.primary:active{transform:translateY(2px);box-shadow:0 2px 0 var(--purple2)}.lang{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}.lang button{padding:9px 12px;border:0;background:#fff;color:var(--navy);font-weight:700;font-size:14px}.lang button.active{background:var(--navy);color:white}
+main{max-width:1180px;margin:auto;padding:22px 24px 36px}.hero{background:linear-gradient(120deg,#342d67,#7659c6);color:white;border-radius:25px;padding:28px 32px;display:flex;align-items:center;gap:23px}.hero h1{font-size:clamp(28px,4vw,42px);line-height:1.15;margin:0 0 7px}.hero p{color:#f2ecff;margin:0;max-width:680px}.hero-icon{display:grid;grid-template-columns:repeat(2,22px);gap:5px;transform:rotate(-10deg);padding:15px;border:1px solid #ffffff3b;background:#ffffff13;border-radius:18px;flex:none}.hero-icon i{height:22px;border-radius:6px;background:#ffd578}.hero-icon i:nth-child(2){background:#6ed8cf}.hero-icon i:nth-child(3){background:#fa9cad}.hero-icon i:nth-child(4){background:#a9a0fa}
+.panel{border-radius:23px;border:1px solid var(--line);background:white;padding:24px;box-shadow:0 8px 24px #39256406;margin-top:18px}.panel h2{font-size:22px;margin-bottom:19px}.setup{display:grid;grid-template-columns:1fr .9fr;gap:24px;align-items:start}.fields{display:grid;grid-template-columns:1fr 1fr;gap:15px}.full{grid-column:1/-1}label{display:block;font-weight:700;font-size:14px;margin-bottom:6px}select{width:100%;background:#faf9fd;border:1px solid #d9d2e9;color:var(--ink);border-radius:11px;padding:12px;min-height:48px}.help{font-size:14px;color:var(--muted);margin:0;min-height:42px}.checkrow{display:flex;align-items:center;gap:10px;font-weight:650;margin:2px 0}.checkrow input{accent-color:var(--purple);width:18px;height:18px;margin:0}.example{background:#f8f6fe;border:1px solid var(--line);border-radius:18px;padding:22px;text-align:center}.example h3{font-size:18px;margin:0 0 12px}.example-word{background:white;border-radius:14px;border:1px solid var(--line);padding:20px 8px;font-size:clamp(33px,5vw,54px);font-weight:900;line-height:1.1;letter-spacing:.025em;color:#bd263d;margin-bottom:15px}.example-answer{display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border:2px solid #86c7ae;border-radius:13px;background:#eaf8f1;font-weight:800}.dot{width:19px;height:19px;border-radius:50%;display:inline-block;flex:none;border:1px solid #00000012}.example p{margin:12px 0 0;color:var(--muted);font-size:14px}.note{color:var(--muted);font-size:13px;margin:12px 0 0}.game-top{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}.game-top h2{margin:0;font-size:21px}.actions{display:flex;gap:7px;flex-wrap:wrap}.actions .soft{font-size:14px}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0 10px}.metric{background:#f7f4fe;border:1px solid #eee8f9;padding:12px 16px;border-radius:14px}.metric span{color:var(--muted);font-size:13px;font-weight:650;display:block}.metric strong{font-size:25px;font-variant-numeric:tabular-nums;display:block;line-height:1.3}.progress{height:9px;border-radius:8px;background:#eee9f9;overflow:hidden}.progress div{height:100%;width:0;background:#3caa9b;border-radius:8px;transition:width .18s}
+.arena{max-width:840px;margin:20px auto 0;text-align:center}.rule{display:inline-block;padding:9px 15px;background:#e6f5ef;color:#205e4d;border-radius:11px;font-weight:800;font-size:clamp(16px,3vw,20px);margin:0 auto 13px}.rule.word{background:#fff0cd;color:#765017}.stimulus{min-height:clamp(145px,22vh,230px);display:flex;align-items:center;justify-content:center;border-radius:23px;border:2px solid #e9e3f5;background:#fff;padding:18px;box-shadow:0 5px 20px #45327805;position:relative}.stimulus #word{font-size:clamp(34px,8vw,85px);font-weight:900;line-height:1.12;letter-spacing:.035em;overflow-wrap:anywhere}.stimulus.paused #word{font-size:clamp(24px,6vw,40px);color:var(--muted)!important}.timer{height:7px;background:#eee9f9;overflow:hidden;border-radius:8px;margin:9px 0 0}.timer div{height:100%;background:#977de6;border-radius:8px;width:100%}.responses{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;margin:20px 0 0}.response{border:2px solid var(--line);background:#fff;border-radius:15px;min-height:70px;padding:14px 9px;display:flex;align-items:center;justify-content:center;gap:9px;color:var(--ink);font-weight:800;font-size:clamp(13px,2vw,18px);position:relative}.response .dot{width:27px;height:27px}.response:hover:not(:disabled){border-color:#9b88d8;background:#faf8ff}.response.correct{background:#e4f5eb;border-color:#53b290}.response.wrong{background:#ffedef;border-color:#e48d96}.response .key{position:absolute;right:6px;top:4px;font-size:11px;color:var(--muted);font-weight:600}.feedback{min-height:29px;font-weight:800;color:var(--muted);margin:14px 0}.feedback.ok{color:var(--good)}.feedback.bad{color:var(--bad)}.game-hint{font-size:13px;color:var(--muted)}
+.result-head{display:flex;align-items:center;gap:15px;margin-bottom:20px}.result-head .medal{display:grid;place-items:center;color:#e4a523;background:#fff2cf;border-radius:20px;width:68px;height:68px;font-size:37px;flex:none}.result-head h2{margin:0 0 3px}.result-head p{margin:0;color:var(--muted)}.result-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.result-grid .metric{padding:16px}.result-grid .metric strong{font-size:clamp(21px,4vw,32px)}.result-more{margin:15px 0 0;background:#faf8ff;padding:15px;border:1px solid var(--line);border-radius:13px;color:var(--muted);font-size:14px}.result-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px;align-items:center}.footer{text-align:center;color:var(--muted);font-size:13px;margin-top:20px}#play:fullscreen{background:var(--bg);padding:22px;overflow:auto;margin:0;border:0;border-radius:0}#play:fullscreen .arena{max-width:900px}
+@media(max-width:720px){main{padding:14px 12px 26px}.top{padding:12px}.brand img{width:130px;height:42px}.hero{padding:20px 17px;gap:15px}.hero-icon{padding:10px;grid-template-columns:repeat(2,16px)}.hero-icon i{height:16px}.hero p{font-size:14px}.setup{grid-template-columns:1fr}.panel{padding:17px}.example{padding:16px}.nav a,.lang button{padding:8px 10px;font-size:13px}.metric{padding:9px 11px}.metric strong{font-size:22px}.metric span{font-size:12px}.responses{gap:8px}.response{gap:6px;min-height:64px;flex-direction:column}.response .dot{width:22px;height:22px}.result-grid{gap:8px}.result-grid .metric{padding:12px}}@media(max-width:380px){.fields{grid-template-columns:1fr}.result-grid{grid-template-columns:repeat(2,1fr)}.lang{font-size:12px}.hero-icon{display:none}.actions .soft{padding:8px;font-size:12px}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="top"><a class="brand" href="index.html" id="home"><img src="logo.png" alt="EduPlanet Academy" onerror="this.hidden=true"><span>BrainPlanet</span></a><nav class="nav"><a id="back" href="logic.html" data-t="back">← До тренажерів</a><div class="lang" role="group" aria-label="Мова / Язык"><button type="button" data-lang="uk">Українська</button><button type="button" data-lang="ru">Русский</button></div></nav></div></header>
+<main>
+<section class="hero"><div class="hero-icon" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div><h1 data-t="title">Тест Струпа</h1><p data-t="subtitle">Тренуй увагу: не поспішай читати слово, спочатку подивись на його колір.</p></div></section>
+<section class="panel" id="setup"><div class="setup"><div><h2 data-t="settings">Налаштування гри</h2><form class="fields" id="settingsForm">
+<div class="full"><label for="mode" data-t="mode">Режим</label><select id="mode"><option value="color" data-t="color">Колір слова (класичний)</option><option value="word" data-t="meaning">Значення слова</option><option value="mixed" data-t="mixed">Зміна правил</option></select></div>
+<div class="full"><label for="level" data-t="level">Рівень складності</label><select id="level"><option value="easy" data-t="easy">Легкий · 3 кольори</option><option value="medium" data-t="medium">Середній · 4 кольори</option><option value="hard" data-t="hard">Складний · 6 кольорів</option></select></div>
+<div><label for="count" data-t="count">Кількість завдань</label><select id="count"><option value="10">10</option><option value="20" selected>20</option><option value="30">30</option><option value="50">50</option></select></div>
+<div><label for="limit" data-t="limit">Час на відповідь</label><select id="limit"><option value="0" data-t="nolimit">Без обмежень</option><option value="8" data-t="sec8">8 секунд</option><option value="5" data-t="sec5">5 секунд</option><option value="3" data-t="sec3">3 секунди</option><option value="2" data-t="sec2">2 секунди</option></select></div>
+<p class="help full" id="levelHelp"></p>
+<label class="checkrow full"><input type="checkbox" id="sound" checked><span data-t="sound">Звук правильної та помилкової відповіді</span></label>
+<button class="primary full" type="submit" data-t="start">🚀 Почати гру</button>
+</form></div>
+<aside class="example"><h3 data-t="example">Як грати</h3><p id="exampleInstruction" style="margin:0 0 13px"></p><div class="example-word" id="exampleWord">СИНІЙ</div><div class="example-answer"><span class="dot" id="exampleDot" style="background:#bd263d"></span><span id="exampleAnswer">ЧЕРВОНИЙ</span> ✓</div><p id="exampleDescription"></p></aside></div>
+<p class="note" data-t="note">Це навчальна вправа, а не медична чи психологічна діагностика.</p></section>
+<section class="panel" id="play" hidden>
+<div class="game-top"><h2 id="gameTitle"></h2><div class="actions"><button class="soft" id="fullscreen" type="button" data-t="fullscreen">⛶ На весь екран</button><button class="soft" id="pause" type="button" data-t="pause">Пауза</button><button class="soft" id="stop" type="button" data-t="stop">Завершити</button></div></div>
+<div class="metrics"><div class="metric"><span data-t="task">Завдання</span><strong id="taskNo">1 / 20</strong></div><div class="metric"><span data-t="correct">Правильно</span><strong id="correctNo">0</strong></div><div class="metric"><span data-t="time">Час</span><strong id="elapsed">00:00</strong></div></div>
+<div class="progress" id="progress" role="progressbar" aria-valuemin="0" aria-valuemax="20" aria-valuenow="0"><div id="progressFill"></div></div>
+<div class="arena" id="arena">
+<div class="rule" id="rule">Обери колір, яким написане слово</div>
+<div class="stimulus" id="stimulus"><span id="word"></span></div>
+<div class="timer" id="timer" hidden><div id="timerFill"></div></div>
+<div class="responses" id="responses" role="group" aria-label="Варіанти відповіді"></div>
+<div class="feedback" id="feedback" role="status" aria-live="polite"></div>
+<p class="game-hint" data-t="keyboard">Натискай на кольори або використовуй клавіші з цифрами.</p>
+</div>
+</section>
+<section class="panel" id="result" hidden aria-live="polite">
+<div class="result-head"><div class="medal" aria-hidden="true">⭐</div><div><h2 data-t="finished">Чудова робота!</h2><p id="resultSummary"></p></div></div>
+<div class="result-grid">
+<div class="metric"><span data-t="correct">Правильно</span><strong id="rCorrect">0</strong></div><div class="metric"><span data-t="errors">Помилки</span><strong id="rWrong">0</strong></div><div class="metric"><span data-t="skipped">Пропущено</span><strong id="rSkip">0</strong></div>
+<div class="metric"><span data-t="accuracy">Точність</span><strong id="rAccuracy">—</strong></div><div class="metric"><span data-t="time">Час</span><strong id="rTime">00:00</strong></div><div class="metric"><span data-t="reaction">Середній час правильної відповіді</span><strong id="rReaction">—</strong></div>
+</div>
+<p class="result-more" id="resultMore"></p>
+<div class="result-actions"><button type="button" class="primary" id="again" data-t="again">↻ Грати ще раз</button><button type="button" class="soft" id="settings" data-t="settings">Налаштування гри</button></div>
+</section>
+<p class="footer">EduPlanet Academy © 2026</p>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const I18N={
+uk:{back:"← До тренажерів",title:"Тест Струпа",subtitle:"Тренуй увагу: не поспішай читати слово, спочатку подивись на його колір.",settings:"Налаштування гри",mode:"Режим",color:"Колір слова (класичний)",meaning:"Значення слова",mixed:"Зміна правил",level:"Рівень складності",easy:"Легкий · 3 кольори",medium:"Середній · 4 кольори",hard:"Складний · 6 кольорів",count:"Кількість завдань",limit:"Час на відповідь",nolimit:"Без обмежень",sec8:"8 секунд",sec5:"5 секунд",sec3:"3 секунди",sec2:"2 секунди",sound:"Звук правильної та помилкової відповіді",start:"🚀 Почати гру",example:"Як грати",exColor:"Знайди колір букв.",exWord:"Прочитай слово, ігноруй колір букв.",exMixed:"Звертай увагу на правило над словом.",describeColor:"Слово «СИНІЙ» написане червоним. Правильна відповідь — червоний.",describeWord:"Слово «СИНІЙ» означає синій колір. Правильна відповідь — синій.",describeMixed:"Наприклад, якщо правило «Колір букв», тут обираємо червоний. Якщо «Значення слова» — синій.",easyHelp:"Три кольори. Частина слів збігається з кольором букв.",mediumHelp:"Чотири кольори. Більшість слів має інший колір букв.",hardHelp:"Шість кольорів. Слова завжди написані іншим кольором.",note:"Це навчальна вправа, а не медична чи психологічна діагностика.",fullscreen:"⛶ На весь екран",exitFull:"⛶ Вийти з повного екрана",pause:"Пауза",resume:"Продовжити",paused:"Пауза",stop:"Завершити",task:"Завдання",correct:"Правильно",time:"Час відповідей",ruleColor:"Обери колір букв",ruleWord:"Обери значення слова",keyboard:"Натискай на кольори або використовуй клавіші з цифрами 1–6.",options:"Варіанти відповіді",ok:"Правильно! ✓",wrong:"Не зовсім. Правильна відповідь: ",timeout:"Час минув. Правильна відповідь: ",ready:"Обери відповідь",finished:"Чудова робота!",partial:"Раунд завершено",errors:"Помилки",skipped:"Пропущено",accuracy:"Точність",reaction:"Середній час правильної відповіді",again:"↻ Грати ще раз",sec:"с",completed:"Виконано",of:"з",correctOf:"правильних відповідей",congruent:"Збіг кольору і слова",incongruent:"Різні колір і слово",continueNote:"Порівнюй результати тільки за однакових налаштувань.",confirmStop:"Завершити поточний раунд і показати результат?",langConfirm:"Змінити мову? Поточний раунд буде завершено.",names:{red:"Червоний",blue:"Синій",green:"Зелений",yellow:"Жовтий",purple:"Фіолетовий",orange:"Помаранчевий"}},
+ru:{back:"← К тренажёрам",title:"Тест Струпа",subtitle:"Тренируй внимание: не спеши читать слово, сначала посмотри на его цвет.",settings:"Настройки игры",mode:"Режим",color:"Цвет слова (классический)",meaning:"Значение слова",mixed:"Смена правил",level:"Уровень сложности",easy:"Лёгкий · 3 цвета",medium:"Средний · 4 цвета",hard:"Сложный · 6 цветов",count:"Количество заданий",limit:"Время на ответ",nolimit:"Без ограничений",sec8:"8 секунд",sec5:"5 секунд",sec3:"3 секунды",sec2:"2 секунды",sound:"Звук правильного и ошибочного ответа",start:"🚀 Начать игру",example:"Как играть",exColor:"Найди цвет букв.",exWord:"Прочитай слово, игнорируй цвет букв.",exMixed:"Обращай внимание на правило над словом.",describeColor:"Слово «СИНИЙ» написано красным. Правильный ответ — красный.",describeWord:"Слово «СИНИЙ» означает синий цвет. Правильный ответ — синий.",describeMixed:"Например, если правило «Цвет букв», выбираем красный. Если «Значение слова» — синий.",easyHelp:"Три цвета. Часть слов совпадает с цветом букв.",mediumHelp:"Четыре цвета. Большинство слов имеет другой цвет букв.",hardHelp:"Шесть цветов. Слова всегда написаны другим цветом.",note:"Это учебное упражнение, а не медицинская или психологическая диагностика.",fullscreen:"⛶ На весь экран",exitFull:"⛶ Выйти из полноэкранного режима",pause:"Пауза",resume:"Продолжить",paused:"Пауза",stop:"Завершить",task:"Задание",correct:"Правильно",time:"Время ответов",ruleColor:"Выбери цвет букв",ruleWord:"Выбери значение слова",keyboard:"Нажимай на цвета или используй клавиши с цифрами 1–6.",options:"Варианты ответа",ok:"Правильно! ✓",wrong:"Не совсем. Правильный ответ: ",timeout:"Время вышло. Правильный ответ: ",ready:"Выбери ответ",finished:"Отличная работа!",partial:"Раунд завершён",errors:"Ошибки",skipped:"Пропущено",accuracy:"Точность",reaction:"Среднее время правильного ответа",again:"↻ Играть ещё раз",sec:"с",completed:"Выполнено",of:"из",correctOf:"правильных ответов",congruent:"Цвет и слово совпадают",incongruent:"Цвет и слово различаются",continueNote:"Сравнивай результаты только при одинаковых настройках.",confirmStop:"Завершить текущий раунд и показать результат?",langConfirm:"Сменить язык? Текущий раунд будет завершён.",names:{red:"Красный",blue:"Синий",green:"Зелёный",yellow:"Жёлтый",purple:"Фиолетовый",orange:"Оранжевый"}}
+};
+const PALETTE={red:"#bd263d",blue:"#215bcc",green:"#16804d",yellow:"#a78000",purple:"#7a39bc",orange:"#c16400"};
+const LEVELS={easy:{colors:["red","blue","green"],match:.45},medium:{colors:["red","blue","green","yellow"],match:.23},hard:{colors:Object.keys(PALETTE),match:0}};
+let lang="uk",round=null,loop=null,nextTimer=null,audio=null,screen="setup";
+try{const q=new URL(location.href).searchParams.get("lang");lang=q==="ru"||q==="uk"?q:localStorage.getItem("eduLang")==="2"?"ru":"uk";if(q==="uk"||q==="ru"){localStorage.setItem("eduLang",lang==="ru"?"2":"1");const u=new URL(location.href);u.searchParams.delete("lang");history.replaceState(history.state,"",u)}}catch{}
+const t=k=>I18N[lang][k]||k,name=k=>I18N[lang].names[k],seconds=n=>n.toFixed(2).replace(".",",")+" "+t("sec");
+function timeText(ms){const s=Math.max(0,Math.floor(ms/1000));return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")}
+function pick(a,rng=Math.random){return a[Math.min(a.length-1,Math.floor(rng()*a.length))]}
+function shuffle(a,rng=Math.random){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function makeTrials(level,mode,count,rng=Math.random){
+ const cfg=LEVELS[level],colors=cfg.colors,matchCount=Math.round(count*cfg.match),matchFlags=shuffle(Array.from({length:count},(_,i)=>i<matchCount),rng);
+ // Balanced correct answers, fixed response positions; avoid identical consecutive stimuli.
+ const targets=[];while(targets.length<count)targets.push(...shuffle(colors,rng));
+ const rules=mode==="mixed"?shuffle(Array.from({length:count},(_,i)=>i%2===0?"color":"word"),rng):Array(count).fill(mode);
+ const trials=[];
+ for(let i=0;i<count;i++){
+  const rule=rules[i],match=matchFlags[i],target=targets[i];let choices=match?[target]:colors.filter(c=>c!==target);
+  const previous=trials[i-1];
+  if(previous&&choices.length>1)choices=choices.filter(c=>!(rule==="color"?previous.ink===target&&previous.word===c:previous.word===target&&previous.ink===c));
+  if(!choices.length)choices=colors.filter(c=>c!==target);
+  const other=pick(choices,rng),ink=rule==="color"?target:other,word=rule==="word"?target:other;
+  trials.push({ink,word,rule,target,match:ink===word});
+ }
+ return trials;
+}
+function show(id){screen=id;for(const k of ["setup","play","result"])$(k).hidden=k!==id}
+function updateSetup(){
+ const mode=$("mode").value,level=$("level").value;
+ $("levelHelp").textContent=t(level+"Help");$("exampleInstruction").textContent=t(mode==="color"?"exColor":mode==="word"?"exWord":"exMixed");
+ $("exampleWord").textContent=name("blue").toUpperCase();const example=mode==="word"?"blue":"red";
+ $("exampleDot").style.background=PALETTE[example];$("exampleAnswer").textContent=name(example).toUpperCase();
+ $("exampleDescription").textContent=t(mode==="color"?"describeColor":mode==="word"?"describeWord":"describeMixed");
+}
+function applyLanguage(){
+ document.documentElement.lang=lang;document.title="EduPlanet Academy · "+t("title");
+ document.querySelectorAll("[data-t]").forEach(el=>el.textContent=t(el.dataset.t));
+ document.querySelectorAll("[data-lang]").forEach(el=>{el.classList.toggle("active",el.dataset.lang===lang);el.setAttribute("aria-pressed",String(el.dataset.lang===lang))});
+ $("back").href=lang==="ru"?"logic-ru.html":"logic.html";$("home").href=lang==="ru"?"index-ru.html":"index.html";$("responses").setAttribute("aria-label",t("options"));
+ updateSetup();if(screen==="result")renderResult();updateFull();
+}
+function changeLanguage(next){
+ if(next===lang)return;
+ if(round&&screen==="play"&&!confirm(t("langConfirm")))return;
+ if(round&&screen==="play"){clearClocks();round=null;show("setup")}
+ lang=next;try{localStorage.setItem("eduLang",lang==="ru"?"2":"1");const k="eduStudentLanguageOverrideV1",p=JSON.parse(sessionStorage.getItem(k)||"null");if(p&&typeof p.uid==="string"){p.language=lang;sessionStorage.setItem(k,JSON.stringify(p))}}catch{}
+ applyLanguage();
+}
+function clearClocks(){if(loop!==null)clearInterval(loop);if(nextTimer!==null)clearTimeout(nextTimer);loop=nextTimer=null}
+function now(){return performance.now()}
+function totalTime(){if(!round)return 0;return round.results.reduce((a,x)=>a+x.ms,0)+(round.phase==="answer"?Math.max(0,now()-round.started):round.phase==="paused"?round.pauseElapsed:0)}
+function updateFull(){$("fullscreen").textContent=t(document.fullscreenElement?"exitFull":"fullscreen");$("fullscreen").hidden=!$("play").requestFullscreen}
+function updateMetrics(){
+ if(!round)return;const complete=round.results.length;
+ $("taskNo").textContent=Math.min(round.count,complete+(round.phase==="feedback"?0:1))+" / "+round.count;
+ $("correctNo").textContent=round.results.filter(x=>x.kind==="correct").length;
+ $("elapsed").textContent=timeText(totalTime());$("progressFill").style.width=100*complete/round.count+"%";
+ $("progress").setAttribute("aria-valuemax",round.count);$("progress").setAttribute("aria-valuenow",complete);
+}
+function start(){
+ clearClocks();const mode=$("mode").value,level=$("level").value,count=Number($("count").value),limit=Number($("limit").value);
+ round={mode,level,count,limit,colors:LEVELS[level].colors.slice(),trials:makeTrials(level,mode,count),results:[],phase:"answer",started:0,pauseElapsed:0,partial:false};
+ $("gameTitle").textContent=t(mode==="word"?"meaning":mode)+" · "+t(level);
+ $("pause").disabled=false;$("pause").textContent=t("pause");
+ show("play");makeButtons();displayTrial();window.scrollTo({top:0,behavior:"auto"});
+ loop=setInterval(tick,40);
+}
+function makeButtons(){
+ const c=$("responses");c.replaceChildren();
+ round.colors.forEach((color,index)=>{
+  const b=document.createElement("button");b.type="button";b.className="response";b.dataset.color=color;
+  const sw=document.createElement("span");sw.className="dot";sw.style.background=PALETTE[color];sw.setAttribute("aria-hidden","true");
+  const n=document.createElement("span");n.textContent=name(color);
+  const k=document.createElement("span");k.className="key";k.textContent=index+1;k.setAttribute("aria-hidden","true");
+  b.append(sw,n,k);b.addEventListener("click",()=>answer(color));c.append(b);
+ });
+}
+function displayTrial(){
+ if(!round||round.results.length>=round.count){finish(false);return}
+ const q=round.trials[round.results.length];round.phase="answer";round.started=now();round.pauseElapsed=0;
+ $("rule").textContent=t(q.rule==="color"?"ruleColor":"ruleWord");$("rule").classList.toggle("word",q.rule==="word");
+ $("stimulus").classList.remove("paused");$("word").textContent=name(q.word).toUpperCase();$("word").style.color=PALETTE[q.ink];
+ $("timer").hidden=round.limit===0;$("timerFill").style.width="100%";
+ $("responses").querySelectorAll("button").forEach(b=>{b.disabled=false;b.classList.remove("correct","wrong")});
+ $("pause").disabled=false;$("pause").textContent=t("pause");$("feedback").className="feedback";$("feedback").textContent=t("ready");
+ updateMetrics();if(document.hidden)togglePause();
+}
+function tick(){
+ if(!round||screen!=="play"||round.phase!=="answer")return;
+ const ms=Math.max(0,now()-round.started);updateMetrics();
+ if(round.limit){const remaining=Math.max(0,1-ms/(1000*round.limit));$("timerFill").style.width=100*remaining+"%";if(ms>=round.limit*1000)answer(null)}
+}
+function answer(selected){
+ if(!round||round.phase!=="answer")return;
+ const q=round.trials[round.results.length];let ms=Math.max(0,now()-round.started);
+ if(round.limit&&ms>=round.limit*1000){selected=null;ms=round.limit*1000}
+ const kind=selected===null?"skip":selected===q.target?"correct":"wrong";
+ round.results.push({...q,selected,kind,ms});round.phase="feedback";$("pause").disabled=true;
+ $("responses").querySelectorAll("button").forEach(b=>{b.disabled=true;if(b.dataset.color===q.target)b.classList.add("correct");else if(b.dataset.color===selected)b.classList.add("wrong")});
+ $("feedback").className="feedback "+(kind==="correct"?"ok":"bad");
+ $("feedback").textContent=kind==="correct"?t("ok"):t(kind==="skip"?"timeout":"wrong")+name(q.target);
+ if(round.limit)$("timerFill").style.width=100*Math.max(0,1-ms/(round.limit*1000))+"%";
+ updateMetrics();beep(kind==="correct");
+ nextTimer=setTimeout(()=>{nextTimer=null;if(round&&round.phase==="feedback")displayTrial()},kind==="correct"?420:850);
+}
+function togglePause(){
+ if(!round||screen!=="play")return;
+ if(round.phase==="answer"){
+  round.pauseElapsed=Math.max(0,now()-round.started);round.phase="paused";
+  $("word").textContent=t("paused");$("stimulus").classList.add("paused");$("responses").querySelectorAll("button").forEach(b=>b.disabled=true);$("pause").textContent=t("resume");$("feedback").textContent=t("paused");
+ }else if(round.phase==="paused"){
+  const q=round.trials[round.results.length];round.phase="answer";round.started=now()-round.pauseElapsed;
+  $("stimulus").classList.remove("paused");$("word").textContent=name(q.word).toUpperCase();$("word").style.color=PALETTE[q.ink];$("responses").querySelectorAll("button").forEach(b=>b.disabled=false);$("pause").textContent=t("pause");$("feedback").textContent=t("ready");
+ }
+}
+function finish(partial){
+ if(!round)return;
+ clearClocks();round.partial=partial;round.phase="finished";
+ if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+ show("result");renderResult();$("result").scrollIntoView({block:"start",behavior:"auto"});
+}
+function renderResult(){
+ if(!round)return;
+ const rows=round.results,correct=rows.filter(x=>x.kind==="correct"),wrong=rows.filter(x=>x.kind==="wrong"),skip=rows.filter(x=>x.kind==="skip");
+ $("result").querySelector("[data-t=finished]").textContent=t(round.partial?"partial":"finished");
+ $("resultSummary").textContent=t("completed")+": "+rows.length+" "+t("of")+" "+round.count+" · "+t(round.mode==="word"?"meaning":round.mode)+" · "+t(round.level);
+ $("rCorrect").textContent=correct.length;$("rWrong").textContent=wrong.length;$("rSkip").textContent=skip.length;
+ $("rAccuracy").textContent=rows.length?Math.round(100*correct.length/rows.length)+"%":"—";
+ $("rTime").textContent=timeText(rows.reduce((s,x)=>s+x.ms,0));$("rReaction").textContent=correct.length?seconds(correct.reduce((s,x)=>s+x.ms,0)/correct.length/1000):"—";
+ const info=[];for(const match of [true,false]){const a=rows.filter(x=>x.match===match);if(a.length)info.push(t(match?"congruent":"incongruent")+": "+a.filter(x=>x.kind==="correct").length+" / "+a.length)}
+ $("resultMore").textContent=info.join(" · ")+(info.length?". ":"")+t("continueNote");
+}
+function beep(ok){
+ if(!$("sound").checked)return;
+ try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;audio=audio||new C();if(audio.state==="suspended")audio.resume().catch(()=>{});const osc=audio.createOscillator(),gain=audio.createGain(),n=audio.currentTime;osc.type="sine";osc.frequency.value=ok?760:290;gain.gain.setValueAtTime(.055,n);gain.gain.exponentialRampToValueAtTime(.0001,n+.17);osc.connect(gain);gain.connect(audio.destination);osc.start(n);osc.stop(n+.18)}catch{}
+}
+document.querySelectorAll("[data-lang]").forEach(b=>b.addEventListener("click",()=>changeLanguage(b.dataset.lang)));
+["mode","level"].forEach(id=>$(id).addEventListener("change",updateSetup));
+$("settingsForm").addEventListener("submit",e=>{e.preventDefault();start()});
+$("pause").addEventListener("click",togglePause);
+$("stop").addEventListener("click",()=>{if(confirm(t("confirmStop")))finish(true)});
+$("again").addEventListener("click",start);
+$("settings").addEventListener("click",()=>{clearClocks();round=null;show("setup");window.scrollTo({top:0,behavior:"auto"})});
+$("fullscreen").addEventListener("click",async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await $("play").requestFullscreen()}catch{}});
+document.addEventListener("fullscreenchange",updateFull);
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&round&&round.phase==="answer")togglePause()});
+document.addEventListener("keydown",e=>{if(screen!=="play"||!round||e.repeat||e.ctrlKey||e.altKey||e.metaKey)return;const i=Number(e.key)-1;if(/^[1-6]$/.test(e.key)&&i<round.colors.length&&round.phase==="answer"){e.preventDefault();answer(round.colors[i])}});
+applyLanguage();
+</script>
+</body>
+</html>
