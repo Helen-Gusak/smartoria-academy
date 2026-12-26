@@ -1,0 +1,1419 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<script src="edu-language.js" data-page="teacher" data-lang="ru"></script><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduPlanet Academy — Кабинет учителя</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#29264d;--muted:#676784;--purple:#7659d6;--navy:#302b63;--line:#e6e1f4;--bg:#f5f3fb}
+body{margin:0;font:16px/1.5 Arial,sans-serif;background:var(--bg);color:var(--ink)}
+[hidden]{display:none!important}
+h1,h2,h3,p{margin-top:0} h1{font-size:clamp(26px,4vw,38px);line-height:1.2}h2{font-size:24px}h3{font-size:18px}
+button,input,select,textarea{font:inherit}
+button,.button{display:inline-block;border:0;border-radius:12px;padding:12px 18px;background:var(--purple);color:white;cursor:pointer;text-decoration:none;font-weight:600}
+button:hover,.button:hover{filter:brightness(.93)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #26b8be;outline-offset:3px}
+input,select,textarea{width:100%;border:1px solid #d9d5e8;border-radius:10px;padding:12px;margin:6px 0 12px;background:white;color:var(--ink)}
+label{font-weight:600;font-size:14px;display:block}
+a{color:var(--purple)}
+.logo{display:block;width:100%;max-width:250px;height:auto;object-fit:contain}
+.login{max-width:450px;width:calc(100% - 32px);margin:60px auto;background:white;padding:32px;border:1px solid var(--line);border-radius:24px;box-shadow:0 12px 45px #302b6310}
+.login .logo{margin:0 auto 24px}.login button{width:100%}
+#message,#homeworkError{color:#b42318}
+.layout{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100vh}
+.sidebar{background:var(--navy);color:white;padding:24px 18px;display:flex;flex-direction:column;gap:28px;position:sticky;top:0;min-height:100vh;height:100vh}
+.brand{border-radius:14px;background:white;padding:12px;text-decoration:none;display:block}
+nav{display:grid;gap:6px}
+.nav-item{background:transparent;color:#eeebff;font-weight:500;text-align:left;width:100%;padding:13px 14px}
+.nav-item[aria-current=page]{background:#ffffff1f;box-shadow:inset 4px 0 #42d2cb;color:white}
+.side-bottom{margin-top:auto;display:grid;gap:10px}
+.side-bottom a{color:#ece8ff;padding:8px 12px;text-decoration:none}
+.logout{background:#574e91;text-align:left}
+main{padding:32px clamp(16px,4vw,52px);max-width:1500px;width:100%;margin:auto}
+.topline{font-size:14px;color:var(--muted);margin-bottom:18px}
+.hero{border-radius:24px;background:linear-gradient(125deg,#2e3970,#6553b8 78%,#8264df);color:white;padding:32px;position:relative;overflow:hidden}
+.hero h1{max-width:85%;margin-bottom:12px}.hero p{color:#f2edff;margin-bottom:0}
+.hero:after{content:"✦";position:absolute;right:20px;top:8px;font-size:80px;color:#ffd166;opacity:.8;pointer-events:none}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin:22px 0}
+.card,.panel,.student-card{background:white;border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 4px 16px #302b6307}
+.card p,.hint,.student-card p{color:var(--muted)}
+.card p:last-child,.student-card p:last-child{margin-bottom:0}
+.number{font-weight:700;font-size:36px;color:var(--purple);line-height:1.2}
+.icon{font-size:36px;margin-bottom:8px}
+.panel{margin-top:20px}.panel>h2{margin-bottom:12px}
+.student-card{margin-bottom:12px}.student-card h3{margin-bottom:10px}.student-card p{margin:6px 0}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px}
+.form-grid>button{align-self:end;margin-bottom:12px}
+.course-field{border:1px solid var(--line);background:#faf8ff;border-radius:14px;margin:0 0 16px;padding:12px 14px 14px;min-width:0;grid-column:1/-1}
+.course-field legend{font-size:15px;font-weight:700;padding:0 6px}
+.course-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:8px}
+.course-option{display:flex;align-items:center;gap:9px;padding:10px 12px;font-size:15px;line-height:1.3;border:1px solid var(--line);border-radius:10px;background:white;cursor:pointer;min-width:0;overflow-wrap:anywhere}
+.course-option:has(input:checked){background:#eee8fc;border-color:#8c72db;color:#392b77}
+.course-option input[type=checkbox]{width:18px;height:18px;flex:0 0 18px;margin:0;padding:0;accent-color:var(--purple)}
+.course-field .hint{font-size:13px;margin:2px 0 10px}
+.course-error{font-size:14px;color:#b42318;margin:0 0 10px}.course-error:empty{display:none}
+#courseDialog h2{margin-bottom:6px}#courseDialog .trainer-actions{justify-content:flex-start}
+#studentsList{margin-top:20px}
+section.view>h1{margin-bottom:8px}
+dialog{width:min(540px,94vw);max-height:90vh;overflow:auto;border:0;border-radius:22px;padding:28px;color:var(--ink);box-shadow:0 12px 50px #0003}
+dialog::backdrop{background:#20243b88}dialog textarea{min-height:110px}
+.trainer-zone{display:grid;gap:14px;text-align:center;justify-items:center;margin-top:16px}
+.number-screen{background:#302b63;color:white;width:100%;max-width:560px;min-height:180px;display:grid;place-items:center;border-radius:22px;font-size:clamp(46px,9vw,92px);font-weight:bold;font-variant-numeric:tabular-nums}
+#trainerAnswerForm{max-width:360px;width:100%}
+.trainer-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.secondary{background:#eae4fa;color:#392b77}
+.chip{display:inline-block;background:#e1f7f5;color:#17645e;padding:5px 12px;border-radius:20px;font-size:13px;font-weight:bold;margin-bottom:12px}
+footer{padding:20px 0;color:var(--muted);font-size:13px;text-align:center}
+@media(max-width:760px){.layout{display:block}.sidebar{height:auto;min-height:0;position:static;padding:14px;gap:12px}.brand{max-width:190px}nav{grid-template-columns:repeat(2,minmax(0,1fr))}.side-bottom{display:flex;align-items:center;justify-content:space-between}.form-grid{grid-template-columns:1fr}.hero{padding:24px}.hero:after{font-size:44px;right:10px}main{padding:20px 14px}.card,.panel,.student-card{padding:16px}}
+#homeworkDialog{max-height:90vh;overflow:auto}
+#homeworkDialog select{width:100%}
+#hwTrainer{padding:12px;background:#f5f2ff;border-radius:12px;margin-bottom:12px}
+#hwRewardHint{font-size:14px;font-weight:bold}
+
+.progress-summary,.progress-records,.progress-badges{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:10px;margin:12px 0 20px}
+.progress-stat,.progress-record,.progress-badge,.progress-item{background:#f6f2ff;border:1px solid #e6e1f4;border-radius:14px;padding:14px;min-width:0;overflow-wrap:anywhere}
+.progress-stat strong{display:block;color:#6042b3;font-size:24px;line-height:1.2}.progress-stat span,.progress-badge span{display:block;font-size:13px;color:#686680;margin-top:5px}
+.progress-records{grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
+.progress-record p,.progress-item p{margin:6px 0;font-size:14px;color:#514b6a}
+.progress-badge{background:#faf8fd}.progress-badge.earned{background:#fff2cb;border-color:#f1d88d}
+.progress-item{background:#fff;margin-bottom:8px}.progress-item>div{display:flex;gap:4px 15px;justify-content:space-between;flex-wrap:wrap}
+.progress-item>div span,.progress-note{font-size:13px;color:#66627b}.progress-note{margin:12px 0}
+.progress-history{margin:12px 0}.progress-history button{margin-top:6px}
+.progress-root select{display:block;font:inherit;width:100%;max-width:320px;margin:5px 0 10px;padding:9px;border:1px solid #ded7ec;border-radius:10px;background:white;color:#302954}
+
+#progressDialog{width:min(980px,94vw)}
+
+.parent-report-options{background:#f5f1ff;border:1px solid #ded5f2;border-radius:16px;padding:16px;margin:0 0 16px}
+.parent-report-options h3{margin-bottom:3px}.parent-report-options .progress-note{margin:5px 0 10px}
+.parent-report-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.parent-report-form select{max-width:none}.parent-report-form textarea{min-height:75px}
+@media(max-width:580px){.parent-report-fields{grid-template-columns:1fr}}
+
+
+.rp-ocr-box{border:1px solid #e1d9f3;background:#f6f3ff;border-radius:14px;padding:13px;min-width:0}
+.rp-ocr-top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}.rp-ocr-top p{margin:2px 0 0;font-size:13px;color:var(--muted)}
+.rp-ocr-top button{white-space:normal;text-align:center}.rp-ocr-frame{margin-top:10px;width:100%;border:0;display:block;border-radius:10px;background:#f6f3ff;min-height:100px}
+</style>
+</head>
+<body>
+<section id="loginBox" class="login">
+    <img class="logo" src="logo.png" alt="EduPlanet Academy">
+    <h2>👩‍🏫 Кабинет учителя</h2>
+    <p>Войдите в личный кабинет</p>
+
+    <form id="loginForm">
+      <label for="email">Электронная почта</label>
+      <input type="email" id="email" autocomplete="username" required>
+
+      <label for="password">Пароль</label>
+      <input type="password" id="password" autocomplete="current-password" required>
+
+      <button id="loginButton" type="submit">
+        Войти
+      </button>
+    </form>
+
+    <p id="message" role="status"></p>
+
+    <a href="index.html">← На главную</a>
+  </section>
+<section id="dashboard" hidden>
+<div class="layout">
+  <aside class="sidebar">
+    <a class="brand" href="index.html"><img class="logo" src="logo.png" alt="EduPlanet Academy"></a>
+    <nav aria-label="Кабинет учителя">
+      <button class="nav-item" data-view="overview" aria-current="page">🏠 Обзор</button>
+      <button class="nav-item" data-view="students">👥 Мои ученики</button>
+      <button class="nav-item" data-view="trainers">🚀 Тренажёры</button>
+      <button class="nav-item" data-view="library">📚 Библиотека текстов</button>
+<button class="nav-item" data-view="homework">📝 Домашние задания</button>
+    </nav>
+    <div class="side-bottom"><a href="index.html">← На главную</a><button id="logoutButton" class="logout">Выйти из кабинета</button></div>
+  </aside>
+  <main>
+    <div class="topline">EduPlanet Academy / Кабинет учителя</div>
+    <section class="view" id="view-overview">
+      <div class="hero"><h1 id="welcome"></h1><p>Управляйте обучением, заданиями и открытиями своих учеников.</p></div>
+      <div class="cards">
+        <article class="card"><div class="icon">👥</div><h3>Активные ученики</h3><div class="number" id="studentCount">—</div><button class="secondary" data-view="students">Посмотреть</button></article>
+        <article class="card"><div class="icon">⭐</div><h3>Звёздочки всех учеников</h3><div class="number" id="starCount">—</div></article>
+        <article class="card"><div class="icon">📝</div><h3>Домашние задания</h3><p>Назначайте и просматривайте задания.</p><button data-view="homework">Открыть</button></article>
+        <article class="card"><div class="icon">🚀</div><h3>Тренажёры</h3><p>Память, внимание и скорочтение.</p><button data-view="trainers">Открыть</button></article>
+      </div>
+    </section>
+    <section class="view" id="view-students" hidden>
+      <h1>Мои ученики</h1><p class="hint">Аккаунты, звёздочки, статусы и домашние задания.</p>
+      <div class="panel"><h2>Добавить ученика</h2>
+<form id="addStudentForm">
+    <input id="studentName" type="text" aria-label="Имя ученика" placeholder="Имя ученика" required>
+
+    <input id="studentAge" type="number" aria-label="Возраст" placeholder="Возраст" min="4" max="12" required>
+
+    <label for="studentLanguage">Язык кабинета ученика</label>
+    <select id="studentLanguage" required>
+      <option value="uk" selected>Украинский</option>
+      <option value="ru">Русский</option>
+    </select>
+
+    <fieldset class="course-field">
+      <legend>Учебные курсы</legend>
+      <p class="hint">Выберите один или несколько курсов.</p>
+      <div id="studentCourse" class="course-options"></div>
+      <p class="course-error" id="studentCourseError" role="status"></p>
+    </fieldset>
+
+    <label for="newStudentLogin">Логин (латинские буквы и цифры)</label>
+    <input id="newStudentLogin" required pattern="[a-zA-Z0-9]{4,32}" autocomplete="off" placeholder="student003">
+    <label for="newStudentPassword">Временный пароль (от 12 символов)</label>
+    <input id="newStudentPassword" type="password" required minlength="12" autocomplete="new-password">
+    <button type="submit">
+      ➕ Создать аккаунт ученика
+    </button>
+  </form>
+        <p id="studentMessage" role="status"></p>
+      </div>
+      <div id="studentsList"></div>
+    </section>
+    <section class="view" id="view-trainers" hidden>
+      <h1>Тренажёры</h1><p class="hint">Упражнения для занятий и самостоятельной практики.</p>
+      <div class="cards">
+        <article class="card">
+          <div class="icon" aria-hidden="true">🧠</div>
+          <h2>BrainPlanet</h2>
+          <p>Космическое мемори: 8–20 карточек, показ 3–5 секунд, пары или тройки. Таблица Шульте: 3×3, 4×4, 5×5, 6×6.</p>
+          <a class="button" href="logic.html">🚀 Открыть тренажёры</a>
+        </article>
+        <article class="card">
+          <div class="icon" aria-hidden="true">📖</div>
+          <h2>ReadPlanet — скорочтение</h2>
+          <p>Чтение со шторкой, метрономом и деформированными текстами. Используйте тексты из своей библиотеки.</p>
+          <div class="trainer-actions" style="justify-content:flex-start">
+            <a class="button" href="reading.html" data-reading-language="uk">Открыть на украинском</a>
+            <a class="button secondary" href="reading-ru.html" data-reading-language="ru">Открыть на русском</a>
+          </div>
+        </article>
+      </div>
+    </section>
+    <section class="view" id="view-library" hidden>
+<h1>📚 Библиотека текстов</h1><p>ReadPlanet · Частная коллекция учителя</p>
+<article class="card"><form id="rpForm" style="display:grid;gap:14px">
+<h2 id="rpHeading">Новый текст</h2>
+<label>Название<input id="rpTitle" required maxlength="180"></label>
+<label>Класс<select id="rpGrade"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
+<label>Язык<select id="rpLang"><option value="Українська">Украинский</option><option value="Російська">Русский</option></select></label>
+<div class="rp-ocr-box"><div class="rp-ocr-top"><div><strong>Текст с фото</strong><p>Распознайте печатный текст на изображении и отредактируйте его перед сохранением.</p></div><button type="button" id="rpOcrOpen" class="secondary" aria-expanded="false" aria-controls="rpOcrMount">📷 Загрузить изображение</button></div><div id="rpOcrMount" hidden></div></div>
+<label>Текст для чтения<textarea id="rpBody" rows="10" maxlength="60000" required style="width:100%;min-height:190px"></textarea></label>
+<strong id="rpCount">Слов: 0</strong><div id="rpQuestions"></div>
+<button type="button" id="rpAdd">＋ Добавить вопрос</button>
+<div><button id="rpSave" type="submit">Сохранить текст</button> <button type="button" id="rpClear">Очистить форму</button></div></form>
+<p role="status" id="rpStatus"></p></article>
+<h2>Мои тексты</h2><input type="search" id="rpSearch" placeholder="Поиск по названию, классу или языку"><div id="rpList"></div></section>
+<section class="view" id="view-homework" hidden>
+      <h1>Домашние задания</h1><p class="hint">Задания, которые вы назначили своим ученикам.</p>
+      <div class="trainer-actions" style="justify-content:flex-start"><button data-view="students">Назначить ученику</button><button id="refreshHomework" class="secondary">Обновить список</button></div>
+      <div class="panel" id="homeworkList" role="status"></div>
+    </section>
+    <footer>EduPlanet Academy © 2026</footer>
+  </main>
+</div>
+</section>
+<dialog id="courseDialog" aria-labelledby="courseDialogTitle">
+  <h2 id="courseDialogTitle">📚 Курсы и язык ученика</h2>
+  <p id="courseStudentName"></p>
+  <form id="editCourseForm">
+    <fieldset class="course-field">
+      <legend>Учебные курсы</legend>
+      <p class="hint">Выберите курсы, которые посещает ученик.</p>
+      <div id="editStudentCourse" class="course-options"></div>
+    </fieldset>
+    <label for="editStudentLanguage">Язык кабинета ученика</label>
+    <select id="editStudentLanguage">
+      <option value="">Не указано — выбор ученика</option>
+      <option value="uk">Украинский</option>
+      <option value="ru">Русский</option>
+    </select>
+    <p id="editCourseError" class="course-error" role="status"></p>
+    <div class="trainer-actions">
+      <button type="submit" id="saveCourses">Сохранить изменения</button>
+      <button type="button" id="cancelCourses" class="secondary">Отмена</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="homeworkDialog">
+  <h2>📝 Назначить домашнее задание</h2>
+  <p>Ученик: <strong id="homeworkStudent"></strong></p>
+  <form id="homeworkForm">
+    <label for="hwKind">Вид домашнего задания</label>
+    <select id="hwKind" name="kind"><option value="file">Файл / обычное ДЗ</option><option value="memory">Мемори</option><option value="schulte">Таблица Шульте</option><option value="mnemo">Мнемотехника</option><option value="reading">Скорочтение</option></select>
+    <div id="hwTrainer" hidden>
+      <label for="hwRounds">Количество упражнений</label><select id="hwRounds"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select>
+      <div id="rdBox" hidden>Текст<select id="rdBook"></select>Режим<select id="rdMode"><option value="Без змін">Без изменений</option><option value="Анаграма">Анаграмма</option><option value="Перемішати слова">Перемешать слова</option><option value="Слова з кінця">Слова с конца</option><option value="Речення з кінця">Предложения с конца</option><option value="Забрати голосні">Убрать гласные</option><option value="Випадкові прогалини">Случайные пропуски</option><option value="Закреслений текст">Зачёркнутый текст</option><option value="Випадковий регістр">Случайный регистр</option><option value="Без пропусків">Без пробелов</option><option value="Пропустити голосні">Пропустить гласные</option><option value="Зникаючий текст">Исчезающий текст</option><option value="Заміна букв">Замена букв</option><option value="Пропустити літери">Пропустить буквы</option><option value="Кодування">Кодирование</option><option value="Перевернутий">Перевёрнутый</option><option>Шторка</option></select>Метроном<select id="rdTempo"><option value="0">Выключен</option><option value="30">30 BPM</option><option value="35">35 BPM</option><option value="40">40 BPM</option><option value="45">45 BPM</option><option value="50">50 BPM</option><option value="55">55 BPM</option><option value="60">60 BPM</option><option value="65">65 BPM</option><option value="70">70 BPM</option><option value="75">75 BPM</option><option value="80">80 BPM</option><option value="85">85 BPM</option><option value="90">90 BPM</option><option value="95">95 BPM</option><option value="100">100 BPM</option><option value="105">105 BPM</option><option value="110">110 BPM</option><option value="115">115 BPM</option><option value="120">120 BPM</option><option value="125">125 BPM</option><option value="130">130 BPM</option><option value="135">135 BPM</option><option value="140">140 BPM</option><option value="145">145 BPM</option><option value="150">150 BPM</option><option value="155">155 BPM</option><option value="160">160 BPM</option><option value="165">165 BPM</option><option value="170">170 BPM</option><option value="175">175 BPM</option><option value="180">180 BPM</option><option value="185">185 BPM</option><option value="190">190 BPM</option><option value="195">195 BPM</option><option value="200">200 BPM</option><option value="205">205 BPM</option><option value="210">210 BPM</option><option value="215">215 BPM</option><option value="220">220 BPM</option><option value="225">225 BPM</option><option value="230">230 BPM</option><option value="235">235 BPM</option><option value="240">240 BPM</option></select>Высота шторки<input type="range" id="rdH" value="42">Смещение<input type="range" min="-50" max="50" id="rdO" value="0"></div><div id="hwMemorySettings" hidden>
+        <label for="hwMemoryGroup">Найти одинаковые</label><select id="hwMemoryGroup"><option value="2">Пары</option><option value="3">Тройки</option></select>
+        <label for="hwMemoryCount">Количество карточек</label><select id="hwMemoryCount"></select>
+        <label for="hwMemoryPreview">Запоминание</label><select id="hwMemoryPreview"><option value="3">3 секунды</option><option value="4">4 секунды</option><option value="5">5 секунд</option></select>
+        <label for="hwMemoryLimit">Время поиска</label><select id="hwMemoryLimit"><option value="0">Без ограничений</option><option value="30">30 секунд</option><option value="60">60 секунд</option><option value="90">90 секунд</option></select>
+      </div>
+      <div id="hwSchulteSettings" hidden>
+        <label for="hwSchulteSize">Размер</label><select id="hwSchulteSize"><option value="3">3 × 3</option><option value="4">4 × 4</option><option value="5" selected>5 × 5</option><option value="6">6 × 6</option></select>
+        <label for="hwSchulteOrder">Порядок</label><select id="hwSchulteOrder"><option value="asc">По возрастанию</option><option value="desc">По убыванию</option></select>
+        <label for="hwSchulteMark">Отметки найденных чисел</label><select id="hwSchulteMark"><option value="yes">Да</option><option value="no">Нет</option></select>
+      </div>
+      <div id="hwMnemoSettings" hidden>
+        <label for="hwMnemoSize">Размер поля</label><select id="hwMnemoSize"><option value="3">3 × 3</option><option value="4">4 × 4</option><option value="5">5 × 5</option><option value="6">6 × 6</option><option value="7">7 × 7</option><option value="8">8 × 8</option><option value="9">9 × 9</option></select>
+        <label for="hwMnemoMode">Режим</label><select id="hwMnemoMode"><option value="pictures">Картинки</option><option value="words">Слова</option><option value="numbers">Числа</option><option value="colors">Цвета</option></select>
+        <div id="hwMnemoCategoryBox"><label for="hwMnemoCategory">Тема</label><select id="hwMnemoCategory"><option value="all">Все темы</option><option value="objects">Предметы и игрушки</option><option value="animals">Животные</option><option value="food">Еда</option><option value="nature">Природа</option><option value="transport">Транспорт</option><option value="professions">Профессии</option></select></div>
+        <div id="hwMnemoDigitsBox" hidden><label for="hwMnemoDigits">Разрядность</label><select id="hwMnemoDigits"><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option></select></div>
+        <label for="hwMnemoPreview">Время запоминания</label><select id="hwMnemoPreview"><option value="0">Без ограничений</option><option value="3">3 сек.</option><option value="5">5 сек.</option><option value="10">10 сек.</option><option value="15">15 сек.</option><option value="20">20 сек.</option><option value="30">30 сек.</option><option value="60">60 сек.</option><option value="90">90 сек.</option><option value="120">120 сек.</option><option value="180">180 сек.</option></select>
+      </div>
+    </div>
+    <p id="hwRewardHint" class="hint">⭐ Звёздочка после проверки учителем.</p>
+    <label for="hwTitle">Название задания</label>
+    <input id="hwTitle" name="title" required maxlength="200">
+    <label for="hwDescription">Описание задания</label>
+    <textarea id="hwDescription" name="description" maxlength="10000"></textarea>
+    <label for="hwDate">Срок выполнения</label>
+    <input id="hwDate" name="dueDate" type="date" required>
+    <div id="hwFileBox"><label for="hwFile">📎 Прикрепить файл (необязательно)</label>
+    <input id="hwFile" name="attachment" type="file" accept=".pdf,.docx,.jpg,.jpeg,.png,.webp">
+    <small>PDF, DOCX, JPG, PNG, WEBP — до 500 КБ</small></div>
+    <p id="homeworkError" role="status"></p>
+    <button type="submit">✓ Назначить задание</button>
+    <button type="button" onclick="this.closest('dialog').close()" style="background:#64748b">Отмена</button>
+  </form>
+</dialog>
+<dialog id="progressDialog">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap">
+    <h2 id="progressTitle">📊 Карта успеваемости</h2>
+    <button class="secondary" type="button" onclick="this.closest('dialog').close()">Закрыть</button>
+  </div>
+  <div class="progress-root" id="teacherProgress" aria-live="polite"></div>
+</dialog>
+<script type="module">
+
+import { initializeApp } from
+"https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+
+import {
+  getAuth,
+  signInWithEmailAndPassword,
+  onAuthStateChanged,
+  signOut,
+  initializeAuth,
+  inMemoryPersistence,
+  createUserWithEmailAndPassword
+} from
+"https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+
+import {
+  getFirestore,
+    doc,
+    getDoc,
+    collection,
+    getDocs,
+ updateDoc,
+ addDoc,
+    query,
+    where,
+    runTransaction
+} from
+"https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+import {deleteDoc as removeHW,writeBatch as qb} from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBK5KPt1_UthdWuWK5aaR9NhG3ZZ24Q6UQ",
+  authDomain: "smartoria-academy.firebaseapp.com",
+  projectId: "smartoria-academy",
+  storageBucket: "smartoria-academy.firebasestorage.app",
+  messagingSenderId: "721644349399",
+  appId: "1:721644349399:web:3b0c80a5689fee1cbb0d92"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const enrollmentApp = initializeApp(firebaseConfig, "enrollment");
+const enrollmentAuth = initializeAuth(enrollmentApp, { persistence: inMemoryPersistence });
+
+const loginBox = document.getElementById("loginBox");
+const dashboard = document.getElementById("dashboard");
+const message = document.getElementById("message");
+const loginButton = document.getElementById("loginButton");
+
+// Courses remain a string in Firestore to preserve the existing profile schema.
+const courseOptions = [
+  ["Математика", "Математика"],
+  ["Ментальна арифметика", "Ментальная арифметика"],
+  ["Читання", "Чтение / скорочтение"],
+  ["Англійська мова", "Английский язык"],
+  ["Логіка", "Логика"],
+  ["Українська мова", "Украинский язык"]
+];
+function splitCourses(value) {
+  if (typeof value !== "string") return [];
+  return [...new Set(value.split(",").map(v => v.trim()).filter(Boolean)
+    .map(v => v === "Швидкочитання" ? "Читання" : v))];
+}
+function renderCourseChoices(container, value = "") {
+  const selected = splitCourses(value);
+  const options = [...courseOptions, ...selected.filter(v => !courseOptions.some(([key]) => key === v)).map(v => [v, v])];
+  container.replaceChildren(...options.map(([key, label]) => {
+    const wrapper = document.createElement("label");
+    wrapper.className = "course-option";
+    const input = document.createElement("input");
+    input.type = "checkbox";
+    input.name = "courses";
+    input.value = key;
+    input.checked = selected.includes(key);
+    const caption = document.createElement("span");
+    caption.textContent = label;
+    wrapper.append(input, caption);
+    return wrapper;
+  }));
+}
+function readCourseChoices(container) {
+  return [...container.querySelectorAll('input[type="checkbox"]:checked')].map(input => input.value).join(", ");
+}
+const newCourseChoices = document.getElementById("studentCourse");
+const newCourseError = document.getElementById("studentCourseError");
+const courseDialog = document.getElementById("courseDialog");
+const courseEditChoices = document.getElementById("editStudentCourse");
+const courseEditError = document.getElementById("editCourseError");
+const editStudentLanguage = document.getElementById("editStudentLanguage");
+function validStudentLanguage(value) { return value === "uk" || value === "ru"; }
+function studentLanguageLabel(value) {
+  return value === "uk" ? "Украинский" : value === "ru" ? "Русский" : "Не выбрано (выбор ученика)";
+}
+const courseSave = document.getElementById("saveCourses");
+const courseCancel = document.getElementById("cancelCourses");
+let courseEditTarget = null;
+renderCourseChoices(newCourseChoices);
+newCourseChoices.addEventListener("change", () => { newCourseError.textContent = ""; });
+courseEditChoices.addEventListener("change", () => { courseEditError.textContent = ""; });
+document.getElementById("addStudentForm").addEventListener("reset", () => { newCourseError.textContent = ""; });
+function clearCourseEditor() {
+  courseEditTarget = null;
+  courseEditChoices.replaceChildren();
+  editStudentLanguage.value = "";
+  editStudentLanguage.disabled = false;
+  courseEditError.textContent = "";
+  document.getElementById("courseStudentName").textContent = "";
+  courseSave.disabled = false;
+  courseCancel.disabled = false;
+}
+function openCourseEditor(student, teacherId) {
+  if (dashboard.hidden || auth.currentUser?.uid !== teacherId || courseDialog.open) return;
+  const data = student.data();
+  if (data.teacherId !== teacherId) return;
+  clearCourseEditor();
+  courseEditTarget = { ref: student.ref, teacherId, original: data.course, originalLanguage: data.language };
+  editStudentLanguage.options[0].hidden = validStudentLanguage(data.language);
+  editStudentLanguage.options[0].disabled = validStudentLanguage(data.language);
+  editStudentLanguage.value = validStudentLanguage(data.language) ? data.language : "";
+  document.getElementById("courseStudentName").textContent = data.name || "Ученик";
+  renderCourseChoices(courseEditChoices, data.course);
+  courseDialog.showModal();
+}
+courseCancel.addEventListener("click", () => courseDialog.close());
+courseDialog.addEventListener("cancel", event => { if (courseSave.disabled) event.preventDefault(); });
+courseDialog.addEventListener("close", () => { if (!courseDialog.open) clearCourseEditor(); });
+document.getElementById("editCourseForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  const target = courseEditTarget;
+  if (!target || dashboard.hidden || auth.currentUser?.uid !== target.teacherId || courseSave.disabled) return;
+  const course = readCourseChoices(courseEditChoices);
+  if (!course) {
+    courseEditError.textContent = "Выберите хотя бы один курс.";
+    courseEditChoices.querySelector("input")?.focus();
+    return;
+  }
+  const language = editStudentLanguage.value;
+  if ((!validStudentLanguage(language) && language !== "") ||
+      (language === "" && validStudentLanguage(target.originalLanguage))) {
+    courseEditError.textContent = "Выберите язык кабинета.";
+    editStudentLanguage.focus();
+    return;
+  }
+  courseSave.disabled = true;
+  courseCancel.disabled = true;
+  editStudentLanguage.disabled = true;
+  courseEditChoices.querySelectorAll("input").forEach(input => { input.disabled = true; });
+  courseEditError.textContent = "Сохранение…";
+  try {
+    await runTransaction(db, async tx => {
+      const current = await tx.get(target.ref);
+      if (auth.currentUser?.uid !== target.teacherId || courseEditTarget !== target ||
+          !current.exists() || current.data().teacherId !== target.teacherId) throw new Error("session-changed");
+      if (current.data().course !== target.original || current.data().language !== target.originalLanguage) throw new Error("course-changed");
+      // Keep the existing account and learning history. A legacy profile may leave its language unset.
+      const changes = {};
+      if (course !== target.original) changes.course = course;
+      if (validStudentLanguage(language) && language !== target.originalLanguage) changes.language = language;
+      if (Object.keys(changes).length) tx.update(target.ref, changes);
+    });
+    if (courseEditTarget !== target || auth.currentUser?.uid !== target.teacherId) return;
+    courseDialog.close();
+    await loadStudents(target.teacherId);
+  } catch (error) {
+    if (courseEditTarget !== target || auth.currentUser?.uid !== target.teacherId) return;
+    courseEditError.textContent = error.message === "course-changed"
+      ? "Настройки уже изменены в другой вкладке. Закройте окно, обновите страницу и повторите."
+      : "Не удалось сохранить настройки. Проверьте правила Firestore и попробуйте снова.";
+    console.error(error);
+  } finally {
+    if (courseEditTarget === target) {
+      courseSave.disabled = false;
+      courseCancel.disabled = false;
+      editStudentLanguage.disabled = false;
+      courseEditChoices.querySelectorAll("input").forEach(input => { input.disabled = false; });
+    }
+  }
+});
+
+document.getElementById("loginForm")
+.addEventListener("submit", async (event) => {
+
+  event.preventDefault();
+
+  const email =
+    document.getElementById("email").value.trim();
+
+  const password =
+    document.getElementById("password").value;
+
+  message.textContent = "Проверяем данные...";
+  loginButton.disabled = true;
+
+  try {
+    await signInWithEmailAndPassword(
+      auth, email, password
+    );
+
+    document.getElementById("password").value = "";
+
+  } catch (error) {
+    message.textContent =
+      "Не удалось войти. Проверьте почту, пароль и настройки Firebase.";
+  } finally {
+    loginButton.disabled = false;
+  }
+});
+
+onAuthStateChanged(auth, async (user) => {
+
+  dashboard.hidden = true;
+  loginBox.hidden = false;
+  document.getElementById("studentsList").replaceChildren();
+  document.getElementById("homeworkList").replaceChildren();
+  document.getElementById("studentCount").textContent = "—";
+  document.getElementById("starCount").textContent = "—";
+  document.getElementById("welcome").textContent = "";
+  document.getElementById("homeworkDialog").close();
+  document.getElementById("progressDialog").close();
+  courseDialog.close();
+  clearCourseEditor();
+  document.getElementById("teacherProgress").replaceChildren();
+  showView("overview");
+
+  if (!user) return;
+
+  try {
+
+    const profile = await getDoc(
+      doc(db, "teachers", user.uid)
+    );
+
+    if (auth.currentUser?.uid !== user.uid) return;
+
+    if (!profile.exists() ||
+        profile.data().role !== "teacher") {
+
+      await signOut(auth);
+
+      message.textContent =
+        "Доступ разрешён только учителям.";
+
+      return;
+    }
+
+    document.getElementById("welcome").textContent =
+      "Здравствуйте, " + (profile.data().name || "учитель") + "!";
+
+    loginBox.hidden = true;
+    dashboard.hidden = false;
+   await loadStudents(user.uid);
+   
+    message.textContent = "";
+
+  } catch (error) {
+
+    await signOut(auth);
+
+    message.textContent =
+      "Не удалось проверить профиль учителя.";
+  }
+});
+
+document.getElementById("logoutButton")
+.addEventListener("click", async () => {
+  await signOut(auth);
+});
+
+const hwEl = id => document.getElementById(id);
+const hwNames = {reading:"Скорочтение",memory:"Мемори",schulte:"Таблица Шульте",mnemo:"Мнемотехника"};
+function hwFillMemoryCount(){
+  const group=Number(hwEl("hwMemoryGroup").value);
+  const previous=Number(hwEl("hwMemoryCount").value);
+  const choices=Array.from({length:13},(_,i)=>i+8).filter(n=>n%group===0);
+  hwEl("hwMemoryCount").replaceChildren(...choices.map(n=>{const option=document.createElement("option");option.value=String(n);option.textContent=String(n);return option;}));
+  hwEl("hwMemoryCount").value=String(choices.includes(previous)?previous:choices[0]);
+}
+function hwSyncFields(){
+  const kind=hwEl("hwKind").value;
+  hwEl("rdBox").hidden=kind!=="reading";hwEl("hwTrainer").hidden=kind==="file";
+  hwEl("hwMemorySettings").hidden=kind!=="memory";
+  hwEl("hwSchulteSettings").hidden=kind!=="schulte";
+  hwEl("hwMnemoSettings").hidden=kind!=="mnemo";
+  hwEl("hwMnemoCategoryBox").hidden=hwEl("hwMnemoMode").value!=="pictures";
+  hwEl("hwMnemoDigitsBox").hidden=hwEl("hwMnemoMode").value!=="numbers";
+  hwEl("hwFileBox").hidden=kind!=="file";
+  hwEl("hwFile").disabled=kind!=="file";
+  hwEl("hwRewardHint").textContent=kind==="file"?"⭐ Звёздочка после проверки учителем.":"⭐ Одна звёздочка после всех успешных упражнений.";
+  if(kind!=="file"&&(!hwEl("hwTitle").value.trim()||Object.values(hwNames).includes(hwEl("hwTitle").value)))hwEl("hwTitle").value=hwNames[kind];
+}
+function hwTrainerSettings(){
+  const game=hwEl("hwKind").value, rounds=Number(hwEl("hwRounds").value);
+  if(game==="reading"){let a=hwEl('rdBook').selectedOptions[0]?.book;return {game,rounds,body:a?.body||'',book:a?.title||'',mode:hwEl('rdMode').selectedIndex,bpm:+hwEl('rdTempo').value,height:+hwEl('rdH').value,offset:+hwEl('rdO').value}}
+  if(game==="memory")return {game,rounds,group:Number(hwEl("hwMemoryGroup").value),count:Number(hwEl("hwMemoryCount").value),preview:Number(hwEl("hwMemoryPreview").value),limit:Number(hwEl("hwMemoryLimit").value)};
+  if(game==="schulte")return {game,rounds,size:Number(hwEl("hwSchulteSize").value),order:hwEl("hwSchulteOrder").value,mark:hwEl("hwSchulteMark").value};
+  if(game==="mnemo")return {game,rounds,size:Number(hwEl("hwMnemoSize").value),mode:hwEl("hwMnemoMode").value,category:hwEl("hwMnemoCategory").value,digits:Number(hwEl("hwMnemoDigits").value),preview:Number(hwEl("hwMnemoPreview").value)};
+  return null;
+}
+hwEl("hwKind").addEventListener("change",hwSyncFields);
+hwEl('hwKind').addEventListener('change',async()=>{if(hwEl('hwKind').value!=='reading')return;let l=hwEl('rdBook'),u=auth.currentUser;l.replaceChildren(new Option('Загрузка…'));try{let a=await getDocs(collection(db,'teachers',u.uid,'readingTexts'));if(auth.currentUser!==u)return;l.replaceChildren(new Option('Выберите текст'));a.forEach(d=>{let x=d.data(),o=new Option(x.title+' · '+x.grade+' клас · Запитань: '+(x.questions?.length||0),d.id);o.book=x;l.add(o)})}catch{l.replaceChildren(new Option('Помилка завантаження'))}});
+hwEl("hwMnemoMode").addEventListener("change",hwSyncFields);
+hwEl("hwMemoryGroup").addEventListener("change",hwFillMemoryCount);
+hwFillMemoryCount();hwSyncFields();
+
+
+const progressNames={memory:"Мемори",schulte:"Таблица Шульте",mnemo:"Мнемотехника"};
+function progressSettings(t){
+  if(t.game==="memory")return t.count+" карточек · "+(t.group===2?"пары":"тройки")+" · показ "+t.preview+" с"+(t.limit?" · поиск "+t.limit+" с":" · без ограничения");
+  if(t.game==="schulte")return t.size+"×"+t.size+" · "+(t.order==="asc"?"по возрастанию":"по убыванию")+" · "+(t.mark==="yes"?"с отметками":"без отметок");
+  const modes={pictures:"картинки",words:"слова",numbers:"числа",colors:"цвета"};
+  const categories={all:"все темы",objects:"предметы",animals:"животные",food:"еда",nature:"природа",transport:"транспорт",professions:"профессии"};
+  return t.size+"×"+t.size+" · "+(modes[t.mode]||t.mode)+(t.mode==="pictures"?" · "+(categories[t.category]||t.category):t.mode==="numbers"?" · "+t.digits+" разр.":"")+" · "+(t.preview?"показ "+t.preview+" с":"без ограничения");
+}
+function progressKey(t){
+  return JSON.stringify([t.game,...(t.game==="memory"?[t.count,t.group,t.preview,t.limit]:t.game==="schulte"?[t.size,t.order,t.mark]:[t.size,t.mode,t.mode==="pictures"?t.category:null,t.mode==="numbers"?t.digits:null,t.preview])]);
+}
+function progressText(tag,content,cls){
+  const el=document.createElement(tag);if(cls)el.className=cls;el.textContent=content;return el;
+}
+function progressSeconds(ms){
+  if(!Number.isFinite(ms))return "—";
+  return (ms/1000).toLocaleString("uk-UA",{minimumFractionDigits:1,maximumFractionDigits:1})+" с";
+}
+function progressRecords(tasks){
+  const rows=[];
+  tasks.forEach(h=>{
+    if(!h.trainer||!progressNames[h.trainer.game])return;
+    for(let i=1;i<=Math.min(5,Number(h.progress)||0);i++){
+      const result=h.roundResults?.["r"+i];
+      if(!result||!Number.isFinite(result.durationMs)||!Number.isFinite(result.correct)||!Number.isFinite(result.total)||!Number.isFinite(result.mistakes))continue;
+      const at=result.at?.toDate?.();
+      if(!(at instanceof Date)||!Number.isFinite(at.getTime()))continue;
+      rows.push({...result,at,round:i,trainer:h.trainer,title:h.title||progressNames[h.trainer.game]});
+    }
+  });
+  return rows.sort((a,b)=>b.at-a.at);
+}
+function renderProgress(root,tasks,stars,studentMode=false){
+  const rows=progressRecords(tasks);
+  const completed=tasks.filter(h=>["completed","checked"].includes(h.status)).length;
+  const trainerRounds=tasks.reduce((sum,h)=>sum+(h.trainer&&progressNames[h.trainer.game]?Number(h.progress)||0:0),0);
+  root.replaceChildren();
+  const summary=document.createElement("div");summary.className="progress-summary";
+  for(const [value,label] of [[stars??0,"⭐ Звёздочки"],[completed,"Завершённые ДЗ"],[rows.length,"Сохранённые упражнения · логика"],[rows.reduce((sum,r)=>sum+r.mistakes,0),"Ошибки в записях"]]){
+    const tile=document.createElement("div");tile.className="progress-stat";
+    tile.append(progressText("strong",String(value)),progressText("span",label));summary.append(tile);
+  }
+  root.append(summary);
+  if(studentMode){
+    const badges=document.createElement("div");badges.className="progress-badges";
+    for(const [min,icon,name] of [[1,"🚀","Первый полёт"],[5,"🪐","Исследователь планет"],[10,"🌟","Покоритель звёзд"]]){
+      const tile=document.createElement("div");tile.className="progress-badge"+(rows.length>=min?" earned":"");
+      tile.append(progressText("strong",icon+" "+name),progressText("span",rows.length>=min?"Получено":Math.min(rows.length,min)+" / "+min+" упражнений"));badges.append(tile);
+    }
+    root.append(progressText("h3","Космические медали"),badges);
+  }
+  if(trainerRounds>rows.length)root.append(progressText("p","Упражнения без сохранённых показателей: "+(trainerRounds-rows.length)+". Ранее время и ошибки не записывались.", "progress-note"));
+  if(!rows.length){root.append(progressText("p","История появится после первого нового выполненного тренажёра из ДЗ.","progress-note"));return;}
+  const groups=new Map();
+  rows.forEach(r=>{const key=progressKey(r.trainer);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(r);});
+  root.append(progressText("h3","Личные результаты"));
+  const bestBox=document.createElement("div");bestBox.className="progress-records";
+  for(const same of groups.values()){
+    const newest=same[0];
+    const best=[...same].sort((a,b)=>a.mistakes-b.mistakes||a.durationMs-b.durationMs)[0];
+    const card=document.createElement("article");card.className="progress-record";
+    card.append(progressText("strong",progressNames[newest.trainer.game]),progressText("p",progressSettings(newest.trainer)),progressText("p","Лучшее упражнение: "+progressSeconds(best.durationMs)+" · ошибки: "+best.mistakes));
+    if(same.length>1){
+      const prev=same[1], delta=newest.durationMs-prev.durationMs;
+      const accuracyDelta=newest.mistakes-prev.mistakes;
+      const compare=accuracyDelta===0?"Время: "+(delta===0?"без изменений":progressSeconds(Math.abs(delta))+(delta<0?" быстрее":" дольше")):accuracyDelta<0?"Меньше ошибок: "+Math.abs(accuracyDelta):"Ошибок больше: "+accuracyDelta;
+      card.append(progressText("p","Последняя попытка по сравнению с предыдущей: "+compare,"progress-note"));
+    }
+    bestBox.append(card);
+  }
+  root.append(bestBox,progressText("h3","История тренировок"));
+  const label=progressText("label","Тренажёр");const select=document.createElement("select");
+  label.append(select);
+  for(const [value,name] of [["all","Все"],...Object.entries(progressNames)]){
+    const option=document.createElement("option");option.value=value;option.textContent=name;select.append(option);
+  }
+  root.append(label);
+  const history=document.createElement("div");history.className="progress-history";root.append(history);
+  let visible=20;
+  function showHistory(){
+    history.replaceChildren();
+    const filtered=rows.filter(r=>select.value==="all"||r.trainer.game===select.value);
+    if(!filtered.length){history.append(progressText("p","Для этого тренажёра пока нет записей."));return;}
+    for(const r of filtered.slice(0,visible)){
+      const row=document.createElement("article");row.className="progress-item";
+      const head=document.createElement("div");head.append(progressText("strong",progressNames[r.trainer.game]),progressText("span",r.at.toLocaleString("uk-UA",{dateStyle:"short",timeStyle:"short",timeZone:"Europe/Kyiv"})));
+      row.append(head,progressText("p",progressSettings(r.trainer)),progressText("p","Упражнение "+r.round+" · "+progressSeconds(r.durationMs)+" · правильно: "+r.correct+"/"+r.total+" · ошибки: "+r.mistakes+(r.trainer.game==="mnemo"?" · запоминание: "+progressSeconds(r.memorizeMs):"")));
+      history.append(row);
+    }
+    if(filtered.length>visible){
+      const more=progressText("button","Показать ещё");more.type="button";more.onclick=()=>{visible+=20;showHistory();};history.append(more);
+    }
+  }
+  select.addEventListener("change",()=>{visible=20;showHistory();});showHistory();
+  root.append(progressText("p","Показатели поступают из браузера ученика. В истории — успешно зачтённые упражнения из ДЗ, без свободных тренировок. Рекорды сравниваются только при одинаковых настройках.","progress-note"));
+}
+
+/* Parent report: read-only, in-browser print/PDF preview. */
+const reportCopy = {
+  uk: {
+    locale:"uk-UA",title:"Звіт про успішність",student:"Учень / учениця",course:"Навчальний напрям",period:"Період",all:"За весь час",from:"від",to:"до",generated:"Сформовано",
+    print:"Зберегти PDF / друк",close:"Закрити",loading:"Завантаження результатів…",error:"Не вдалося сформувати звіт. Спробуйте ще раз.",cancelled:"Формування звіту скасовано.",
+    stars:"Зірочки за весь час",done:"Виконано / перевірено ДЗ",assigned:"ДЗ у вибраному періоді",exercises:"Збережені вправи · логіка",
+    dueNote:"Домашні завдання враховано за датою, до якої їх потрібно виконати. Статус актуальний на момент звіту. Результати вправ і тестів — за фактичною датою їх виконання.",
+    noDue:"Без дати",notDue:"Завдання без дати не включено до вибраного періоду.",
+    reading:"Швидкочитання",speed:"Швидкість читання",wpm:"слів/хв",understanding:"Розуміння тексту",last:"Останній результат",best:"Найвищий результат",records:"Записів",recent:"На графіку — останні 12 записів. У таблиці наведено всі записи за період.",noData:"Поки немає збережених результатів за цей період.",
+    date:"Дата",text:"Текст",result:"Результат",mode:"Режим",correct:"Правильно",noQuiz:"Дані окремих тестів недоступні; показано лише доступні результати.",
+    logic:"Логіка, пам’ять та увага",game:"Тренажер",settings:"Налаштування",rounds:"Вправи",duration:"Час",errors:"Помилки",memoTime:"Запам’ятовування",
+    logicNote:"Показано лише збережені результати зарахованих вправ із домашніх завдань. Раніші вправи могли не зберегти показники. Різні налаштування, тексти та режими читання не є прямим порівнянням складності.",
+    homework:"Домашні завдання",task:"Завдання",deadline:"Виконати до",status:"Статус",reward:"Зірочка",yes:"Так",no:"Ні",file:"Файл / звичайне ДЗ",assignedStatus:"Призначено",completedStatus:"Виконано",checkedStatus:"Перевірено",
+    achievements:"Досягнення учня",notes:"Коментар учителя",emptyNotes:"Коментар не додано.",private:"Індивідуальний звіт для родини. Не призначений для публічного поширення.",
+    memory:"Меморі",schulte:"Таблиця Шульте",mnemo:"Мнемотехніка",cards:"карток",pairs:"пари",triples:"трійки",preview:"показ",limit:"пошук",unlimited:"без обмеження",ascending:"зростання",descending:"спадання",marked:"з позначками",unmarked:"без позначок",pictures:"малюнки",words:"слова",numbers:"числа",colors:"кольори",objects:"предмети",animals:"тварини",food:"їжа",nature:"природа",transport:"транспорт",professions:"професії",categories:"усі теми",digits:"розр.",sec:"с",
+    modes:["Без змін","Анаграма","Перемішані слова","Слова з кінця","Речення з кінця","Без голосних","Випадкові прогалини","Закреслений текст","Випадковий регістр","Без пропусків","Пропущені голосні","Зникаючий текст","Заміна букв","Пропущені літери","Кодування","Перевернутий текст","Шторка"]
+  },
+  ru: {
+    locale:"ru-RU",title:"Отчёт об успеваемости",student:"Ученик / ученица",course:"Направление обучения",period:"Период",all:"За всё время",from:"с",to:"по",generated:"Сформировано",
+    print:"Сохранить PDF / печать",close:"Закрыть",loading:"Загрузка результатов…",error:"Не удалось сформировать отчёт. Попробуйте ещё раз.",cancelled:"Формирование отчёта отменено.",
+    stars:"Звёздочки за всё время",done:"Выполнено / проверено ДЗ",assigned:"ДЗ за выбранный период",exercises:"Сохранённые упражнения · логика",
+    dueNote:"Домашние задания учтены по сроку выполнения. Статус актуален на момент отчёта. Результаты упражнений и тестов — по фактической дате выполнения.",
+    noDue:"Без даты",notDue:"Задания без даты не включены в выбранный период.",
+    reading:"Скорочтение",speed:"Скорость чтения",wpm:"слов/мин",understanding:"Понимание текста",last:"Последний результат",best:"Наивысший результат",records:"Записей",recent:"На графике — последние 12 записей. В таблице приведены все записи за период.",noData:"Пока нет сохранённых результатов за этот период.",
+    date:"Дата",text:"Текст",result:"Результат",mode:"Режим",correct:"Правильно",noQuiz:"Данные отдельных тестов недоступны; показаны только доступные результаты.",
+    logic:"Логика, память и внимание",game:"Тренажёр",settings:"Настройки",rounds:"Упражнения",duration:"Время",errors:"Ошибки",memoTime:"Запоминание",
+    logicNote:"Показаны только сохранённые результаты зачтённых упражнений из домашних заданий. Показатели более ранних упражнений могли не сохраниться. Разные настройки, тексты и режимы чтения не являются прямым сравнением сложности.",
+    homework:"Домашние задания",task:"Задание",deadline:"Выполнить до",status:"Статус",reward:"Звёздочка",yes:"Да",no:"Нет",file:"Файл / обычное ДЗ",assignedStatus:"Назначено",completedStatus:"Выполнено",checkedStatus:"Проверено",
+    achievements:"Достижения ученика",notes:"Комментарий учителя",emptyNotes:"Комментарий не добавлен.",private:"Индивидуальный отчёт для семьи. Не предназначен для публичного распространения.",
+    memory:"Мемори",schulte:"Таблица Шульте",mnemo:"Мнемотехника",cards:"карточек",pairs:"пары",triples:"тройки",preview:"показ",limit:"поиск",unlimited:"без ограничения",ascending:"возрастание",descending:"убывание",marked:"с отметками",unmarked:"без отметок",pictures:"картинки",words:"слова",numbers:"числа",colors:"цвета",objects:"предметы",animals:"животные",food:"еда",nature:"природа",transport:"транспорт",professions:"профессии",categories:"все темы",digits:"разр.",sec:"с",
+    modes:["Без изменений","Анаграмма","Перемешанные слова","Слова с конца","Предложения с конца","Без гласных","Случайные пробелы","Зачёркнутый текст","Случайный регистр","Без пробелов","Пропущенные гласные","Исчезающий текст","Замена букв","Пропущенные буквы","Кодирование","Перевёрнутый текст","Шторка"]
+  }
+};
+const reportDayFormatter=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Kyiv",year:"numeric",month:"2-digit",day:"2-digit"});
+function reportDateKey(date){
+  const p=Object.fromEntries(reportDayFormatter.formatToParts(date).map(v=>[v.type,v.value]));
+  return p.year+"-"+p.month+"-"+p.day;
+}
+function reportValidDate(v){const x=v?.toDate?.();return x instanceof Date&&Number.isFinite(+x)?x:null;}
+function reportInPeriod(day,from,to){return !from&&!to||Boolean(day&&(!from||day>=from)&&(!to||day<=to));}
+function reportSettings(t,L){
+  if(t.game==="memory")return [t.count+" "+L.cards,t.group===2?L.pairs:L.triples,L.preview+" "+t.preview+" "+L.sec,t.limit?L.limit+" "+t.limit+" "+L.sec:L.unlimited].join(" · ");
+  if(t.game==="schulte")return [t.size+"×"+t.size,t.order==="asc"?L.ascending:L.descending,t.mark==="yes"?L.marked:L.unmarked].join(" · ");
+  return [t.size+"×"+t.size,L[t.mode]||t.mode,t.mode==="pictures"?(t.category==="all"?L.categories:(L[t.category]||t.category)):t.mode==="numbers"?t.digits+" "+L.digits:"",t.preview?L.preview+" "+t.preview+" "+L.sec:L.unlimited].filter(Boolean).join(" · ");
+}
+async function reportGather(student,docs,from,to,active){
+  const tasks=docs.map(d=>d.data());
+  const dates=day=>reportInPeriod(day,from,to);
+  const rounds=progressRecords(tasks).filter(r=>dates(reportDateKey(r.at)));
+  const speeds=[],scores=[];let errors=0;
+  for(const entry of docs){
+    if(!active())return null;
+    const h=entry.data();if(h.trainer?.game!=="reading")continue;
+    for(const r of Object.values(h.roundResults||{})){
+      const t=reportValidDate(r.at);
+      if(t&&dates(reportDateKey(t))&&Number.isFinite(r.total)&&r.total>0&&Number.isFinite(r.durationMs)&&r.durationMs>0){
+        speeds.push({t,book:h.trainer.book||h.title||"—",mode:h.trainer.mode,v:Math.round(r.total*60000/r.durationMs)});
+      }
+    }
+    try{
+      const attempts=await getDocs(collection(entry.ref,"tries"));
+      if(!active())return null;
+      const rows=attempts.docs.map(d=>d.data()).map(z=>({...z,t:reportValidDate(z.at)})).filter(z=>z.t&&dates(reportDateKey(z.t)));
+      if(!rows.length)continue;
+      const key=(await getDoc(doc(entry.ref,"quiz","key"))).data()?.key;
+      if(!active())return null;
+      if(!Array.isArray(key)||!key.length){errors++;continue;}
+      for(const a of rows){
+        if(!Array.isArray(a.picks)||a.picks.length!==key.length){errors++;continue;}
+        const correct=key.filter((x,i)=>x===a.picks[i]).length;
+        scores.push({t:a.t,book:h.trainer.book||h.title||"—",mode:h.trainer.mode,v:Math.round(100*correct/key.length),correct,total:key.length});
+      }
+    }catch(e){errors++;}
+  }
+  if(!active())return null;
+  return {student,tasks:tasks.filter(h=>dates(h.dueDate)),rounds,speeds:speeds.sort((a,b)=>a.t-b.t),scores:scores.sort((a,b)=>a.t-b.t),errors,from,to};
+}
+function reportRender(win,data,lang,notes,logo){
+  const L=reportCopy[lang],D=win.document;
+  D.documentElement.lang=lang;
+  D.title="EduPlanet Academy — "+L.title;
+  const el=(tag,value,cls)=>{const n=D.createElement(tag);if(value!==undefined)n.textContent=String(value);if(cls)n.className=cls;return n;};
+  D.head.replaceChildren();
+  const meta=el("meta");meta.setAttribute("charset","UTF-8");
+  const viewport=el("meta");viewport.name="viewport";viewport.content="width=device-width, initial-scale=1";
+  const css=el("style",`
+    *{box-sizing:border-box}body{margin:0;background:#eeebf6;color:#29264d;font:14px/1.45 Arial,sans-serif}.toolbar{max-width:820px;margin:20px auto;display:flex;justify-content:flex-end;gap:10px;padding:0 16px}.toolbar button{border:0;border-radius:10px;background:#6750b8;color:#fff;padding:12px 18px;font:600 14px Arial;cursor:pointer}.toolbar button+button{background:#e1d9f3;color:#29264d}
+    main{max-width:820px;margin:0 auto 28px;padding:36px;background:#fff;border-radius:16px;box-shadow:0 5px 25px #302b6310}.head{border-bottom:3px solid #7860cf;padding-bottom:14px;margin-bottom:18px}.brand{display:flex;align-items:center;gap:12px;margin:0 0 15px;font-size:20px;font-weight:700}.brand img{max-width:190px;max-height:58px;object-fit:contain}.brand img+span{display:none}.brand img[hidden]+span{display:inline}h1{font-size:28px;line-height:1.15;margin:0 0 14px;color:#302b63}h2{font-size:19px;margin:20px 0 9px;color:#40337d}h3{font-size:16px;margin:12px 0 7px}p{margin:6px 0}small,.muted{font-size:11px;color:#69647a}.personal{display:grid;grid-template-columns:1fr 1fr;gap:6px 16px}.personal p{overflow-wrap:anywhere}.summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}.tile{border:1px solid #ddd5ef;border-radius:10px;padding:10px;background:#f7f4fe}.tile strong{font-size:24px;display:block;color:#6042b3}.tile span{font-size:11px;display:block}.chart-block{margin:12px 0 16px}.chart{width:100%;height:auto;display:block;margin:8px 0}.stats{font-weight:600;color:#4d4086}.table-wrap{max-width:100%;overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:11px;margin-bottom:10px;table-layout:fixed}th,td{padding:6px 7px;border-bottom:1px solid #dcd7e8;text-align:left;vertical-align:top;overflow-wrap:anywhere}th{background:#eee8fb;color:#42337a}td{color:#302b49}thead{display:table-header-group}tr{break-inside:avoid;page-break-inside:avoid}.notes{white-space:pre-wrap;overflow-wrap:anywhere;padding:12px;border:1px solid #ded7ed;border-radius:9px}.footer{border-top:1px solid #ded7ed;padding-top:10px;margin-top:24px;font-size:11px;color:#69647a}.points{margin:6px 0 10px;padding-left:18px}.points li{margin:4px 0}.no-data{color:#69647a;font-style:italic}.chart-frame{break-inside:avoid;page-break-inside:avoid}h2,h3{break-after:avoid;page-break-after:avoid}
+    @media(max-width:600px){main{padding:18px;border-radius:0}.summary{grid-template-columns:1fr 1fr}.personal{grid-template-columns:1fr}.toolbar{margin:12px auto}table{font-size:10px}}
+    @page{size:A4;margin:13mm 14mm}
+    @media print{body{background:white;font-size:11px;-webkit-print-color-adjust:exact;print-color-adjust:exact}.toolbar{display:none}main{margin:0;padding:0;max-width:none;border-radius:0;box-shadow:none}.head{break-inside:avoid}.summary{break-inside:avoid;grid-template-columns:repeat(4,minmax(0,1fr))}.personal{grid-template-columns:1fr 1fr}h1{font-size:24px}h2{font-size:16px;margin-top:15px}h3{font-size:13px}table{font-size:10px}.table-wrap{overflow:visible}.chart{max-height:155px}.notes{white-space:pre-wrap}}
+  `);
+  D.head.append(meta,viewport,el("title","EduPlanet Academy — "+L.title),css);
+  const toolbar=el("div",undefined,"toolbar"),print=el("button",L.print),close=el("button",L.close);
+  print.type=close.type="button";print.onclick=()=>win.print();close.onclick=()=>win.close();toolbar.append(print,close);
+  const main=el("main"),head=el("header",undefined,"head"),brand=el("div",undefined,"brand");
+  const img=el("img");img.alt="EduPlanet Academy";img.onerror=()=>img.hidden=true;img.src=logo;brand.append(img,el("span","EduPlanet Academy"));
+  const personal=el("div",undefined,"personal");
+  const date=d=>d.toLocaleDateString(L.locale,{timeZone:"Europe/Kyiv"});
+  const dateTime=d=>d.toLocaleString(L.locale,{dateStyle:"short",timeStyle:"short",timeZone:"Europe/Kyiv"});
+  const fmtDay=s=>s&&/^\d{4}-\d{2}-\d{2}$/.test(s)?s.split("-").reverse().join("."):L.noDue;
+  const period=[data.from?L.from+" "+fmtDay(data.from):"",data.to?L.to+" "+fmtDay(data.to):""].filter(Boolean).join(" ")||L.all;
+  const courseMap=lang==="ru"?{"Математика":"Математика","Ментальна арифметика":"Ментальная арифметика","Швидкочитання":"Скорочтение","Читання":"Чтение / скорочтение","Логіка":"Логика","Англійська мова":"Английский язык","Українська мова":"Украинский язык","Підготовка до школи":"Подготовка к школе"}:{};
+  const course=splitCourses(data.student.course).map(v=>courseMap[v]||v).join(", ")||"—";
+  for(const [label,value] of [[L.student,data.student.name||"—"],[L.course,course],[L.period,period],[L.generated,date(new Date())]]){const p=el("p");p.append(el("strong",label+": "),D.createTextNode(value));personal.append(p);}
+  head.append(brand,el("h1",L.title),personal);main.append(head);
+  const done=data.tasks.filter(t=>["completed","checked"].includes(t.status)).length;
+  const summary=el("div",undefined,"summary");
+  for(const [value,label] of [[data.student.stars??0,L.stars],[done,L.done],[data.tasks.length,L.assigned],[data.rounds.length,L.exercises]]){const tile=el("div",undefined,"tile");tile.append(el("strong",value),el("span",label));summary.append(tile);}
+  main.append(summary,el("p",L.dueNote+((data.from||data.to)?" "+L.notDue:""),"muted"));
+  const table=(headers,rows,widths)=>{
+    const box=el("div",undefined,"table-wrap"),t=el("table"),cg=el("colgroup"),thead=el("thead"),hr=el("tr"),tbody=el("tbody");
+    for(const w of widths){const col=el("col");col.style.width=w+"%";cg.append(col);}
+    for(const h of headers){const th=el("th",h);th.scope="col";hr.append(th);}thead.append(hr);
+    for(const r of rows){const tr=el("tr");for(const v of r)tr.append(el("td",v));tbody.append(tr);}
+    t.append(cg,thead,tbody);box.append(t);return box;
+  };
+  const gameName=t=>L[t?.game]||L.file;
+  const modeName=i=>L.modes[i]||"—";
+  const seconds=value=>Number.isFinite(value)?(value/1000).toLocaleString(L.locale,{maximumFractionDigits:1})+" "+L.sec:"—";
+  function chart(title,rows,unit,isPct){
+    const block=el("section",undefined,"chart-block"),frame=el("div",undefined,"chart-frame");frame.append(el("h3",title));block.append(frame);
+    if(!rows.length){frame.append(el("p",L.noData,"no-data"));return block;}
+    const best=Math.max(...rows.map(r=>r.v));
+    frame.append(el("p",L.last+": "+rows.at(-1).v+" "+unit+" · "+L.best+": "+best+" "+unit+" · "+L.records+": "+rows.length,"stats"));
+    const recent=rows.slice(-12),ns="http://www.w3.org/2000/svg",svg=D.createElementNS(ns,"svg");
+    const sv=(tag,attrs,value)=>{const n=D.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));if(value!==undefined)n.textContent=value;svg.append(n);return n;};
+    svg.setAttribute("viewBox","0 0 660 184");svg.setAttribute("class","chart");svg.setAttribute("role","img");svg.setAttribute("aria-label",title);
+    const max=isPct?100:Math.max(20,Math.ceil(best/20)*20),x0=54,x1=621,y0=132,y1=25;
+    for(const f of [0,.25,.5,.75,1]){const y=y0-(y0-y1)*f;sv("line",{x1:x0-12,x2:x1+15,y1:y,y2:y,stroke:"#e0dcec","stroke-width":1});sv("text",{x:x0-18,y:y+4,"text-anchor":"end","font-size":11,fill:"#615c72"},Math.round(max*f));}
+    const pts=recent.map((r,i)=>[recent.length===1?(x0+x1)/2:x0+i*(x1-x0)/(recent.length-1),y0-r.v/max*(y0-y1)]);
+    const col=isPct?"#168477":"#7659d6";
+    if(pts.length>1)sv("polyline",{points:pts.map(p=>p.join(",")).join(" "),fill:"none",stroke:col,"stroke-width":2.8,"stroke-linejoin":"round"});
+    pts.forEach(([x,y],i)=>{sv("circle",{cx:x,cy:y,r:4,fill:col});sv("text",{x,y:y-9,"font-size":10,"text-anchor":"middle",fill:"#302b63"},recent[i].v);if(recent.length<=6||i%2===0||i===recent.length-1)sv("text",{x,y:151,"font-size":10,"text-anchor":"middle",fill:"#615c72"},date(recent[i].t).slice(0,5));});
+    frame.append(svg);
+    if(rows.length>12)frame.append(el("p",L.recent,"muted"));
+    block.append(table([L.date,L.text,L.mode,L.result],rows.map(r=>[dateTime(r.t),r.book,modeName(r.mode),r.v+" "+unit+(isPct?" ("+r.correct+"/"+r.total+")":"")]),[22,32,26,20]));
+    return block;
+  }
+  main.append(el("h2",L.reading),chart(L.speed,data.speeds,L.wpm,false),chart(L.understanding,data.scores,"%",true));
+  if(data.errors)main.append(el("p",L.noQuiz,"muted"));
+  main.append(el("h2",L.logic));
+  if(data.rounds.length)main.append(table([L.date,L.game,L.settings,L.duration,L.correct,L.errors,L.memoTime],data.rounds.map(r=>[dateTime(r.at),gameName(r.trainer),reportSettings(r.trainer,L),seconds(r.durationMs),r.correct+"/"+r.total,r.mistakes,r.trainer.game==="mnemo"?seconds(r.memorizeMs):"—"]),[16,15,25,11,11,10,12]));
+  else main.append(el("p",L.noData,"no-data"));
+  main.append(el("p",L.logicNote,"muted"),el("h2",L.homework));
+  const statuses={assigned:L.assignedStatus,completed:L.completedStatus,checked:L.checkedStatus};
+  if(data.tasks.length)main.append(table([L.task,L.deadline,L.status,L.reward],[...data.tasks].sort((a,b)=>String(a.dueDate||"").localeCompare(String(b.dueDate||""))).map(h=>[(h.title||gameName(h.trainer))+" · "+gameName(h.trainer),fmtDay(h.dueDate),statuses[h.status]||"—",h.starAwarded===true?L.yes:h.starAwarded===false?L.no:"—"]),[48,18,20,14]));
+  else main.append(el("p",L.noData,"no-data"));
+  main.append(el("h2",L.achievements));
+  const achievements=el("ul",undefined,"points");
+  if(done)achievements.append(el("li",L.done+": "+done));
+  if(data.speeds.length)achievements.append(el("li",L.speed+" — "+L.best.toLowerCase()+": "+Math.max(...data.speeds.map(r=>r.v))+" "+L.wpm));
+  if(data.scores.length)achievements.append(el("li",L.understanding+" — "+L.best.toLowerCase()+": "+Math.max(...data.scores.map(r=>r.v))+"%"));
+  if(data.rounds.length)achievements.append(el("li",L.exercises+": "+data.rounds.length));
+  if(achievements.childElementCount)main.append(achievements);else main.append(el("p",L.noData,"no-data"));
+  main.append(el("h2",L.notes),el("p",notes||L.emptyNotes,"notes"),el("footer",L.private,"footer"));
+  D.body.replaceChildren(toolbar,main);
+}
+function addParentReport(root,student,docs,teacherId,request){
+  const box=progressText("section","","parent-report-options");
+  const form=document.createElement("form");form.className="parent-report-form";
+  box.append(progressText("h3","📄 Отчёт для родителей"),progressText("p","Выберите язык и период. Если даты не указаны — отчёт за всё время.","progress-note"),form);
+  function field(label,control){const l=progressText("label",label);l.append(control);return l;}
+  const lang=document.createElement("select");lang.append(new Option("Украинский","uk"),new Option("Русский","ru"));lang.value="ru";
+  const from=document.createElement("input"),to=document.createElement("input");from.type=to.type="date";
+  const fields=document.createElement("div");fields.className="parent-report-fields";fields.append(field("Язык отчёта",lang),field("Начало периода",from),field("Конец периода",to));
+  const notes=document.createElement("textarea");notes.maxLength=1500;notes.rows=3;notes.placeholder="Достижения, рекомендации или пожелания (необязательно)";
+  const btn=progressText("button","📄 Сформировать отчёт PDF");btn.type="submit";
+  const status=progressText("p","","progress-note");status.setAttribute("role","status");
+  form.append(fields,field("Комментарий учителя на языке отчёта",notes),btn,status);root.prepend(box);
+  form.onsubmit=async e=>{
+    e.preventDefault();
+    if(from.value&&to.value&&from.value>to.value){status.textContent="Дата начала не может быть позже даты окончания.";return;}
+    const language=lang.value,L=reportCopy[language],start=from.value,end=to.value,comment=notes.value.trim();
+    const valid=()=>auth.currentUser?.uid===teacherId&&request===progressRequest&&hwEl("progressDialog").open&&!dashboard.hidden;
+    if(!valid())return;
+    const win=window.open("","_blank");
+    if(!win){status.textContent="Браузер заблокировал новую вкладку. Разрешите всплывающие окна для сайта и повторите.";return;}
+    win.opener=null;win.document.title=L.title;win.document.body.textContent=L.loading;
+    btn.disabled=true;status.textContent="Загрузка результатов тестов…";
+    try{
+      const data=await reportGather(student,docs,start,end,()=>valid()&&!win.closed);
+      if(!data||!valid()||win.closed){if(!win.closed)win.document.body.textContent=L.cancelled;return;}
+      reportRender(win,data,language,comment,new URL("logo.png",location.href).href);
+      status.textContent="Отчёт готов в новой вкладке. Нажмите «Сохранить PDF / печать».";
+    }catch(err){console.error(err);if(!win.closed)win.document.body.textContent=L.error;status.textContent="Не удалось сформировать отчёт. Попробуйте снова.";}
+    finally{btn.disabled=false;}
+  };
+}
+
+let progressRequest=0;
+async function openStudentProgress(studentId,teacherId){
+  const request=++progressRequest, dialog=hwEl("progressDialog"), root=hwEl("teacherProgress");
+  hwEl("progressTitle").textContent="📊 Карта успеваемости";
+  root.textContent="Загрузка статистики…";
+  if(!dialog.open)dialog.showModal();
+  try{
+    const [profile, snapshot]=await Promise.all([
+      getDoc(doc(db,"students",studentId)),
+      getDocs(query(collection(db,"homework"),where("teacherId","==",teacherId),where("studentId","==",studentId)))
+    ]);
+    if(auth.currentUser?.uid!==teacherId||request!==progressRequest||!dialog.open||dashboard.hidden)return;
+    const student=profile.data();
+    if(!profile.exists()||student.teacherId!==teacherId)throw new Error("no access");
+    hwEl("progressTitle").textContent="📊 "+(student.name||"Ученик")+" — карта успеваемости";
+    renderProgress(root,snapshot.docs.map(d=>d.data()),student.stars);
+    const panel=document.createElement('section');root.prepend(panel);
+    panel.style.cssText='background:#f7f5ff;border-radius:18px;padding:16px;margin-bottom:16px';
+    panel.append(progressText('h3','📈 Прогресс чтения'));
+    const books=snapshot.docs.filter(d=>d.data().trainer?.game==='reading');
+    function plot(title,rows,unit){
+      rows.sort((a,b)=>a.t-b.t);panel.append(progressText('h4',title));
+      if(!rows.length){panel.append(progressText('p','Пока нет результатов.'));return}
+      const last=rows.at(-1),max=unit==='%'?100:Math.ceil(Math.max(...rows.map(r=>r.v),1)/20)*20;
+      panel.append(progressText('p',`Последний результат: ${last.v} ${unit} · Записей: ${rows.length}`));
+      const area=document.createElement('div');area.style.overflowX='auto';panel.append(area);
+      const w=Math.max(360,rows.length*94+50),color=unit==='%'?'#147469':'#7046c7';
+      const points=rows.map((r,i)=>[rows.length===1?w/2:60+i*(w-110)/(rows.length-1),155-125*r.v/max]);
+      area.innerHTML=`<svg width="${w}" height="195" style="display:block;margin:auto" xmlns="http://www.w3.org/2000/svg" font-size="12" fill="#38305a">${[0,.5,1].map(f=>`<path d="M40 ${155-125*f}H${w-10}" stroke="#dcd7ed"/><text x="2" y="${159-125*f}">${max*f}</text>`).join('')}<polyline points="${points.join(' ')}" fill="none" stroke="${color}" stroke-width="3"/>${points.map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="5" fill="${color}"/><text x="${x}" y="${y-10}" text-anchor="middle">${rows[i].v}</text><text x="${x}" y="180" text-anchor="middle">${rows[i].t.toLocaleDateString('uk-UA')}</text>`).join('')}</svg>`;area.scrollLeft=w;
+      const log=document.createElement('details');log.append(progressText('summary','История результатов'));for(const r of rows.slice().reverse())log.append(progressText('p',`${r.t.toLocaleString('uk-UA')} · ${r.book} · ${r.v} ${unit}`));panel.append(log);
+    }
+    const speeds=[];for(const d of books){const h=d.data();for(const r of Object.values(h.roundResults||{})){const t=r.at?.toDate?.();if(t&&r.durationMs>0&&r.total>0)speeds.push({t,book:h.trainer.book,v:Math.round(r.total*60000/r.durationMs)})}}
+    plot('Скорость чтения · слов/мин',speeds,'слов/мин');
+    addParentReport(root,student,snapshot.docs,teacherId,request);
+    if(books.length){const b=progressText('button','Показать понимание текста (%)');b.type='button';panel.append(b);b.onclick=async()=>{b.disabled=true;b.textContent='Загрузка…';const scores=[];let errors=0;
+    for(const d of books){if(!panel.isConnected||request!==progressRequest)return;try{const tries=await getDocs(collection(d.ref,'tries'));if(tries.empty)continue;const key=(await getDoc(doc(d.ref,'quiz','key'))).data()?.key;if(!key?.length){errors++;continue}for(const a of tries.docs){const z=a.data(),t=z.at?.toDate?.();if(t&&Array.isArray(z.picks))scores.push({t,book:d.data().trainer.book,v:Math.round(100*key.filter((x,i)=>x===z.picks[i]).length/key.length)})}}catch{errors++}}
+    b.remove();plot('Понимание текста · все попытки',scores,'%');if(errors)panel.append(progressText('p','Не все тесты удалось загрузить.'));};}
+
+  }catch(error){
+    if(auth.currentUser?.uid!==teacherId||request!==progressRequest||!dialog.open||dashboard.hidden)return;
+    console.error(error);root.textContent="Не удалось загрузить статистику. Закройте окно и попробуйте снова.";
+  }
+}
+hwEl("progressDialog").addEventListener("close",()=>{progressRequest++;hwEl("teacherProgress").replaceChildren();hwEl("progressTitle").textContent="📊 Карта успеваемости";});
+
+async function loadStudents(teacherId) {
+  let list = document.getElementById("studentsList");
+
+  if (!list) {
+    list = document.createElement("div");
+    list.id = "studentsList";
+    dashboard.appendChild(list);
+  }
+
+  list.textContent = "Загрузка учеников...";
+
+  try {
+    const q = query(
+      collection(db, "students"),
+      where("teacherId", "==", teacherId)
+    );
+
+    const snapshot = await getDocs(q);
+
+    if (auth.currentUser?.uid !== teacherId) return;
+
+    list.replaceChildren();
+    document.getElementById("studentCount").textContent = snapshot.docs.filter(s => s.data().status === "active").length;
+    document.getElementById("starCount").textContent = snapshot.docs.reduce((sum,s) => sum + (Number(s.data().stars) || 0), 0);
+
+    const title = document.createElement("h2");
+    title.textContent = "👥 Мои ученики: " + snapshot.size;
+    list.appendChild(title);
+
+    if (snapshot.empty) {
+      list.append("Пока нет учеников.");
+      return;
+    }
+
+    snapshot.forEach((student) => {
+      const data = student.data();
+      const card = document.createElement("div");
+
+      card.className = "student-card";
+
+      const name = document.createElement("h3");
+      name.textContent = "👤 " + (data.name || "Ученик");
+      card.appendChild(name);
+
+      const details = [
+        "Возраст: " + (data.age ?? "—"),
+        "Курсы: " + (splitCourses(data.course).map(v=>courseOptions.find(([key])=>key===v)?.[1]||v).join(", ") || "—"),
+        "Язык: " + studentLanguageLabel(data.language),
+        "⭐ Звёздочки: " + (data.stars ?? 0),
+        "Статус: " + (({active:"Активен",archived:"В архиве"})[data.status] || data.status || "—"),
+        "Доступ: " + (data.authUid ? "Аккаунт привязан" : "Аккаунт не привязан")
+      ];
+
+      details.forEach((value) => {
+        const p = document.createElement("p");
+        p.textContent = value;
+        card.appendChild(p);
+      });
+
+      
+const actions = document.createElement("div");
+actions.style.cssText =
+  "display:flex;gap:10px;flex-wrap:wrap;margin-top:15px;";
+
+function addAction(label, color, handler) {
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.textContent = label;
+  btn.style.cssText =
+    "background:" + color +
+    ";color:white;padding:10px 15px;border:0;" +
+    "border-radius:10px;cursor:pointer;";
+
+  btn.onclick = async () => {
+    if (auth.currentUser?.uid !== teacherId) return;
+    btn.disabled = true;
+
+    try {
+      await handler();
+    } catch (error) {
+      alert("Не удалось сохранить изменения.");
+      console.error(error);
+    } finally {
+      btn.disabled = false;
+    }
+  };
+
+  actions.appendChild(btn);
+}
+
+addAction("📊 Успеваемость", "#16766c",()=>openStudentProgress(student.id,teacherId));
+
+addAction("✏️ Редактировать", "#6366f1", async () => {
+  const newName = prompt("Имя ученика:", data.name);
+  if (newName === null || !newName.trim()) return;
+
+  const newAge = prompt("Возраст ученика:", data.age);
+  if (newAge === null) return;
+
+  const age = Number(newAge);
+
+  if (!Number.isInteger(age) || age < 4 || age > 12) {
+    alert("Укажите возраст от 4 до 12 лет.");
+    return;
+  }
+
+  await updateDoc(student.ref, {
+    name: newName.trim(),
+    age: age
+  });
+
+  await loadStudents(teacherId);
+});
+
+addAction("📚 Курсы и язык", "#7659d6", () => openCourseEditor(student, teacherId));
+
+addAction("⭐ +1 звёздочка", "#e5a000", async () => {
+  await runTransaction(db, async tx => {
+    const current = await tx.get(student.ref);
+    if (!current.exists() || current.data().teacherId !== teacherId) throw new Error("student");
+    tx.update(student.ref, {stars: (current.data().stars ?? 0) + 1});
+  });
+
+  await loadStudents(teacherId);
+});
+
+addAction(
+  data.status === "archived"
+    ? "♻️ Восстановить"
+    : "📦 Архивировать",
+  "#64748b",
+  async () => {
+    if (!confirm("Изменить статус ученика?")) return;
+
+    await updateDoc(student.ref, {
+      status: data.status === "archived"
+        ? "active"
+        : "archived"
+    });
+
+    await loadStudents(teacherId);
+  }
+);
+if (data.status === "active" && data.authUid) {
+
+  addAction("📝 Назначить ДЗ", "#6755d9", async () => {
+
+    const dialog = document.getElementById("homeworkDialog");
+    const form = document.getElementById("homeworkForm");
+    form.reset(); hwFillMemoryCount(); hwSyncFields();
+    document.getElementById("homeworkStudent").textContent = data.name;
+    document.getElementById("homeworkError").textContent = "";
+    const submit = form.querySelector('button[type="submit"]');
+    form.onsubmit = async (event) => {
+      event.preventDefault();
+      if (auth.currentUser?.uid !== teacherId) return;
+      const title = form.elements.title.value.trim();
+      const description = form.elements.description.value.trim();
+      const dueDate = form.elements.dueDate.value;
+      const trainer = hwTrainerSettings();if(trainer?.game==='reading'&&!trainer.body)return alert('Выберите текст из библиотеки');
+      const file = trainer ? null : form.elements.attachment.files[0];
+      const errorBox = document.getElementById("homeworkError");
+      if (!title) { errorBox.textContent = "Введите название."; return; }
+      if (file && (file.size > 500 * 1024 || !/\.(pdf|docx|jpe?g|png|webp)$/i.test(file.name))) {
+        errorBox.textContent = "Выберите PDF, DOCX, JPG, PNG или WEBP до 500 КБ."; return;
+      }
+      submit.disabled = true;
+      errorBox.textContent = "Сохранение...";
+      try {
+        const fileUrl = file ? await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        }) : "";
+        if (auth.currentUser?.uid !== teacherId) throw new Error("session-changed");
+        const hr=doc(collection(db,'homework')),batch=qb(db),questions=trainer?.game==='reading'?hwEl('rdBook').selectedOptions[0].book.questions||[]:[];
+if(trainer?.game==='reading'&&!questions.length&&!confirm('В выбранном тексте нет вопросов. Назначить только чтение?'))return;
+if(questions.length){batch.set(doc(hr,'quiz','sheet'),{items:questions.map(({question,answers})=>({question,answers}))});batch.set(doc(hr,'quiz','key'),{key:questions.map(x=>x.correct)})}
+batch.set(hr, {
+          title, description, dueDate, studentId: student.id, teacherId,
+          fileName: file ? file.name : "", fileUrl, status: "assigned",
+          starAwarded: false,
+          ...(trainer ? {trainer, progress: 0} : {})
+        });
+        await batch.commit();if(questions.length)alert('ДЗ сохранено. Вопросов: '+questions.length);dialog.close();
+        alert("Домашнее задание успешно назначено!");
+      } catch (error) {
+        console.error(error);
+        errorBox.textContent = "Не удалось сохранить. Проверьте правила Firestore и соединение.";
+      } finally { submit.disabled = false; }
+    };
+    dialog.showModal();
+
+  });
+
+}
+card.appendChild(actions);
+list.appendChild(card);
+});
+
+    
+
+  } catch (error) {
+    list.textContent = "Не удалось загрузить учеников.";
+    console.error(error);
+  }
+}
+
+document.getElementById("addStudentForm")
+  .addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const user = auth.currentUser;
+    if (!user) return;
+
+    const form = event.currentTarget;
+    const button = form.querySelector('button[type="submit"]');
+
+    const name = document.getElementById("studentName").value.trim();
+    const age = Number(document.getElementById("studentAge").value);
+    const course = readCourseChoices(newCourseChoices);
+    const language = document.getElementById("studentLanguage").value;
+
+    if (!validStudentLanguage(language)) {
+      alert("Выберите язык кабинета ученика."); return;
+    }
+    if (!course) {
+      newCourseError.textContent = "Выберите хотя бы один курс.";
+      newCourseChoices.querySelector("input")?.focus();
+      return;
+    }
+    if (!name || !Number.isInteger(age) || age < 4 || age > 12) {
+      alert("Проверьте данные ученика.");
+      return;
+    }
+
+    const login = document.getElementById("newStudentLogin").value.trim().toLowerCase();
+    const password = document.getElementById("newStudentPassword").value;
+    if (!/^[a-z0-9]{4,32}$/.test(login) || password.length < 12) {
+      alert("Проверьте логин и пароль."); return;
+    }
+    if (button) button.disabled = true;
+    let created = null;
+    let saved = false;
+    try {
+      const profile = await getDoc(doc(db, "teachers", user.uid));
+      if (auth.currentUser?.uid !== user.uid || profile.data()?.role !== "teacher") throw new Error("teacher-required");
+      const credential = await createUserWithEmailAndPassword(enrollmentAuth, login + "@example.com", password);
+      created = credential.user;
+      if (auth.currentUser?.uid !== user.uid) throw new Error("session-changed");
+      await addDoc(collection(db, "students"), {
+        authUid: created.uid,
+        name: name,
+        age: age,
+        course: course,
+        language,
+        role: "student",
+        stars: 0,
+        status: "active",
+        teacherId: user.uid
+      });
+
+      saved = true;
+      form.reset();
+      await loadStudents(user.uid);
+
+      alert("Ученик успешно добавлен! Логин: " + login);
+
+    } catch (error) {
+      console.error(error);
+      if (created && !saved) {
+        // Do not delete automatically: a network failure can leave the write outcome uncertain.
+        alert("Аккаунт создан, но профиль не подтверждён. Проверьте Authentication и Firestore перед повторной попыткой.");
+      } else {
+        alert(error.code === "auth/email-already-in-use" ? "Этот логин уже занят." : "Не удалось добавить ученика.");
+      }
+    } finally {
+      await signOut(enrollmentAuth).catch(() => {});
+      document.getElementById("newStudentPassword").value = "";
+      if (button) button.disabled = false;
+    }
+  });
+
+
+
+const views = ["overview","students","trainers","homework","library"];
+function showView(id) {
+  if (!views.includes(id)) return;
+  if (id !== "homework") homeworkRequest++;
+  for (const name of views) {
+    document.getElementById("view-" + name).hidden = name !== id;
+  }
+  document.querySelectorAll(".nav-item").forEach(b => {
+    if (b.dataset.view === id) b.setAttribute("aria-current","page");
+    else b.removeAttribute("aria-current");
+  });
+  if (id === "homework" && !dashboard.hidden && auth.currentUser) loadHomework(auth.currentUser.uid);
+  if (["overview","students"].includes(id) && !dashboard.hidden && auth.currentUser) loadStudents(auth.currentUser.uid);
+}
+document.querySelectorAll("[data-view]").forEach(b => b.addEventListener("click", () => showView(b.dataset.view)));
+function rememberReadingLanguage(lang) {
+  try { localStorage.setItem("eduLang", lang === "ru" ? "2" : "1"); } catch {}
+}
+document.querySelectorAll("[data-reading-language]").forEach(link => {
+  link.addEventListener("click", () => rememberReadingLanguage(link.dataset.readingLanguage));
+});
+
+let homeworkRequest = 0;
+async function loadHomework(teacherId) {
+  const request = ++homeworkRequest;
+  const list = document.getElementById("homeworkList");
+  list.textContent = "Загрузка заданий…";
+  try {
+    const snapshot = await getDocs(query(collection(db,"homework"),where("teacherId","==",teacherId)));
+    if (auth.currentUser?.uid !== teacherId || dashboard.hidden || request !== homeworkRequest) return;
+    list.replaceChildren();
+    if (snapshot.empty) { list.textContent = "Пока нет назначенных заданий."; return; }
+    const students = await getDocs(query(collection(db,"students"),where("teacherId","==",teacherId)));
+    if (auth.currentUser?.uid !== teacherId || dashboard.hidden || request !== homeworkRequest) return;
+    list.replaceChildren();
+    const names = new Map(students.docs.map(s => [s.id,s.data()]));
+    const statuses = {assigned:"Назначено",completed:"Выполнено",checked:"Проверено"};
+    for (const entry of [...snapshot.docs].sort((a,b) => String(a.data().dueDate || "").localeCompare(String(b.data().dueDate || "")))) {
+      const h = entry.data();
+      const card = document.createElement("article");
+      card.className = "student-card";
+      const title = document.createElement("h3");
+      title.textContent = h.title || "Задание";
+      card.append(title);
+      const profile = names.get(h.studentId);
+      for (const value of [profile?.name || "Ученик", "До: " + (h.dueDate || "—"), statuses[h.status] || h.status || "—",h.trainer ? (hwNames[h.trainer.game] || "Тренажёр")+" · Упражнения: "+(h.progress||0)+" / "+h.trainer.rounds : "",h.starAwarded ? "⭐ Звёздочка начислена" : h.status==="checked" ? "Проверено ранее" : "", h.description || "", h.fileName ? "📎 " + h.fileName : ""]) {
+        if (!value) continue;
+        const p = document.createElement("p");
+        p.textContent = value;
+        card.append(p);
+      }
+      if(h.status==='assigned' && !h.starAwarded && !h.progress && profile && h.teacherId===teacherId){
+ const del=document.createElement('button');del.type='button';del.textContent='Удалить ДЗ';del.style.cssText='background:#fff1f2;color:#a01932;border:1px solid #fecdd3;margin:8px 8px 8px 0';card.append(del);
+ del.onclick=async()=>{
+ if(!confirm(['Удалить это ДЗ без возможности восстановления?',profile.name,h.title,h.trainer?.book,h.description,h.fileName,h.dueDate].filter(Boolean).join('\n')))return;
+ del.disabled=true;
+ try{
+ if(h.trainer?.game==='reading' && !(await getDocs(collection(entry.ref,'tries'))).empty){alert('Уже есть попытки теста. Задание сохранено.');return;}
+ const current=await getDoc(entry.ref);const v=current.data();
+ if(!current.exists()||v.status!=='assigned'||v.progress||v.starAwarded||v.teacherId!==teacherId){alert('Состояние задания изменилось. Обновите страницу.');return;}
+ await removeHW(entry.ref);card.textContent='Домашнее задание удалено.';
+ }catch(e){alert('Не удалось удалить ДЗ. Проверьте, нет ли работы ученика, а также доступ и соединение.');}finally{del.disabled=false;}
+ };}
+      if(h.trainer?.game==='reading'){let a=document.createElement('p');a.textContent=h.trainer.book+' · '+hwEl('rdMode').options[h.trainer.mode].text+' · '+Object.values(h.roundResults||{}).map((v,i)=>`№${i+1}: ${Math.round(v.total*60000/v.durationMs)} слов/мин (${(v.durationMs/1000).toFixed(1)} с)`).join(' · ');card.append(a)}
+if(h.trainer?.game==='reading'){let btn=document.createElement('button'),out=document.createElement('div');btn.textContent='Попытки теста';card.append(btn,out);btn.onclick=async()=>{try{const rows=await getDocs(collection(entry.ref,'tries')),key=(await getDoc(doc(entry.ref,'quiz','key'))).data()?.key;out.textContent=rows.empty?(key?.length?'Вопросов: '+key.length+' · Нет попыток':'К этому ДЗ тест не прикреплён'):'';for(let z of rows.docs.map(d=>d.data()).sort((a,b)=>a.at-b.at)){let line=document.createElement('p'),c=key.filter((x,i)=>x===z.picks[i]).length;line.textContent=`${z.at.toDate().toLocaleString('uk')} · ${c}/${key.length} · ${Math.round(c*100/key.length)}% · ${Math.round(z.ms/1000)} с · ${Math.round(z.words*60000/z.ms)} слов/мин`;out.append(line)}}catch{out.textContent='Не удалось получить попытки'}}}
+
+      if (!h.trainer && ["completed","checked"].includes(h.status) && profile?.authUid) {
+        const submissionRef = doc(entry.ref,"submissions",profile.authUid);
+        let submission;
+        try { submission = await getDoc(submissionRef); }
+        catch(e) { console.error("submission",e); }
+        if (auth.currentUser?.uid !== teacherId || dashboard.hidden || request !== homeworkRequest) return;
+        const work = submission?.data();
+        if (work?.fileName && typeof work.fileUrl==="string" && /^data:(image\/(png|jpeg|webp)|application\/pdf|application\/vnd.openxmlformats-officedocument.wordprocessingml.document);base64,/i.test(work.fileUrl)) {
+          const download=document.createElement("a");download.className="button secondary";download.textContent="📥 Работа ученика";download.href=work.fileUrl;download.download=work.fileName;card.append(download);
+          if (h.status==="completed" && !h.starAwarded && profile.status==="active") {
+            const check=document.createElement("button");check.type="button";check.textContent="⭐ Проверено — дать звёздочку";check.style.margin="8px";
+            check.onclick=async()=>{
+              if(auth.currentUser?.uid!==teacherId || !confirm("Подтвердить проверку и начислить одну звёздочку?"))return;
+              check.disabled=true;
+              try{
+                const result=await runTransaction(db,async tx=>{
+                  const taskSnap=await tx.get(entry.ref);
+                  if(!taskSnap.exists())throw new Error("missing");
+                  const task=taskSnap.data();
+                  if(task.starAwarded||task.status==="checked")return "already";
+                  if(task.teacherId!==teacherId||task.trainer||task.status!=="completed")throw new Error("wrong task");
+                  const studentRef=doc(db,"students",task.studentId), studentSnap=await tx.get(studentRef);
+                  const student=studentSnap.data();
+                  if(!studentSnap.exists()||student.teacherId!==teacherId||student.status!=="active"||!student.authUid)throw new Error("profile");
+                  const submitted=await tx.get(doc(entry.ref,"submissions",student.authUid));
+                  if(!submitted.exists())throw new Error("not submitted");
+                  tx.update(entry.ref,{status:"checked",starAwarded:true});
+                  tx.update(studentRef,{stars:student.stars+1,lastAwardHomework:entry.id});
+                  return "awarded";
+                });
+                alert(result==="awarded"?"Проверено! ⭐ Ученик получил звёздочку.":"Это задание уже проверено.");
+                await loadStudents(teacherId);await loadHomework(teacherId);
+              }catch(error){console.error(error);alert("Не удалось начислить звёздочку. Проверьте правила и соединение.");check.disabled=false;}
+            };card.append(check);
+          }
+        } else {
+          const p=document.createElement("p");p.textContent="Не удалось открыть отправленный файл.";card.append(p);
+        }
+      }
+      list.append(card);
+    }
+  } catch (error) {
+    if (auth.currentUser?.uid !== teacherId || dashboard.hidden || request !== homeworkRequest) return;
+    list.textContent = "Не удалось загрузить домашние задания. Проверьте соединение и правила Firestore.";
+    console.error(error);
+  }
+}
+document.getElementById("refreshHomework").addEventListener("click", () => {
+  if (!dashboard.hidden && auth.currentUser) loadHomework(auth.currentUser.uid);
+});
+
+
+;(()=>{
+const el=k=>document.getElementById("rp"+k), form=el("Form"), qs=el("Questions");
+let edit=null, rows=[],seq=0;
+const msg=t=>el("Status").textContent=t;
+const count=()=>el("Count").textContent="Слов: "+(el("Body").value.match(/[\p{L}\p{N}]+(?:[’'ʼ-][\p{L}\p{N}]+)*/gu)||[]).length;
+el("Body").oninput=count;
+
+// Isolated OCR tool. The frame cannot access this page's auth session or database.
+const ocrHTML="<!DOCTYPE html>\n<html lang=\"ru\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' blob: https://cdn.jsdelivr.net; worker-src blob:; connect-src https://cdn.jsdelivr.net https://tessdata.projectnaptha.com; img-src blob: data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'\">\n<style>\n*{box-sizing:border-box}html,body{margin:0;padding:0;font:15px/1.45 Arial,sans-serif;color:#29264d;background:#f6f3ff}main{padding:14px;display:grid;gap:12px}p{margin:0}label{font-weight:600;font-size:14px}input,textarea,button{font:inherit}input[type=file]{max-width:100%;width:100%;border:1px solid #d9d5e8;border-radius:10px;background:#fff;padding:8px;margin-top:4px}input::file-selector-button{border:0;background:#ece5fc;color:#46328c;border-radius:8px;padding:8px;margin-right:8px;font-weight:bold;cursor:pointer}button{border:0;background:#7659d6;color:white;font-weight:600;border-radius:10px;padding:11px 16px;cursor:pointer}button:disabled{opacity:.48;cursor:not-allowed}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #26b8be;outline-offset:2px}button.secondary{background:#e9e2fb;color:#392b77}.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.note{font-size:13px;color:#625c7b}.status{font-size:14px;color:#4d3c86}.error{color:#ad271b}.success{color:#17645e}progress{width:100%;height:10px;accent-color:#7659d6}img{display:block;max-width:100%;max-height:150px;object-fit:contain;border:1px solid #ddd6ee;border-radius:9px;background:white}textarea{resize:vertical;width:100%;min-height:110px;border:1px solid #d9d5e8;padding:10px;border-radius:10px;background:white;color:#29264d;margin-top:5px} [hidden]{display:none!important}\n</style></head><body><main id=\"panel\">\n<p class=\"note\">Язык распознавания: <strong id=\"language\"></strong>. Поддерживаются JPG, PNG и WEBP до 12 МБ. Для первого распознавания нужен интернет.</p>\n<label for=\"photo\">Выберите фото или скриншот с текстом<input id=\"photo\" type=\"file\" accept=\"image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp\"></label>\n<img id=\"preview\" alt=\"Попередній перегляд вибраного зображення\" hidden>\n<div class=\"actions\"><button type=\"button\" id=\"recognize\" disabled>Распознать текст</button><button type=\"button\" class=\"secondary\" id=\"reset\" hidden>Очистить фото</button></div>\n<progress id=\"progress\" max=\"1\" hidden></progress><p id=\"status\" class=\"status\" role=\"status\" aria-live=\"polite\">Добавьте изображение с чётким печатным текстом.</p>\n<div id=\"result\" hidden><label for=\"recognized\">Распознанный текст</label><textarea id=\"recognized\" rows=\"5\" maxlength=\"60000\" placeholder=\"Тут з’явиться текст\"></textarea><div class=\"actions\" style=\"margin-top:8px\"><button type=\"button\" id=\"insert\" disabled>Вставить в текст для чтения</button></div><p class=\"note\" style=\"margin-top:6px\">Проверьте буквы, знаки препинания и абзацы. Текст не сохранится автоматически.</p></div>\n</main><script>\n(() => {\n'use strict';\nconst OCR_LANG = '__EDUPLANET_LANG__' === 'rus' ? 'rus' : 'ukr';\nconst $ = id => document.getElementById(id);\nconst photo=$('photo'), preview=$('preview'), run=$('recognize'), reset=$('reset'), status=$('status'), progress=$('progress'), result=$('result'), recognized=$('recognized'), insert=$('insert');\n$('language').textContent=OCR_LANG==='rus'?'Русский':'Украинский';\nlet file=null,url=null,busy=false,closed=false,activeWorker=null,libraryPromise=null;\nconst send=(message)=>parent.postMessage({source:'eduplanet-reading-ocr',...message},'*');\nconst resize=()=>send({type:'resize',height:Math.ceil($('panel').getBoundingClientRect().height)+4});\nif(window.ResizeObserver)new ResizeObserver(resize).observe($('panel'));else window.addEventListener('resize',resize);\nconst note=(message,state='')=>{status.textContent=message;status.className='status '+state;resize()};\nconst setBusy=(value)=>{busy=value;photo.disabled=value;run.disabled=value||!file;reset.disabled=value;insert.disabled=value||!recognized.value.trim();progress.hidden=!value;resize()};\nfunction clearPhoto(){if(url)URL.revokeObjectURL(url);url=null;file=null;preview.removeAttribute('src');preview.hidden=true;photo.value='';reset.hidden=true;result.hidden=true;recognized.value='';setBusy(false);note('Добавьте изображение с чётким печатным текстом.');}\nfunction validate(candidate){return candidate && (['image/png','image/jpeg','image/webp'].includes(candidate.type)||(candidate.type===''&&/\\.(png|jpe?g|webp)$/i.test(candidate.name))) && candidate.size>0 && candidate.size<=12*1024*1024;}\nphoto.addEventListener('change',()=>{const candidate=photo.files?.[0];if(url)URL.revokeObjectURL(url);url=null;file=null;preview.removeAttribute('src');preview.hidden=true;result.hidden=true;recognized.value='';reset.hidden=true;if(!validate(candidate)){photo.value='';setBusy(false);note('Выберите изображение JPG, PNG или WEBP размером до 12 МБ.','error');return;}file=candidate;url=URL.createObjectURL(file);preview.src=url;preview.hidden=false;reset.hidden=false;setBusy(false);note('Фото готово. Нажмите «Распознать текст».');});\nreset.addEventListener('click',clearPhoto);\nrecognized.addEventListener('input',()=>{insert.disabled=busy||!recognized.value.trim();resize()});\ninsert.addEventListener('click',()=>{const value=recognized.value.trim();if(!busy&&value&&value.length<=60000)send({type:'insert',text:value});});\nfunction loadLibrary(){if(window.Tesseract?.createWorker)return Promise.resolve(window.Tesseract);if(libraryPromise)return libraryPromise;libraryPromise=new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/tesseract.min.js';script.async=true;script.crossOrigin='anonymous';script.integrity='sha384-2BQ3U3OdKOb0Uczxqr41I9UvZkzr4V9Hv8uSzMMZAlmhsFClvdZX5wi5fDCzG+tM';script.referrerPolicy='no-referrer';let timer;const fail=()=>{clearTimeout(timer);script.remove();libraryPromise=null;reject(new Error('library'))};script.onload=()=>{clearTimeout(timer);if(window.Tesseract?.createWorker)resolve(window.Tesseract);else fail()};script.onerror=fail;timer=setTimeout(fail,30000);document.head.append(script);});return libraryPromise;}\nasync function prepareImage(){await preview.decode();const w=preview.naturalWidth,h=preview.naturalHeight;if(!w||!h||w*h>40000000)throw new Error('image-size');const factor=Math.min(1,3200/Math.max(w,h));const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(w*factor));canvas.height=Math.max(1,Math.round(h*factor));const ctx=canvas.getContext('2d');if(!ctx)throw new Error('canvas');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(preview,0,0,canvas.width,canvas.height);return await new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error('canvas')),'image/png'));}\nconst stages={'loading tesseract core':'Загрузка модуля','initializing tesseract':'Запуск распознавания','loading language traineddata':'Загрузка языкового пакета','initializing api':'Подготовка','recognizing text':'Распознавание текста','loading language model':'Загрузка языковой модели'};\nrun.addEventListener('click',async()=>{\nif(busy||!file)return;setBusy(true);run.textContent='Распознаём…';progress.removeAttribute('value');result.hidden=true;recognized.value='';note('Загружаем модуль распознавания…');let worker=null,stopped=false,timer;\nlet rejectFailure;const failure=new Promise((_,reject)=>{rejectFailure=reject});failure.catch(()=>{});\ntry{\nconst image=await prepareImage();const Tesseract=await loadLibrary();\ntimer=setTimeout(()=>rejectFailure(new Error('timeout')),180000);\nconst pending=Tesseract.createWorker(OCR_LANG,1,{cacheMethod:'none',workerBlobURL:true,workerPath:'https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/worker.min.js',corePath:'https://cdn.jsdelivr.net/npm/tesseract.js-core@7.0.0',logger:m=>{if(stopped||closed)return;const label=stages[m.status]||'Подготовка распознавания';if(typeof m.progress==='number'&&Number.isFinite(m.progress)){progress.value=Math.min(1,Math.max(0,m.progress));note(label+' · '+Math.round(progress.value*100)+'%');}else{progress.removeAttribute('value');note(label+'…')}},errorHandler:()=>rejectFailure(new Error('worker'))});\npending.then(w=>{if(stopped||closed){Promise.resolve(w.terminate()).catch(()=>{});return;}activeWorker=w;}).catch(()=>{});\nworker=await Promise.race([pending,failure]);if(closed)return;\nconst out=await Promise.race([worker.recognize(image),failure]);\nconst value=String(out?.data?.text||'').replace(/\\r\\n?/g,'\\n').replace(/[ \\t]+\\n/g,'\\n').trim();\nif(!value){note('Не удалось найти текст. Попробуйте более чёткое фото или другое изображение.','error');return;}\nif(value.length>60000){note('Текст слишком длинный для одной записи. Разделите изображение на несколько частей.','error');return;}\nrecognized.value=value;result.hidden=false;note('Текст распознан. Проверьте и вставьте его.','success');\n}catch(e){const message=e?.message==='image-size'?'Изображение слишком большое или повреждено. Обрежьте его до области текста.':e?.message==='timeout'?'Распознавание превысило время ожидания. Попробуйте фото меньшего размера или более чёткое.':'Не удалось распознать текст. Проверьте интернет, формат фото и попробуйте снова.';note(message,'error');}\nfinally{stopped=true;clearTimeout(timer);if(worker){try{await worker.terminate()}catch{}}activeWorker=null;if(!closed){setBusy(false);run.textContent='Распознать текст';resize()}}\n});\nwindow.addEventListener('pagehide',()=>{closed=true;if(activeWorker){try{Promise.resolve(activeWorker.terminate()).catch(()=>{})}catch{}}if(url)URL.revokeObjectURL(url)});\nresize();\n})();\n<\/script></body></html>";
+const ocrOpen=el("OcrOpen"),ocrMount=el("OcrMount");
+let ocrFrame=null,ocrOwner=null;
+function closeOcr(){if(ocrFrame){ocrFrame.remove();ocrFrame=null;}ocrOwner=null;ocrMount.hidden=true;ocrOpen.setAttribute("aria-expanded","false");ocrOpen.textContent="📷 Загрузить изображение";}
+ocrOpen.addEventListener("click",()=>{
+ if(ocrFrame){closeOcr();return;}
+ if(!auth.currentUser||document.getElementById("dashboard").hidden||document.getElementById("view-library").hidden)return;
+ const frame=document.createElement("iframe");frame.className="rp-ocr-frame";frame.title="Распознавание текста с изображения";
+ frame.setAttribute("sandbox","allow-scripts");frame.setAttribute("referrerpolicy","no-referrer");frame.style.height="250px";
+ ocrFrame=frame;ocrOwner=auth.currentUser.uid;
+ frame.srcdoc=ocrHTML.replace("__EDUPLANET_LANG__",el("Lang").selectedIndex===1?"rus":"ukr");
+ ocrMount.hidden=false;ocrMount.append(frame);ocrOpen.setAttribute("aria-expanded","true");ocrOpen.textContent="Закрыть распознавание";
+});
+window.addEventListener("message",event=>{
+ if(!ocrFrame||event.source!==ocrFrame.contentWindow||event.origin!=="null")return;
+ const data=event.data;if(!data||data.source!=="eduplanet-reading-ocr")return;
+ if(data.type==="resize"&&Number.isFinite(data.height)){ocrFrame.style.height=Math.min(1600,Math.max(140,Math.ceil(data.height)+6))+"px";return;}
+ if(data.type!=="insert"||typeof data.text!=="string"||!auth.currentUser||auth.currentUser.uid!==ocrOwner||document.getElementById("dashboard").hidden||document.getElementById("view-library").hidden)return;
+ const text=data.text.trim();if(!text||text.length>60000)return msg("Распознанный текст слишком длинный или пустой.");
+ const body=el("Body"),old=body.value.trimEnd(),next=old?old+"\n\n"+text:text;
+ if(next.length>body.maxLength)return msg("Общий текст превышает 60 000 символов. Сократите его перед добавлением.");
+ if(old&&!window.confirm("В поле уже есть текст. Добавить распознанный текст в конец, сохранив предыдущий?"))return;
+ body.value=next;body.dispatchEvent(new Event("input",{bubbles:true}));closeOcr();msg("Текст с фото добавлен. Проверьте его, добавьте вопросы и сохраните.");body.focus();
+});
+el("Lang").addEventListener("change",closeOcr);
+const ocrVisibility=new MutationObserver(()=>{if(document.getElementById("view-library").hidden||document.getElementById("dashboard").hidden)closeOcr();});
+ocrVisibility.observe(document.getElementById("view-library"),{attributes:true,attributeFilter:["hidden"]});
+ocrVisibility.observe(document.getElementById("dashboard"),{attributes:true,attributeFilter:["hidden"]});
+
+function clear(){closeOcr();form.reset();qs.replaceChildren();edit=null;count();el("Heading").textContent="Новый текст"}
+el("Clear").onclick=clear;
+function add(q={}){
+if(qs.children.length>=20)return msg("Максимум 20 вопросов.");
+const d=document.createElement("fieldset");
+d.style="border:1px solid #ded8f5;border-radius:14px;margin:10px 0;min-width:0";
+d.innerHTML='<legend>Вопрос</legend><input required maxlength="500" placeholder="Введите вопрос">'+[1,2,3].map(i=>`<input required maxlength="250" placeholder="Ответ ${i}">`).join("")+'<label>Правильный ответ<select><option>1</option><option>2</option><option>3</option></select></label> <button type="button">Убрать</button>';
+d.querySelectorAll("input").forEach((a,i)=>a.value=i?q.answers?.[i-1]||"":q.question||"");
+d.querySelector("select").selectedIndex=q.correct??0;
+d.querySelector("button").onclick=()=>d.remove();qs.append(d)
+}
+el("Add").onclick=()=>add();
+function draw(){
+const list=el("List");list.replaceChildren();
+for(const r of rows){
+const t=r.data(), label=`${t.title} · ${t.grade} класс · ${t.language==="Російська"?"Русский":t.language==="Українська"?"Украинский":t.language}`;
+if(!label.toLowerCase().includes(el("Search").value.trim().toLowerCase()))continue;
+const a=document.createElement("article");a.className="card";a.style.marginTop="12px";
+const b=document.createElement("button");b.textContent="Открыть и редактировать";
+b.onclick=()=>{clear();edit=r.ref;el("Heading").textContent="Редактирование";el("Title").value=t.title;el("Grade").value=t.grade;el("Lang").value=t.language;el("Body").value=t.body;t.questions.forEach(add);count();el("Title").focus()};
+const play=document.createElement("button");play.textContent="▶ Читать";play.style.margin="6px";play.onclick=()=>{const lang=t.language==="Російська"?"ru":"uk";rememberReadingLanguage(lang);location.href=(lang==="ru"?"reading-ru.html":"reading.html")+"?id="+encodeURIComponent(r.id)};a.append(label,document.createElement("br"),b,play);list.append(a)
+}
+if(!list.children.length)list.textContent=rows.length?"Совпадений нет.":"Текстов пока нет."
+}
+el("Search").oninput=draw;
+async function load(){
+const n=++seq,u=auth.currentUser;if(!u)return;
+try{const res=await getDocs(collection(db,"teachers",u.uid,"readingTexts"));if(n!==seq||auth.currentUser!==u)return;rows=res.docs.sort((a,b)=>a.data().title.localeCompare(b.data().title,"uk"));draw()}
+catch(e){if(n===seq)msg("Не удалось открыть библиотеку: "+e.code)}
+}
+document.querySelector('[data-view="library"]').addEventListener("click",load);
+onAuthStateChanged(auth,()=>{seq++;clear();rows=[];el("List").replaceChildren();el("Search").value="";msg("")});
+form.onsubmit=async e=>{
+e.preventDefault();const u=auth.currentUser;if(!u)return;
+if([...form.querySelectorAll("input,textarea")].some(x=>!x.value.trim()))return msg("Заполните все поля.");
+const questions=[...qs.children].map(d=>{const [question,...answers]=[...d.querySelectorAll("input")].map(x=>x.value.trim());return {question,answers,correct:d.querySelector("select").selectedIndex}});
+const data={title:el("Title").value.trim(),grade:+el("Grade").value,language:el("Lang").value,body:el("Body").value.trim(),questions};
+el("Save").disabled=true;msg("Сохраняем…");
+try{if(edit)await updateDoc(edit,data);else await addDoc(collection(db,"teachers",u.uid,"readingTexts"),data);
+if(auth.currentUser===u){clear();msg("Текст сохранён.");await load()}}
+catch(err){msg("Не сохранено: "+err.code+". Проверьте правила Firestore.")}
+finally{el("Save").disabled=false}
+}
+})();
+</script>
+</body>
+</html>

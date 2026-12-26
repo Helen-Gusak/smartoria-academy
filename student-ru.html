@@ -594,6 +594,9 @@ onAuthStateChanged(auth, async (user) => {
 
     assignedStudentLanguage = normalizeStudentLanguage(student.language);
     const chosenLanguage = chooseStudentLanguage(user.uid, assignedStudentLanguage);
+    try { sessionStorage.setItem(LANG_OVERRIDE_KEY, JSON.stringify({
+      uid: user.uid, assigned: assignedStudentLanguage, language: chosenLanguage
+    })); } catch {}
     rememberDisplayLanguage(chosenLanguage);
     if (chosenLanguage !== PAGE_LANGUAGE) {
       location.replace(languagePageUrl(chosenLanguage));

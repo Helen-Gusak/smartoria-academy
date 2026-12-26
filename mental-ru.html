@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<script src="edu-language.js" data-page="mental" data-lang="ru"></script><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EduPlanet Academy — Ментальный счёт</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#302954;--muted:#635e7b;--navy:#302b63;--purple:#7659d6;--gold:#ffda7b;--mint:#dff6f1;--bg:#f6f4ff;--line:#e7e1f4}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Arial,sans-serif}
+[hidden]{display:none!important}
+header{background:white;border-bottom:1px solid var(--line)}
+.header{max-width:1200px;margin:auto;padding:18px 24px;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
+.logo{width:clamp(175px,23vw,235px);height:auto;display:block}
+.nav{display:flex;gap:9px;flex-wrap:wrap}
+button,.button,select,input{font:inherit}
+button,.button{border:0;border-radius:12px;padding:12px 20px;font-weight:bold;background:var(--purple);color:white;cursor:pointer;text-decoration:none;display:inline-block;text-align:center}
+button:hover:not(:disabled),.button:hover{filter:brightness(.94)}
+button:disabled{opacity:.48;cursor:not-allowed}
+.secondary{background:#eee9fc;color:#4b3988}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #18aca8;outline-offset:4px}
+main{max-width:1200px;margin:auto;padding:30px 24px}
+h1,h2,h3,p{margin-top:0}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.15;margin-bottom:8px}
+h2{font-size:21px;line-height:1.25;margin-bottom:16px}
+.hint{color:var(--muted)}
+.workspace{display:grid;grid-template-columns:310px minmax(0,1fr);align-items:start;gap:20px;margin-top:22px}
+.settings,.practice,.history{background:white;border:1px solid var(--line);border-radius:23px;padding:24px;box-shadow:0 6px 18px #30295406}
+fieldset{border:none;padding:0;margin:0;min-width:0}
+label{display:block;font-weight:600;font-size:14px;margin:0 0 6px}
+select,input{width:100%;background:white;color:var(--ink);border:1px solid #d9d3e7;border-radius:12px;padding:12px;margin-bottom:16px}
+.start{width:100%;background:var(--purple);margin-top:4px}
+.note{font-size:13px;color:var(--muted);margin:12px 0 0}
+.practice{padding:20px}
+.screen{background:linear-gradient(135deg,#303b76,#4b3b8e 76%,#7656c5);border-radius:22px;min-height:340px;padding:20px;position:relative;display:flex;flex-direction:column;color:white;overflow:hidden}
+.screen-top{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;color:#f3edff}
+.screen-top button{background:#ffffff1f;color:white;box-shadow:inset 0 0 0 1px #ffffff40;padding:8px 12px;font-size:13px}
+.step-progress{height:6px;background:#ffffff25;border-radius:30px;overflow:hidden;margin-top:14px}
+.step-progress>div{height:100%;width:0;background:var(--gold);border-radius:30px;transition:width .18s}
+.display-center{flex:1;display:grid;align-content:center;justify-items:center;padding:22px 6px;text-align:center;min-height:230px}
+#screenNumber{font-weight:800;font-size:clamp(60px,11vw,136px);line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
+#screenNumber.word{font-size:clamp(30px,5vw,60px)}
+#screenHint{margin:12px 0 0;color:#f0eaff;font-size:16px}
+.screen-bottom{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#f0eaff;font-size:13px}
+.screen-bottom button{background:#fff3;color:white;padding:9px 14px;font-size:14px}
+.answer{margin:18px 0 0;display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end}
+.answer input{margin:0;font-size:24px;font-weight:bold;min-height:48px}
+.answer button{min-height:48px}
+.result{margin-top:18px;padding:22px;border-radius:18px;background:#f0ebff}
+.result.success{background:var(--mint)}.result.try-again{background:#fff4d6}
+.result h2{margin-bottom:8px}.result p{margin-bottom:12px}.result .expression{font-size:18px;font-weight:bold;overflow-wrap:anywhere}
+.result-actions{display:flex;flex-wrap:wrap;gap:10px}
+.history{margin-top:20px}.history h2{margin-bottom:12px}.history p{margin:0}
+.history ul{margin:0;padding-left:20px}.history li{margin:6px 0}
+footer{font-size:13px;color:var(--muted);text-align:center;padding:24px}
+.screen-start{display:none}.screen:fullscreen .screen-start:not([hidden]){display:inline-block}
+.screen:fullscreen{border-radius:0;min-height:100vh;padding:40px}
+.screen:fullscreen #screenNumber{font-size:clamp(80px,22vw,300px)}
+.screen:fullscreen #screenNumber.word{font-size:clamp(40px,9vw,110px)}
+@media(max-width:800px){.workspace{grid-template-columns:1fr}.settings{padding:20px}.settings-fields{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.screen{min-height:300px}.screen:fullscreen{padding:20px}.header,main{padding-left:16px;padding-right:16px}}
+@media(max-width:450px){.settings-fields{grid-template-columns:1fr}.screen{padding:14px}.practice{padding:12px}.answer{grid-template-columns:1fr}.nav{width:100%}.nav a,.nav button{flex:1;font-size:13px;padding:10px}.screen-top button{padding:8px;font-size:12px}}
+@media(prefers-reduced-motion:reduce){.step-progress>div{transition:none}}
+</style>
+</head>
+<body>
+<header><div class="header">
+  <a href="index.html"><img class="logo" src="logo.png" alt="EduPlanet Academy"></a>
+  <div class="nav">
+    <a class="button secondary" href="teacher.html">Кабинет учителя</a>
+    <a class="button secondary" href="student.html">Кабинет ученика</a>
+  </div>
+</div></header>
+<main>
+  <h1>🪐 Ментальный счёт</h1>
+  <p class="hint">Считай в уме числа, которые появляются на экране, и введи результат.</p>
+  <div class="workspace">
+    <section class="settings" aria-labelledby="settings-title">
+      <h2 id="settings-title">Настройки</h2>
+      <form id="settingsForm">
+        <fieldset id="settingFields">
+          <div class="settings-fields">
+            <div><label for="digits">Разрядность</label><select id="digits"><option value="1" selected>1 — однозначные</option><option value="2">2 — двузначные</option><option value="3">3 — трёхзначные</option></select></div>
+            <div><label for="count">Количество чисел</label><select id="count"><option value="3">3</option><option value="5">5</option><option value="10" selected>10</option><option value="15">15</option><option value="20">20</option><option value="30">30</option></select></div>
+            <div><label for="speed">Скорость показа</label><select id="speed"><option value="0.5">0,5 секунды</option><option value="1">1 секунда</option><option value="1.5">1,5 секунды</option><option value="2" selected>2 секунды</option><option value="3">3 секунды</option><option value="4">4 секунды</option><option value="5">5 секунд</option></select></div>
+            <div><label for="ops">Операции</label><select id="ops"><option value="both" selected>Сложение и вычитание</option><option value="add">Только сложение</option><option value="subtract">Только вычитание</option></select></div>
+          </div>
+        </fieldset>
+        <button class="start" id="startBtn" type="submit">🚀 Начать</button>
+        <p class="note" id="operationNote">Промежуточные результаты не будут отрицательными.</p>
+      </form>
+    </section>
+    <section class="practice" aria-label="Тренировка">
+      <div class="screen" id="screen">
+        <div class="screen-top">
+          <span id="stepLabel">0 / 10</span>
+          <button type="button" id="fullBtn">⛶ На весь экран</button>
+        </div>
+        <div class="step-progress"><div id="progressBar"></div></div>
+        <div class="display-center" aria-live="polite" aria-atomic="true">
+          <div id="screenNumber" class="word">Готовы?</div>
+          <p id="screenHint">Нажми «Начать»</p>
+        </div>
+        <div class="screen-bottom">
+          <span id="modeLabel">1 разряд · 10 чисел · 2 с</span>
+          <div><button type="button" class="screen-start" id="screenStart">🚀 Начать</button> <button type="button" id="stopBtn" disabled>Остановить</button></div>
+        </div>
+      </div>
+      <form class="answer" id="answerForm" hidden>
+        <div><label for="answerInput">Какой результат?</label><input id="answerInput" type="number" step="1" inputmode="numeric" required autocomplete="off" placeholder="Введи число"></div>
+        <button type="submit">Проверить</button>
+      </form>
+      <div class="result" id="result" role="status" hidden>
+        <h2 id="resultTitle"></h2>
+        <p id="resultDetail"></p>
+        <p class="expression" id="expression"></p>
+        <div class="result-actions"><button type="button" id="againBtn">Ещё раз</button><button type="button" id="changeBtn" class="secondary">Изменить настройки</button></div>
+      </div>
+    </section>
+  </div>
+  <section class="history">
+    <h2>Результаты этой сессии</h2>
+    <p id="historyEmpty" class="hint">Здесь появятся результаты после первой попытки.</p>
+    <ul id="historyList" hidden></ul>
+  </section>
+</main>
+<footer>EduPlanet Academy © 2026</footer>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const randomInt=(min,max)=>min+Math.floor(Math.random()*(max-min+1));
+
+// A round contains exactly count displayed values, including the starting number.
+// In subtract-only mode the initial number may exceed the selected digit length.
+function generateRound(digits,count,ops){
+  if(![1,2,3].includes(digits)||!Number.isInteger(count)||count<3||count>30||!["add","subtract","both"].includes(ops)) throw new Error("Invalid settings");
+  const min=10**(digits-1),max=10**digits-1;
+  if(ops==="subtract"){
+    const items=Array.from({length:count-1},()=>-randomInt(min,max));
+    const start=-items.reduce((a,b)=>a+b,0)+randomInt(0,max);
+    return [start,...items];
+  }
+  if(ops==="add")return Array.from({length:count},()=>randomInt(min,max));
+  const seq=[randomInt(min,max)];
+  let total=seq[0];
+  const mustMinus=randomInt(1,count-1);
+  let mustPlus=randomInt(1,count-2);
+  if(mustPlus>=mustMinus)mustPlus++;
+  for(let i=1;i<count;i++){
+    let upper=Math.min(max,total-(i<mustMinus?min:0));
+    const subtract=i===mustMinus||(i!==mustPlus&&upper>=min&&Math.random()<.5);
+    let value;
+    if(subtract){
+      if(i===mustMinus)upper=Math.min(total,max);
+      value=-randomInt(min,upper);
+    }else value=randomInt(min,max);
+    seq.push(value);total+=value;
+  }
+  return seq;
+}
+
+let state="idle",timer=null,round=[],config=null,attempts=[];
+let roundVersion=0;
+
+function getSettings(){return {digits:Number($("digits").value),count:Number($("count").value),speed:Number($("speed").value),ops:$("ops").value};}
+function describe(c){return c.digits+" разр. · "+c.count+" чисел · "+String(c.speed).replace(".",",")+" с";}
+function refreshSettings(){
+  if(state!=="idle")return;
+  const c=getSettings();
+  $("modeLabel").textContent=describe(c);
+  $("stepLabel").textContent="0 / "+c.count;
+  $("operationNote").textContent=c.ops==="subtract"?"Начальное число может иметь большую разрядность, чтобы результат не был отрицательным.":"Промежуточные результаты не будут отрицательными.";
+}
+for(const id of ["digits","count","speed","ops"])$(id).addEventListener("change",refreshSettings);
+
+function screen(value,hint,word=false){
+  $("screenNumber").textContent=value;
+  $("screenNumber").classList.toggle("word",word);
+  $("screenHint").textContent=hint;
+}
+function progress(n,count){
+  $("stepLabel").textContent=n+" / "+count;
+  $("progressBar").style.width=(100*n/count)+"%";
+}
+function clearTimer(){clearTimeout(timer);timer=null;roundVersion++;}
+function cancelRound(){
+  clearTimer();
+  state="idle";round=[];config=null;
+  $("settingFields").disabled=false;
+  $("startBtn").disabled=false;$("stopBtn").disabled=true;$("screenStart").hidden=false;$("fullBtn").disabled=false;
+  $("answerForm").hidden=true;$("result").hidden=true;
+  $("answerInput").value="";
+  screen("Готовы?","Нажми «Начать»",true);
+  $("progressBar").style.width="0%";
+  refreshSettings();
+}
+function startRound(){
+  clearTimer();
+  config=getSettings();round=generateRound(config.digits,config.count,config.ops);
+  state="countdown";
+  $("settingFields").disabled=true;
+  $("startBtn").disabled=true;$("stopBtn").disabled=false;$("screenStart").hidden=true;
+  $("answerForm").hidden=true;$("result").hidden=true;$("answerInput").value="";
+  $("modeLabel").textContent=describe(config);
+  progress(0,config.count);
+  const version=roundVersion;
+  const later=(fn,ms)=>{timer=setTimeout(()=>{if(version===roundVersion)fn();},ms);};
+  let remaining=3;
+  function countdown(){
+    if(remaining===0){showNumber(0);return;}
+    screen(String(remaining),"Приготовься");
+    remaining--;
+    later(countdown,1000);
+  }
+  function showNumber(index){
+    state="running";
+    if(index===round.length){awaitAnswer();return;}
+    const value=round[index];
+    const shown=index===0?String(value):value>=0?"+"+value:"−"+Math.abs(value);
+    screen(shown,"Считай в уме");
+    progress(index+1,round.length);
+    later(()=>showNumber(index+1),config.speed*1000);
+  }
+  countdown();
+}
+function awaitAnswer(){
+  state="answer";timer=null;
+  $("fullBtn").disabled=true;
+  screen("?","Введи ответ под экраном");
+  $("answerForm").hidden=false;
+  if(document.fullscreenElement&&document.exitFullscreen){
+    document.exitFullscreen().then(()=>{if(state==="answer")$("answerInput").focus();}).catch(()=>{});
+  }else $("answerInput").focus();
+}
+function checkAnswer(event){
+  event.preventDefault();
+  if(state!=="answer"||$("answerInput").value.trim()==="")return;
+  const answer=Number($("answerInput").value);
+  if(!Number.isInteger(answer))return;
+  const total=round.reduce((a,b)=>a+b,0);
+  const correct=answer===total;
+  state="result";
+  $("answerForm").hidden=true;$("result").hidden=false;
+  $("result").classList.toggle("success",correct);
+  $("result").classList.toggle("try-again",!correct);
+  $("resultTitle").textContent=correct?"⭐ Правильно!":"Попробуй ещё раз!";
+  $("resultDetail").textContent=correct?"Твой ответ — "+total+". Отличная работа!":"Твой ответ: "+answer+". Правильный ответ: "+total+".";
+  $("expression").textContent=round.map((x,i)=>i===0?String(x):x>=0?" + "+x:" − "+Math.abs(x)).join("")+" = "+total;
+  screen(String(total),correct?"Отлично!":"Правильный ответ");
+  $("settingFields").disabled=false;
+  $("startBtn").disabled=false;$("stopBtn").disabled=true;$("screenStart").hidden=false;$("fullBtn").disabled=false;
+  attempts.unshift({correct,answer,total,config:{...config}});
+  attempts=attempts.slice(0,10);
+  $("historyEmpty").hidden=true;$("historyList").hidden=false;
+  $("historyList").replaceChildren();
+  attempts.forEach(a=>{
+    const li=document.createElement("li");
+    li.textContent=(a.correct?"⭐ Правильно":"Ещё одна попытка")+" · "+describe(a.config)+" · ответ: "+a.answer+" / "+a.total;
+    $("historyList").appendChild(li);
+  });
+}
+$("settingsForm").addEventListener("submit",e=>{e.preventDefault();if(state!=="countdown"&&state!=="running"&&state!=="answer")startRound();});
+$("stopBtn").addEventListener("click",cancelRound);
+$("screenStart").addEventListener("click",()=>{if(state==="idle"||state==="result")startRound();});
+$("answerForm").addEventListener("submit",checkAnswer);
+$("againBtn").addEventListener("click",startRound);
+$("changeBtn").addEventListener("click",()=>{cancelRound();$("digits").focus();});
+$("fullBtn").addEventListener("click",async()=>{
+  try{
+    if(document.fullscreenElement)await document.exitFullscreen();
+    else if($("screen").requestFullscreen)await $("screen").requestFullscreen();
+  }catch(e){console.warn("Полноэкранный режим недоступен",e);}
+});
+if(!document.fullscreenEnabled)$("fullBtn").hidden=true;
+document.addEventListener("fullscreenchange",()=>{$("fullBtn").textContent=document.fullscreenElement?"⛶ Выйти":"⛶ На весь экран";});
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden&&(state==="countdown"||state==="running")){
+    cancelRound();
+    $("screenHint").textContent="Показ остановлен. Начни снова, когда будешь готов.";
+  }
+});
+refreshSettings();
+</script>
+</body>
+</html>

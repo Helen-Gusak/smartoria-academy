@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<script src="edu-language.js" data-page="index" data-lang="ru"></script><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduPlanet Academy — Планета знаний</title>
+
+<style>
+* {box-sizing:border-box}
+
+:root {
+  --purple:#8264df;
+  --navy:#302b63;
+  --turquoise:#39c9cd;
+  --gold:#ffd166;
+  --light:#f5f3ff;
+}
+
+body {
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:var(--light);
+  color:var(--navy);
+}
+
+[hidden] {display:none!important}
+
+header {
+  background:white;
+  padding:20px 6%;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:20px;
+}
+
+.logo {
+  width:280px;
+  max-width:100%;
+}
+
+.login-buttons {
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+}
+
+button,.button {
+  display:inline-block;
+  background:var(--purple);
+  color:white;
+  padding:14px 22px;
+  border:0;
+  border-radius:14px;
+  font-size:16px;
+  font-weight:bold;
+  text-decoration:none;
+  cursor:pointer;
+}
+
+button:hover,.button:hover {
+  background:var(--navy);
+}
+
+.teacher {
+  background:var(--navy);
+}
+
+.hero {
+  position:relative;
+  overflow:hidden;
+  background:
+    radial-gradient(circle at 80% 30%,#8264df,transparent 36%),
+    radial-gradient(circle at 15% 90%,#226e90,transparent 45%),
+    #302b63;
+  color:white;
+  text-align:center;
+  padding:60px 22px;
+  border-radius:0 0 40px 40px;
+}
+
+.hero h1 {
+  font-size:clamp(32px,5vw,52px);
+  margin:15px 0;
+}
+
+.hero p {
+  font-size:19px;
+  line-height:1.6;
+}
+
+.planet {
+  font-size:100px;
+  line-height:1.2;
+}
+
+.gold {
+  background:var(--gold);
+  color:var(--navy);
+}
+
+.gold:hover {
+  background:#ffe6a4;
+  color:var(--navy);
+}
+
+nav {
+  display:flex;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:10px;
+  padding:25px 15px 8px;
+}
+
+nav button {
+  background:white;
+  color:var(--navy);
+}
+
+nav button:hover,
+nav button.active {
+  background:var(--purple);
+  color:white;
+}
+
+main {
+  max-width:1200px;
+  margin:auto;
+  padding:20px;
+}
+
+.section-title {
+  text-align:center;
+  font-size:30px;
+  margin:25px 0 12px;
+}
+
+.subtitle {
+  text-align:center;
+  color:#6e678d;
+  line-height:1.5;
+  margin-bottom:30px;
+}
+
+.planets {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:20px;
+}
+
+.planet-card {
+  background:white;
+  border-radius:24px;
+  padding:25px;
+  text-align:center;
+  box-shadow:0 6px 24px #302b6310;
+}
+
+.planet-card span {
+  display:block;
+  font-size:64px;
+  margin-bottom:14px;
+}
+
+.planet-card h3 {
+  font-size:21px;
+  margin:8px 0;
+}
+
+.planet-card p {
+  line-height:1.5;
+}
+
+.math {background:#fff0ce}
+.mental {background:#e9e2ff}
+.reading {background:#dff7f5}
+.brain {background:#ffe6f0}
+.logic {background:#dce9ff}
+.english {background:#e3f5dc}
+.junior {background:#ffe6d6}
+
+.card {
+  background:white;
+  border-radius:24px;
+  padding:30px;
+  margin:20px 0;
+  box-shadow:0 6px 24px #302b6310;
+}
+
+.card h2 {
+  color:#6554c9;
+}
+
+input {
+  width:100%;
+  max-width:350px;
+  padding:14px;
+  border:2px solid #e2dbfa;
+  border-radius:12px;
+  font-size:16px;
+}
+
+.answer {
+  display:block;
+  width:100%;
+  margin:12px 0;
+  background:#eeeaff;
+  color:var(--navy);
+  text-align:left;
+}
+
+.answer:hover {
+  background:#e0d5ff;
+  color:var(--navy);
+}
+
+.answer:disabled {
+  opacity:.7;
+  cursor:default;
+}
+
+#question {
+  font-size:26px;
+  font-weight:bold;
+  margin:25px 0;
+}
+
+#result,#lessonResult,#welcome {
+  font-weight:bold;
+  line-height:1.5;
+}
+
+footer {
+  text-align:center;
+  background:var(--navy);
+  color:white;
+  padding:30px 20px;
+  margin-top:30px;
+  line-height:1.7;
+}
+
+@media(max-width:600px) {
+  header {
+    justify-content:center;
+  }
+
+  .login-buttons {
+    justify-content:center;
+  }
+
+  .planet {
+    font-size:75px;
+  }
+
+  .hero {
+    padding:35px 20px;
+  }
+
+  .planets {
+    grid-template-columns:1fr;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div>
+    <img src="logo.png" class="logo" alt="EduPlanet Academy" onload="document.getElementById('logoFallback').hidden=true" onerror="this.hidden=true">
+
+    <h2 id="logoFallback">
+      🌍 EduPlanet Academy
+    </h2>
+  </div>
+
+  <div class="login-buttons">
+    <a class="button teacher" href="teacher.html">
+      👩‍🏫 Кабинет учителя
+    </a>
+
+    <a class="button" href="student.html">
+      🚀 Кабинет ученика
+    </a>
+  </div>
+</header>
+
+<div class="hero">
+
+  <div class="planet">🪐</div>
+
+  <h1>Твоя планета знаний и открытий</h1>
+
+  <p>
+    Путешествуй. Учись. Исследуй.<br>
+    Открывай новые возможности вместе с EduPlanet Academy!
+  </p>
+
+  <a class="button gold" href="student.html">🚀 Войти в кабинет ученика</a>
+
+</div>
+
+<nav>
+  <button data-page="home" onclick="show('home')">
+    🏠 Главная
+  </button>
+
+  <button data-page="courses" onclick="show('courses')">
+    🪐 Планеты знаний
+  </button>
+
+  <button data-page="test" onclick="show('test')">
+    🧠 Математическая разминка
+  </button>
+
+  <button data-page="lesson" onclick="show('lesson')">
+    🦊 Упражнение с Фокси
+  </button>
+</nav>
+
+<main>
+
+<section id="home">
+
+  <h2 class="section-title">
+    Учебные планеты
+  </h2>
+
+  <p class="subtitle">
+    Выполняй задания учителя, тренируй память и внимание, собирай звёздочки.
+  </p>
+
+  <div class="planets">
+
+    <div class="planet-card math">
+      <span>🦊</span>
+      <h3>MathPlanet</h3>
+      <p>Математика с Фокси</p>
+      <button onclick="show('lesson')">
+        Попробовать упражнение
+      </button>
+    </div>
+
+    <div class="planet-card mental">
+      <span>🧮</span>
+      <h3>MentalPlanet</h3>
+      <p>Ментальная арифметика</p>
+      <p>Онлайн-тренажёр ещё в разработке.</p>
+    </div>
+
+    <div class="planet-card reading">
+      <span>📚</span>
+      <h3>ReadPlanet</h3>
+      <p>Чтение и скорочтение</p>
+      <p>Тексты, режимы чтения и вопросы от учителя.</p><a class="button" href="student.html#homeworkSection">Мои задания</a>
+    </div>
+
+    <div class="planet-card brain">
+      <span>🧠</span>
+      <h3>BrainPlanet</h3>
+      <p>Память и внимание</p>
+      <p>Мемори, таблица Шульте, мнемотехника.</p><a class="button" href="logic.html">Открыть тренажёры</a>
+    </div>
+
+    <div class="planet-card logic">
+      <span>🧩</span>
+      <h3>LogicPlanet</h3>
+      <p>Логическое мышление</p>
+      <p>Упражнения на память, внимание и логику.</p><a class="button" href="logic.html">Тренироваться</a>
+    </div>
+
+    <div class="planet-card english">
+      <span>🤖</span>
+      <h3>EnglishPlanet</h3>
+      <p>Английский язык</p>
+      <p>Онлайн-тренажёр ещё в разработке.</p>
+    </div>
+
+    <div class="planet-card junior">
+      <span>🎨</span>
+      <h3>JuniorPlanet</h3>
+      <p>Подготовка к школе</p>
+      <p>Онлайн-тренажёр ещё в разработке.</p>
+    </div>
+
+  </div>
+
+  <div class="card" id="parents">
+    <h2>Для родителей</h2>
+    <p>Учитель выдаёт каждому ребёнку персональный логин и временный пароль. В кабинете доступны назначенные задания, тренажёры, звёздочки и результаты обучения.</p>
+    <p>Выберите язык кабинета. Для смены пароля откройте настройки непосредственно в кабинете ученика.</p>
+    <div class="login-buttons">
+      <a class="button" href="student.html?lang=uk">🇺🇦 Кабинет на украинском</a>
+      <a class="button teacher" href="student-ru.html?lang=ru">Кабинет на русском</a>
+      <a class="button teacher" href="family.html">Инструкция для родителей</a>
+    </div>
+  </div>
+</section>
+
+<section id="courses" hidden>
+
+  <div class="card">
+    <h2>🪐 Наши учебные планеты</h2>
+
+    <h3>🦊 MathPlanet</h3>
+    <p>Числа, примеры, задачи, дроби и уравнения.</p>
+
+    <h3>🧮 MentalPlanet</h3>
+    <p>Ментальная арифметика — направление в разработке для онлайн-тренажёров.</p>
+
+    <h3>📚 ReadPlanet</h3>
+    <p>Чтение, режимы работы с текстом и вопросы для проверки понимания.</p>
+
+    <h3>🧠 BrainPlanet</h3>
+    <p>Упражнения для развития памяти и внимания.</p>
+
+    <h3>🧩 LogicPlanet</h3>
+    <p>Головоломки, закономерности и логические задачи.</p>
+
+    <h3>🤖 EnglishPlanet</h3>
+    <p>Английский язык — направление в разработке.</p>
+
+    <h3>🎨 JuniorPlanet</h3>
+    <p>Развивающие задания и подготовка к школе — направление в разработке.</p>
+
+    <button onclick="show('home')">
+      ← К планетам
+    </button>
+  </div>
+
+</section>
+
+<section id="test" hidden>
+
+  <div class="card">
+
+    <h2>🧠 Математическая разминка</h2>
+
+    <p>Выбери правильный ответ. Результат этой открытой разминки не сохраняется в кабинете.</p>
+
+    <p id="testProgress"></p>
+
+    <div id="question"></div>
+    <div id="answers"></div>
+    <p id="result" role="status"></p>
+
+    <button id="nextButton" onclick="nextQuestion()">
+      Следующее задание
+    </button>
+
+  </div>
+
+</section>
+
+<section id="lesson" hidden>
+
+  <div class="card">
+
+    <h2>🦊 Упражнение. Знакомство с числами</h2>
+
+    <p>
+      Привет! Я Фокси.
+      Сегодня мы научимся находить пропущенные числа.
+    </p>
+
+    <h3>Продолжи ряд:</h3>
+
+    <p style="font-size:32px;text-align:center">
+      2, 4, 6, __, 10
+    </p>
+
+    <button class="answer" onclick="checkLesson(8)">8</button>
+
+    <button class="answer" onclick="checkLesson(7)">7</button>
+
+    <button class="answer" onclick="checkLesson(9)">9</button>
+
+    <p id="lessonResult" role="status"></p>
+
+  </div>
+
+</section>
+
+</main>
+
+<footer>
+  <strong>🌍 EduPlanet Academy © 2026</strong>
+  <br>
+  Маленькие шаги к большим открытиям!
+</footer>
+
+<script>
+
+function show(id) {
+
+  ['home','courses','test','lesson'].forEach(x=>{
+    document.getElementById(x).hidden=x!==id;
+  });
+
+  document.querySelectorAll('nav button').forEach(button=>{
+    button.classList.toggle('active',button.dataset.page===id);
+  });
+
+  if(id!=='home'){
+    document.querySelector('nav').scrollIntoView({
+      behavior:'smooth'
+    });
+  }
+}
+
+
+
+const questions=[
+  {q:'Сколько будет 5 + 3?',a:[6,8,9],c:8},
+  {q:'Какое число идёт после 19?',a:[18,20,21],c:20},
+  {q:'Сколько будет 10 − 4?',a:[5,6,7],c:6},
+  {q:'Какое число больше: 12 или 9?',a:[9,12,10],c:12},
+  {q:'Сколько будет 2 × 3?',a:[5,6,8],c:6}
+];
+
+let current=0;
+let score=0;
+let answered=false;
+let finished=false;
+
+function renderQuestion(){
+
+  answered=false;
+
+  const q=questions[current];
+
+  document.getElementById('testProgress').textContent=
+    'Задание '+(current+1)+' из '+questions.length;
+
+  document.getElementById('question').textContent=q.q;
+
+  const answers=document.getElementById('answers');
+
+  answers.replaceChildren();
+
+  q.a.forEach(n=>{
+
+    const b=document.createElement('button');
+
+    b.className='answer';
+    b.textContent=n;
+    b.onclick=()=>answer(n);
+
+    answers.appendChild(b);
+
+  });
+
+  document.getElementById('result').textContent='';
+
+  document.getElementById('nextButton').textContent=
+    'Следующее задание';
+
+}
+
+function answer(n){
+
+  if(answered||finished)return;
+
+  answered=true;
+
+  document.querySelectorAll('#answers button').forEach(b=>{
+    b.disabled=true;
+  });
+
+  if(n===questions[current].c){
+
+    score++;
+
+    document.getElementById('result').textContent=
+      'Правильно! Отличная работа! ⭐';
+
+  } else {
+
+    document.getElementById('result').textContent=
+      'Правильный ответ: '+questions[current].c;
+
+  }
+
+}
+
+function nextQuestion(){
+
+  if(finished){
+
+    current=0;
+    score=0;
+    finished=false;
+    renderQuestion();
+    return;
+
+  }
+
+  if(!answered){
+
+    document.getElementById('result').textContent=
+      'Сначала выбери ответ!';
+
+    return;
+
+  }
+
+  current++;
+
+  if(current>=questions.length){
+
+    finished=true;
+
+    document.getElementById('question').textContent=
+      '🎉 Разминка завершена!';
+
+    document.getElementById('answers').replaceChildren();
+
+    document.getElementById('result').textContent=
+      'Твой результат: '+score+' из '+questions.length+'.';
+
+    document.getElementById('nextButton').textContent=
+      'Попробовать ещё раз';
+
+    return;
+  }
+
+  renderQuestion();
+
+}
+
+function checkLesson(n){
+
+  document.getElementById('lessonResult').textContent=
+
+    n===8
+    ? 'Отлично! Правильный ответ! 🦊⭐'
+    : 'Подумай ещё: числа увеличиваются на 2.';
+
+}
+
+renderQuestion();
+show('home');
+
+</script>
+
+</body>
+</html>

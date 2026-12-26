@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<script src="edu-language.js" data-page="logic" data-lang="ru"></script><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EduPlanet Academy — BrainPlanet</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#302954;--muted:#69637e;--navy:#302b63;--purple:#7659d6;--gold:#ffda7b;--mint:#dff6f1;--bg:#f6f4ff;--line:#e7e1f4}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Arial,sans-serif}
+[hidden]{display:none!important}
+header{background:white;border-bottom:1px solid var(--line)}
+.header{max-width:1320px;margin:auto;padding:16px 24px;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{display:block;width:clamp(170px,22vw,235px);height:auto}
+.nav{display:flex;gap:8px;flex-wrap:wrap}
+button,.button,select{font:inherit}
+button,.button{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:13px;padding:12px 18px;background:var(--purple);color:white;text-decoration:none;font-weight:700;cursor:pointer}
+button:hover:not(:disabled),.button:hover{filter:brightness(.94)}
+button:disabled{cursor:not-allowed;opacity:.53}
+button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #079b96;outline-offset:4px}
+.secondary{background:#eee9fc;color:#514084}
+main{max-width:1320px;margin:auto;padding:28px clamp(14px,3vw,38px)}
+h1,h2,h3,p{margin-top:0}h1{font-size:clamp(28px,4vw,40px);line-height:1.13;margin-bottom:8px}h2{font-size:21px;line-height:1.25;margin-bottom:16px}p:last-child{margin-bottom:0}
+.hint{color:var(--muted)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0}
+.tab{background:white;color:#564985;border:1px solid var(--line);min-width:180px}
+.tab[aria-pressed=true]{background:var(--navy);color:white;border-color:var(--navy)}
+.game{display:grid;grid-template-columns:284px minmax(0,1fr);gap:18px;align-items:start}
+.settings,.arena{background:white;border:1px solid var(--line);border-radius:24px;padding:22px;box-shadow:0 5px 20px #30295407;min-width:0}
+fieldset{border:0;padding:0;margin:0;min-width:0}
+label{display:block;font-size:14px;font-weight:bold;margin:0 0 6px}
+select{width:100%;padding:11px 10px;border:1px solid #d9d3ec;border-radius:11px;margin-bottom:14px;color:var(--ink);background:white}
+.start{width:100%;margin-top:6px}
+.note{font-size:13px;color:var(--muted);margin:12px 0 0}
+.arena-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.arena-top h2{margin:0}.arena-top button{font-size:13px;padding:9px 12px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 14px}
+.stat{background:#f7f4fc;border-radius:14px;padding:10px 12px;min-width:0}
+.stat span{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.stat strong{display:block;font-size:clamp(18px,3vw,27px);font-variant-numeric:tabular-nums;line-height:1.2;margin-top:5px}
+.instruction{min-height:45px;display:flex;align-items:center;justify-content:center;text-align:center;background:#fff1c9;color:#6f4b16;border-radius:14px;padding:10px 14px;font-weight:bold;margin-bottom:14px}
+.board{--cols:4;--mobile-cols:3;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:10px;max-width:880px;margin:0 auto;min-width:0}
+.memory-card{position:relative;display:grid;place-items:center;overflow:hidden;aspect-ratio:1.15;min-width:0;min-height:0;border-radius:17px;border:2px solid transparent;background:linear-gradient(140deg,#484075,#7460bb);color:white;padding:8px;isolation:isolate}
+.memory-card .symbol{font-family:Arial,"Segoe UI Emoji","Apple Color Emoji",sans-serif;font-size:clamp(27px,4.6vw,60px);line-height:1;user-select:none}
+.memory-card.face .symbol{position:absolute;inset:0;background-repeat:no-repeat;background-size:400% 300%;border-radius:inherit}
+.memory-card .number{z-index:2;position:absolute;top:6px;right:8px;font-size:12px;line-height:20px;width:20px;height:20px;border-radius:50%;background:#ffffff23;color:#fff;display:grid;place-items:center}
+.memory-card .back-icon{position:absolute;bottom:8px;left:10px;color:#d7cbff;font-size:13px}
+.memory-card:disabled{opacity:1;cursor:default}
+.memory-card.face{background:#f1ebff;border-color:#d9ccfa;color:var(--ink)}
+.memory-card.face .number{background:#fff;color:#302954;box-shadow:0 1px 5px #30295423}
+.memory-card.face .back-icon{display:none}
+.memory-card.matched{background:#dff6f1;border-color:#56b6a5;box-shadow:inset 0 0 0 1px #9dd8ca}
+.memory-card.matched .number{background:#bde8dc;color:#175c53}
+.memory-card.matched:after{content:"✓";position:absolute;top:6px;left:8px;z-index:2;background:#287d70;color:white;border-radius:50%;width:23px;height:23px;display:grid;place-items:center;font-weight:bold}
+.memory-card.wrong{background:#ffecdf;border-color:#d79872}
+.memory-card:not(.face):not(:disabled):hover{border-color:#d7c4ff;filter:brightness(1.12)}
+.schulte-board{--size:5;display:grid;grid-template-columns:repeat(var(--size),minmax(0,1fr));gap:7px;max-width:520px;margin:0 auto;min-width:0}
+.schulte-cell{aspect-ratio:1;min-width:0;min-height:0;padding:3px;border:1px solid #dcd5ef;border-radius:13px;background:#f5f1ff;color:var(--ink);font-size:clamp(18px,4vw,32px);font-weight:bold;font-variant-numeric:tabular-nums}
+.schulte-cell:disabled{opacity:1;cursor:default}
+.schulte-cell.found{background:#def4ed;color:#27685b;border-color:#a6d9ca}
+.schulte-cell.wrong{background:#ffeadc;border-color:#e2a788;color:#8b4428}
+.schulte-cell:not(:disabled):hover{background:#e8dfff}
+.empty{display:grid;place-items:center;min-height:285px;border:2px dashed #ded6f1;color:var(--muted);border-radius:20px;padding:20px;text-align:center;background:#faf8ff}
+.result{margin-top:18px;border-radius:16px;background:#e7f6ef;padding:20px;color:#245b4f}
+.result.partial{background:#fff2d3;color:#6f4b16}
+.result h3{margin-bottom:6px;font-size:21px}.result p{margin-bottom:12px}
+.result-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+footer{font-size:13px;text-align:center;padding:20px;color:var(--muted)}
+.game:fullscreen{background:var(--bg);padding:24px;overflow:auto;align-content:start}
+.game:fullscreen .arena{min-height:calc(100vh - 48px)}
+@media(max-width:850px){.game{grid-template-columns:1fr}.game.playing .settings{display:none}.fields{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.game:fullscreen{padding:12px}.header{padding:12px 16px}.board{gap:8px}}
+@media(max-width:500px){.settings,.arena{padding:14px;border-radius:18px}.tabs{gap:8px}.tab{min-width:0;flex:1;font-size:14px;padding:11px}.board{grid-template-columns:repeat(var(--mobile-cols),minmax(0,1fr));gap:6px}.memory-card{border-radius:12px;aspect-ratio:.95;padding:5px}.memory-card .number{font-size:10px;top:3px;right:3px;width:16px;height:16px}.memory-card .back-icon{display:none}.schulte-board{gap:4px}.schulte-cell{border-radius:8px;font-size:clamp(14px,5vw,25px)}.stat{padding:10px 7px}.stat span{font-size:11px}.nav{width:100%}.nav a{flex:1;font-size:14px;padding:10px}}
+/* Spatial recall — a separate original training activity. */
+.mnemo-workspace{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-items:start}
+.mnemo-workspace.with-bank{grid-template-columns:minmax(0,1fr) minmax(150px,24%)}
+.mnemo-board{--mnemo-size:3;display:grid;grid-template-columns:repeat(var(--mnemo-size),minmax(0,1fr));gap:5px;width:100%;max-width:660px;justify-self:center}
+.mnemo-cell,.mnemo-token{position:relative;display:grid;place-items:center;min-width:0;min-height:0;aspect-ratio:1;border:1px solid #d9d0ed;border-radius:10px;overflow:hidden;padding:2px;background:#f4efff;color:var(--ink);font-weight:bold;cursor:pointer}
+.mnemo-cell:disabled,.mnemo-token:disabled{opacity:1;cursor:default}
+.mnemo-cell.empty-cell{background:#faf8ff;border:2px dashed #dcd3ef}
+.mnemo-cell.correct{box-shadow:inset 0 0 0 3px #259a80;border-color:#259a80}
+.mnemo-cell.incorrect{box-shadow:inset 0 0 0 3px #bf655a;border-color:#bf655a}
+.mnemo-cell.correct:after,.mnemo-cell.incorrect:after{position:absolute;right:2px;top:2px;border-radius:50%;color:white;font-size:12px;width:17px;height:17px;line-height:17px;text-align:center;z-index:2}
+.mnemo-cell.correct:after{content:"✓";background:#177d69}
+.mnemo-cell.incorrect:after{content:"×";background:#b7594b}
+.mnemo-token{border:2px solid transparent;aspect-ratio:1.125;touch-action:manipulation}
+.mnemo-token.chosen{border-color:#5e3ec7;box-shadow:0 0 0 2px #cfc1ff}
+.mnemo-token:disabled{opacity:.27}
+.mnemo-picture{position:absolute;inset:0;border-radius:inherit;background-repeat:no-repeat;pointer-events:none;background-color:white}
+.mnemo-label{font-size:clamp(10px,2.3vw,20px);line-height:1.1;word-break:normal;overflow-wrap:anywhere;max-width:100%;pointer-events:none;text-align:center}
+.mnemo-board.n-large .mnemo-label{font-size:clamp(8px,1.4vw,15px)}
+.mnemo-board.n-large .mnemo-cell{border-radius:5px}
+.mnemo-color{position:absolute;inset:2px;border-radius:inherit;pointer-events:none}
+.mnemo-qty{position:absolute;right:3px;bottom:3px;z-index:2;background:white;color:#2f2750;font-weight:bold;font-size:11px;padding:1px 5px;border-radius:12px;box-shadow:0 1px 4px #0003;pointer-events:none}
+.mnemo-bank-panel h3{font-size:16px;margin:0 0 5px}
+.mnemo-bank{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:9px;max-height:600px;overflow:auto;padding:3px}
+.mnemo-bank .mnemo-label{font-size:13px;padding:4px}
+.mnemo-small{padding:7px 10px;font-size:12px;margin-top:8px}
+.mnemo-bank-panel .note{margin:4px 0 0;min-height:38px}
+@media(max-width:850px){.mnemo-workspace.with-bank{grid-template-columns:minmax(0,1fr)}.mnemo-bank{grid-template-columns:repeat(6,minmax(0,1fr));max-height:260px}.mnemo-board{max-width:600px}}
+@media(max-width:500px){.mnemo-board{gap:3px}.mnemo-cell{border-radius:5px}.mnemo-bank{grid-template-columns:repeat(4,minmax(0,1fr));max-height:250px}.mnemo-board.n-large .mnemo-label{font-size:8px}.mnemo-cell.correct:after,.mnemo-cell.incorrect:after{font-size:9px;width:12px;height:12px;line-height:12px}}
+
+
+/* Compact adaptive spatial memory: leave the other two trainers unchanged. */
+#mnemoGame.playing{grid-template-columns:minmax(0,1fr);scroll-margin-top:4px}
+#mnemoGame.playing .settings{display:none}
+#mnemoGame .arena{--field-fit:max(225px,calc(100vh - 245px));--bank-fit:max(180px,calc(100vh - 305px))}
+@supports(height:100dvh){#mnemoGame .arena{--field-fit:max(225px,calc(100dvh - 245px));--bank-fit:max(180px,calc(100dvh - 305px))}}
+#mnemoGame.playing .arena{padding:12px 16px}
+#mnemoGame.playing .arena-top{margin-bottom:7px;gap:6px}
+#mnemoGame.playing .arena-top h2{font-size:19px}
+#mnemoGame.playing .arena-top button{padding:6px 10px}
+#mnemoGame.playing .stats{margin-bottom:7px;gap:6px}
+#mnemoGame.playing .stat{padding:6px 9px;border-radius:10px}
+#mnemoGame.playing .stat strong{font-size:21px;margin-top:3px}
+#mnemoGame.playing .instruction{min-height:0;padding:7px 10px;margin-bottom:9px;font-size:14px;line-height:1.3}
+#mnemoGame .mnemo-workspace{gap:12px;align-items:start}
+#mnemoGame .mnemo-workspace.with-bank{grid-template-columns:minmax(0,1fr) minmax(0,1fr);max-width:1020px;margin:0 auto}
+#mnemoGame .mnemo-board{gap:3px;max-width:min(100%,var(--field-fit),calc(var(--mnemo-size) * 85px),490px)}
+#mnemoGame .mnemo-cell{border-radius:6px;padding:1px}
+#mnemoGame .mnemo-board.n-large .mnemo-cell{border-radius:4px}
+#mnemoGame .mnemo-bank-panel{width:100%;max-width:480px;justify-self:center;min-width:0}
+#mnemoGame .mnemo-bank-panel h3{font-size:14px;margin:0 0 2px}
+#mnemoGame .mnemo-bank-panel .note{margin:2px 0;min-height:0;font-size:12px;line-height:1.3}
+#mnemoGame .mnemo-small{font-size:11px;padding:4px 8px;margin-top:3px}
+#mnemoGame .mnemo-bank{grid-template-columns:repeat(var(--mnemo-bank-cols,3),minmax(0,1fr));gap:3px;margin:5px 0 0;padding:2px;width:100%;max-width:min(100%,var(--bank-fit),calc(var(--mnemo-bank-cols,3) * 62px),445px);max-height:var(--field-fit);overflow:auto}
+#mnemoGame .mnemo-token{aspect-ratio:1;border-radius:5px;padding:1px}
+#mnemoGame .mnemo-qty{font-size:9px;padding:0 3px;line-height:13px;right:1px;bottom:1px}
+#mnemoGame .mnemo-qty[hidden]{display:none!important}
+#mnemoGame .mnemo-label{font-size:clamp(9px,1.4vw,17px)}
+#mnemoGame .mnemo-board.n-large .mnemo-label,#mnemoGame .mnemo-bank .mnemo-label{font-size:clamp(8px,1vw,13px);padding:1px}
+#mnemoGame .mnemo-cell.correct:after,#mnemoGame .mnemo-cell.incorrect:after{font-size:10px;width:14px;height:14px;line-height:14px}
+#mnemoGame.playing .result-actions{justify-content:center;margin-top:9px;gap:7px}
+#mnemoGame.playing .result-actions button{padding:8px 13px;font-size:14px}
+#mnemoGame:fullscreen{padding:10px}
+#mnemoGame:fullscreen .arena{min-height:0}
+@media(max-width:760px){
+  #mnemoGame .mnemo-workspace.with-bank{grid-template-columns:minmax(0,1fr)}
+  #mnemoGame .mnemo-board{max-width:min(100%,370px,var(--field-fit),calc(var(--mnemo-size)*85px))}
+  #mnemoGame .mnemo-bank-panel{max-width:370px}
+  #mnemoGame .mnemo-bank{max-width:min(100%,calc(var(--mnemo-bank-cols,3)*62px));max-height:220px}
+  #mnemoGame.playing .arena{padding:10px}
+  #mnemoGame .mnemo-board.n-large .mnemo-label{font-size:8px}
+  #mnemoGame .mnemo-qty{font-size:8px}
+}
+@media(max-height:500px) and (min-width:761px){
+  #mnemoGame .arena{--field-fit:max(175px,calc(100vh - 205px));--bank-fit:max(150px,calc(100vh - 265px))}
+  #mnemoGame.playing .arena{padding:7px 10px}
+  #mnemoGame.playing .stat strong{font-size:17px}
+  #mnemoGame.playing .instruction{font-size:12px;padding:4px}
+}
+
+#assignmentBanner{background:white;border:1px solid var(--line);padding:13px 16px;border-radius:16px;margin:12px 0}
+#assignmentBanner h2{font-size:19px;margin:0 0 6px}
+#assignmentBanner p{margin:0 0 8px;color:var(--ink)}
+#assignmentBanner .button,#assignmentBanner button{padding:7px 12px;font-size:14px}
+</style>
+</head>
+<body>
+<header><div class="header">
+  <a href="index.html"><img class="logo" src="logo.png" alt="EduPlanet Academy"></a>
+  <div class="nav"><a class="button secondary" href="teacher.html">Кабинет учителя</a><a class="button secondary" href="student.html">Кабинет ученика</a></div>
+</div></header>
+<main>
+  <h1>🧠 BrainPlanet</h1>
+  <p class="hint">Тренируй память и внимание в своём темпе.</p>
+  <section id="assignmentBanner" hidden aria-live="polite">
+    <h2 id="assignmentTitle">Домашнее задание</h2>
+    <p id="assignmentMessage">Загружаем задание…</p>
+    <a class="button secondary" href="student.html#homeworkSection">← К моим заданиям</a>
+    <button type="button" id="assignmentRetry" hidden>Повторить сохранение</button>
+  </section>
+  <nav class="tabs" id="trainerTabs" aria-label="Выбери тренажёр">
+    <button type="button" class="tab" id="memoryTab" aria-pressed="true">🪐 Космическое мемори</button>
+    <button type="button" class="tab" id="schulteTab" aria-pressed="false">🔢 Таблица Шульте</button>
+    <button type="button" class="tab" id="mnemoTab" aria-pressed="false">🌌 Космическая память</button>
+  </nav>
+
+  <section class="game" id="memoryGame" aria-label="Космическое мемори">
+    <div class="settings">
+      <h2>Настройки</h2>
+      <form id="memoryForm">
+        <fieldset id="memoryFields"><div class="fields">
+          <div><label for="memoryGroup">Найти одинаковые</label><select id="memoryGroup"><option value="2" selected>Пары — 2 карточки</option><option value="3">Тройки — 3 карточки</option></select></div>
+          <div><label for="memoryCount">Количество карточек</label><select id="memoryCount"></select></div>
+          <div><label for="memoryPreview">Время запоминания</label><select id="memoryPreview"><option value="3" selected>3 секунды</option><option value="4">4 секунды</option><option value="5">5 секунд</option></select></div>
+          <div><label for="memoryLimit">Время поиска</label><select id="memoryLimit"><option value="0" selected>Без ограничений</option><option value="30">30 секунд</option><option value="60">60 секунд</option><option value="90">90 секунд</option></select></div>
+        </div></fieldset>
+        <button class="start" type="submit" id="memoryStart">🚀 Начать</button>
+      </form>
+    </div>
+    <div class="arena">
+      <div class="arena-top"><h2>Космические приключения</h2><button type="button" class="secondary" id="memoryFull">⛶ На весь экран</button></div>
+      <div class="stats">
+        <div class="stat"><span>Время</span><strong id="memoryTime">00:00</strong></div>
+        <div class="stat"><span>Найдено комплектов</span><strong id="memoryMatched">0 / 4</strong></div>
+        <div class="stat"><span>Ошибки</span><strong id="memoryMistakes">0</strong></div>
+      </div>
+      <div class="instruction" id="memoryInstruction" aria-live="polite">Выбери настройки и начни игру.</div>
+      <div class="empty" id="memoryEmpty">Запомни, где герои EduPlanet путешествуют в космосе. Затем найди одинаковые приключения.</div>
+      <div class="board" id="memoryBoard" hidden></div>
+      <div class="result-actions"><button type="button" id="memoryStop" class="secondary" disabled>Остановить игру</button></div>
+      <div class="result" id="memoryResult" role="status" hidden><h3 id="memoryResultTitle"></h3><p id="memoryResultText"></p><button type="button" id="memoryAgain">Играть ещё раз</button></div>
+    </div>
+  </section>
+
+  <section class="game" id="schulteGame" aria-label="Таблица Шульте" hidden>
+    <div class="settings">
+      <h2>Настройки</h2>
+      <form id="schulteForm">
+        <fieldset id="schulteFields">
+          <label for="schulteSize">Размер таблицы</label><select id="schulteSize"><option value="3">3 × 3 (1–9)</option><option value="4">4 × 4 (1–16)</option><option value="5" selected>5 × 5 (1–25)</option><option value="6">6 × 6 (1–36)</option></select>
+          <label for="schulteOrder">Порядок поиска</label><select id="schulteOrder"><option value="asc" selected>От меньшего к большему</option><option value="desc">От большего к меньшему</option></select>
+          <label for="schulteMark">Отмечать найденные числа</label><select id="schulteMark"><option value="yes" selected>Да</option><option value="no">Нет</option></select>
+        </fieldset>
+        <button class="start" type="submit" id="schulteStart">🚀 Начать</button>
+        <p class="note">Находи числа по порядку. В каждой таблице числа расположены случайно.</p>
+      </form>
+    </div>
+    <div class="arena">
+      <div class="arena-top"><h2>Моё внимание</h2><button type="button" class="secondary" id="schulteFull">⛶ На весь экран</button></div>
+      <div class="stats">
+        <div class="stat"><span>Время</span><strong id="schulteTime">00:00</strong></div>
+        <div class="stat"><span>Найдено чисел</span><strong id="schulteFound">0 / 25</strong></div>
+        <div class="stat"><span>Ошибки</span><strong id="schulteMistakes">0</strong></div>
+      </div>
+      <div class="instruction" id="schulteInstruction" aria-live="polite">Выбери размер и начни тренировку.</div>
+      <div class="empty" id="schulteEmpty">Таблица с числами появится после нажатия «Начать».</div>
+      <div class="schulte-board" id="schulteBoard" hidden></div>
+      <div class="result-actions"><button type="button" class="secondary" id="schulteStop" disabled>Остановить игру</button></div>
+      <div class="result" id="schulteResult" role="status" hidden><h3 id="schulteResultTitle"></h3><p id="schulteResultText"></p><button type="button" id="schulteAgain">Новая таблица</button></div>
+    </div>
+  </section>
+  <section class="game" id="mnemoGame" aria-label="Космическая память" hidden>
+    <div class="settings">
+      <h2>Настройки</h2>
+      <form id="mnemoForm">
+        <fieldset id="mnemoFields"><div class="fields">
+          <div><label for="mnemoSize">Размер поля</label><select id="mnemoSize"><option value="3" selected>3 × 3</option><option value="4">4 × 4</option><option value="5">5 × 5</option><option value="6">6 × 6</option><option value="7">7 × 7</option><option value="8">8 × 8</option><option value="9">9 × 9</option></select></div>
+          <div><label for="mnemoMode">Режим</label><select id="mnemoMode"><option value="pictures" selected>Картинки</option><option value="words">Слова</option><option value="numbers">Числа</option><option value="colors">Цвета</option></select></div>
+          <div id="mnemoCategoryBox"><label for="mnemoCategory">Тема картинок</label><select id="mnemoCategory"><option value="all" selected>Все темы</option><option value="objects">Предметы и игрушки</option><option value="animals">Животные</option><option value="food">Еда</option><option value="nature">Природа</option><option value="transport">Транспорт</option><option value="professions">Профессии</option></select></div><div id="mnemoDigitBox" hidden><label for="mnemoDigits">Разрядность чисел</label><select id="mnemoDigits"><option value="1">1 разряд</option><option value="2" selected>2 разряда</option><option value="3">3 разряда</option></select></div>
+          <div><label for="mnemoPreview">Запоминание</label><select id="mnemoPreview"><option value="0" selected>Пока не нажму «Запомнил»</option><option value="3">3 секунды</option><option value="5">5 секунд</option><option value="10">10 секунд</option><option value="15">15 секунд</option><option value="20">20 секунд</option><option value="30">30 секунд</option><option value="60">1 минута</option><option value="90">1,5 минуты</option><option value="120">2 минуты</option><option value="180">3 минуты</option></select></div>
+        </div></fieldset>
+        <button type="submit" class="start" id="mnemoStart">🚀 Начать</button>
+        <p class="note" id="mnemoNote">Запоминай расположение и придумывай свою историю.</p>
+      </form>
+    </div>
+    <div class="arena">
+      <div class="arena-top"><h2>Космическая память</h2><button type="button" class="secondary" id="mnemoFull">⛶ На весь экран</button></div>
+      <div class="stats">
+        <div class="stat"><span id="mnemoTimeLabel">Время</span><strong id="mnemoTime">00:00</strong></div>
+        <div class="stat"><span>Заполнено клеток</span><strong id="mnemoFilled">0 / 9</strong></div>
+        <div class="stat"><span>Правильно</span><strong id="mnemoScore">—</strong></div>
+      </div>
+      <div class="instruction" id="mnemoInstruction" aria-live="polite">Запомни места картинок, а затем восстанови поле.</div>
+      <div class="empty" id="mnemoEmpty">Выбери размер поля и начни тренировку.</div>
+      <div id="mnemoWorkspace" class="mnemo-workspace" hidden>
+        <div class="mnemo-board" id="mnemoBoard" aria-label="Поле памяти"></div>
+        <aside id="mnemoBankPanel" class="mnemo-bank-panel" hidden>
+          <h3>Карточки для поля</h3>
+          <p class="note" id="mnemoSelected">Выбери карточку, затем клетку.</p>
+          <button type="button" class="secondary mnemo-small" id="mnemoUnselect" disabled>Отменить выбор</button>
+          <div id="mnemoBank" class="mnemo-bank" aria-label="Доступные карточки"></div>
+        </aside>
+      </div>
+      <div class="result-actions">
+        <button type="button" id="mnemoRemembered" hidden>Я запомнил / запомнила</button>
+        <button type="button" class="secondary" id="mnemoStop" disabled>Остановить игру</button>
+        <button type="button" class="secondary" id="mnemoClear" hidden>Очистить поле</button>
+        <button type="button" id="mnemoCheck" hidden>Проверить</button>
+      </div>
+      <div id="mnemoResult" class="result" role="status" hidden>
+        <h3 id="mnemoResultTitle"></h3><p id="mnemoResultText"></p>
+        <div class="result-actions"><button type="button" id="mnemoAgain">Новое поле</button><button type="button" class="secondary" id="mnemoReveal">Показать правильное поле</button></div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer>EduPlanet Academy © 2026</footer>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const assignmentId=typeof location==="undefined"?"":(new URLSearchParams(location.search).get("homework")||"");
+let assignmentSession=null, assignmentPending=null, assignmentBusy=false;
+function assignmentBlocked(game){
+  return Boolean(assignmentId)&&(!assignmentSession||assignmentSession.task.trainer.game!==game||assignmentSession.task.status!=="assigned"||assignmentSession.task.starAwarded||assignmentBusy||assignmentPending);
+}
+function applyAssignmentSettings(t){
+  const set=(id,value)=>{$(id).value=String(value);};
+  if(t.game==="memory"){
+    set("memoryGroup",t.group);fillCount();set("memoryCount",t.count);set("memoryPreview",t.preview);set("memoryLimit",t.limit);
+  }else if(t.game==="schulte"){
+    set("schulteSize",t.size);set("schulteOrder",t.order);set("schulteMark",t.mark);
+  }else if(t.game==="mnemo"){
+    set("mnemoSize",t.size);set("mnemoMode",t.mode);set("mnemoCategory",t.category);set("mnemoDigits",t.digits);set("mnemoPreview",t.preview);
+  }
+}
+function beginAssignedRound(game){
+  if(!assignmentId)return true;
+  if(assignmentBlocked(game))return false;
+  applyAssignmentSettings(assignmentSession.task.trainer);
+  return true;
+}
+function syncAssignmentButtons(){
+  if(!assignmentId)return;
+  for(const [game,phase] of [["memory",m.phase],["schulte",s.phase],["mnemo",n.phase]]){
+    const blocked=assignmentBlocked(game);
+    $(game+"Fields").disabled=true;
+    $(game+"Start").disabled=blocked||["preview","recall","play","loading"].includes(phase);
+    $(game+"Again").disabled=blocked;
+  }
+  $("assignmentRetry").hidden=!assignmentPending||assignmentBusy;
+}
+function assignmentInfo(message){
+  $("assignmentMessage").textContent=message;
+}
+function updateAssignmentBanner(){
+  if(!assignmentSession)return;
+  const task=assignmentSession.task;
+  $("assignmentTitle").textContent="ДЗ: "+task.title;
+  if(task.starAwarded || task.status==="completed"){
+    assignmentInfo("✅ Все упражнения выполнены. ⭐ Ты получил / получила одну звёздочку! Вернись в кабинет.");
+  }else{
+    assignmentInfo("Выполнено упражнений: "+task.progress+" / "+task.trainer.rounds+". За всё задание — одна звёздочка.");
+  }
+}
+async function saveAssignedRound(){
+  if(!assignmentSession||!assignmentPending||assignmentBusy)return;
+  const session=assignmentSession, pending=assignmentPending;
+  if(session.auth.currentUser?.uid!==session.uid)return;
+  assignmentBusy=true;syncAssignmentButtons();assignmentInfo("Сохраняем выполнение…");
+  try{
+    const saved=await session.api.runTransaction(session.db,async tx=>{
+      const snap=await tx.get(session.ref);
+      if(!snap.exists())throw new Error("assignment missing");
+      const task=snap.data();
+      if(task.studentId!==session.task.studentId||task.teacherId!==session.task.teacherId||!task.trainer)throw new Error("assignment changed");
+      if(task.starAwarded||task.status==="completed")return task;
+      if(task.status!=="assigned")throw new Error("assignment closed");
+      // An uncertain retry or a second tab cannot count the same progress index twice.
+      if(task.progress!==pending.progress)return task;
+      if(JSON.stringify(task.trainer)!==JSON.stringify(session.task.trainer)){
+        // Firestore may return map keys in a different order.
+        const a=task.trainer,b=session.task.trainer;
+        if(Object.keys(a).length!==Object.keys(b).length||Object.keys(a).some(k=>a[k]!==b[k]))throw new Error("settings changed");
+      }
+      const progress=task.progress+1, done=progress===task.trainer.rounds;
+      if(done){
+        const studentRef=session.api.doc(session.db,"students",task.studentId);
+        const studentSnap=await tx.get(studentRef);
+        if(!studentSnap.exists())throw new Error("student");
+        const student=studentSnap.data();
+        if(student.authUid!==session.uid||student.teacherId!==task.teacherId||student.status!=="active")throw new Error("access");
+        tx.update(studentRef,{stars:student.stars+1,lastAwardHomework:session.ref.id});
+      }
+      const roundResults={...(task.roundResults||{}),["r"+progress]:{...pending.metrics,at:session.api.serverTimestamp()}};
+      const change={progress,status:done?"completed":"assigned",starAwarded:done,roundResults};
+      tx.update(session.ref,change);
+      return {...task,...change};
+    });
+    if(assignmentSession!==session)return;
+    session.task=saved;assignmentPending=null;updateAssignmentBanner();
+    if(saved.starAwarded){
+      $(saved.trainer.game+"ResultTitle").textContent="⭐ ДЗ выполнено! Звёздочка начислена.";
+      $("assignmentBanner").scrollIntoView({block:"start",behavior:"auto"});
+    }else{
+      $(saved.trainer.game+"ResultTitle").textContent="Упражнение засчитано! "+saved.progress+" / "+saved.trainer.rounds;
+    }
+  }catch(error){
+    console.error("assignment save",error);
+    if(assignmentSession===session){
+      assignmentInfo("Не удалось сохранить. Нажми «Повторить сохранение», выполнять упражнение заново не нужно.");
+      $("assignmentBanner").scrollIntoView({block:"start",behavior:"auto"});
+    }
+  }finally{
+    if(assignmentSession===session){assignmentBusy=false;syncAssignmentButtons();}
+  }
+}
+function assignmentRoundFinished(game,success,metrics){
+  if(!assignmentId||assignmentBlocked(game))return;
+  if(!success){
+    assignmentInfo("Попробуй ещё раз. Упражнение будет засчитано после правильного выполнения.");
+    return;
+  }
+  const ms=value=>Math.min(604800000,Math.max(0,Math.round(Number(value)*1000)||0));
+  assignmentPending={progress:assignmentSession.task.progress,metrics:{
+    durationMs:ms(metrics.elapsed),memorizeMs:ms(metrics.memorize||0),
+    mistakes:Math.min(1000000,Math.max(0,Math.round(metrics.mistakes)||0)),
+    correct:metrics.correct,total:metrics.total
+  }};
+  saveAssignedRound();
+}
+async function initAssignedHomework(){
+  if(!assignmentId)return;
+  $("assignmentBanner").hidden=false;$("trainerTabs").hidden=true;
+  for(const game of ["memory","schulte","mnemo"])$(game+"Game").hidden=true;
+  $("assignmentRetry").addEventListener("click",saveAssignedRound);
+  if(!/^[A-Za-z0-9_-]{1,128}$/.test(assignmentId)){assignmentInfo("Неверная ссылка на задание.");return;}
+  try{
+    const [firebase,authApi,api]=await Promise.all([
+      import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js"),
+      import("https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js"),
+      import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js")
+    ]);
+    const app=firebase.initializeApp({
+      apiKey:"AIzaSyBK5KPt1_UthdWuWK5aaR9NhG3ZZ24Q6UQ",
+      authDomain:"smartoria-academy.firebaseapp.com",projectId:"smartoria-academy",
+      storageBucket:"smartoria-academy.firebasestorage.app",
+      messagingSenderId:"721644349399",appId:"1:721644349399:web:3b0c80a5689fee1cbb0d92"
+    });
+    const auth=authApi.getAuth(app), db=api.getFirestore(app);
+    let loadVersion=0;
+    authApi.onAuthStateChanged(auth,async user=>{
+      const version=++loadVersion;
+      assignmentSession=null;assignmentPending=null;assignmentBusy=false;
+      resetMemory();resetSchulte();resetMnemo();
+      for(const game of ["memory","schulte","mnemo"])$(game+"Game").hidden=true;
+      syncAssignmentButtons();$("assignmentTitle").textContent="Домашнее задание";
+      if(!user){assignmentInfo("Войди в кабинет ученика, чтобы выполнить назначенное ДЗ.");return;}
+      try{
+        const ref=api.doc(db,"homework",assignmentId), snap=await api.getDoc(ref);
+        if(version!==loadVersion||auth.currentUser?.uid!==user.uid)return;
+        if(!snap.exists())throw new Error("not found");
+        const task=snap.data();
+        if(!task.trainer||!["memory","schulte","mnemo"].includes(task.trainer.game))throw new Error("not a trainer");
+        const studentSnap=await api.getDoc(api.doc(db,"students",task.studentId));
+        if(version!==loadVersion||auth.currentUser?.uid!==user.uid)return;
+        const student=studentSnap.data();
+        if(!studentSnap.exists()||student.authUid!==user.uid||student.status!=="active"||student.teacherId!==task.teacherId)throw new Error("not assigned");
+        assignmentSession={auth,db,api,uid:user.uid,ref,task};
+        updateAssignmentBanner();
+        if(task.status==="assigned"&&!task.starAwarded){
+          applyAssignmentSettings(task.trainer);
+          showGame(task.trainer.game);
+          if(task.trainer.game==="memory")resetMemory();
+          if(task.trainer.game==="schulte")resetSchulte();
+          if(task.trainer.game==="mnemo")resetMnemo();
+        }
+        syncAssignmentButtons();
+      }catch(error){
+        if(version!==loadVersion)return;
+        console.error(error);assignmentInfo("Задание недоступно. Войди под своим ученическим логином или обратись к учителю.");
+      }
+    });
+  }catch(error){console.error(error);assignmentInfo("Не удалось подключиться к Firebase. Проверь соединение или открой задание повторно.");}
+}
+const themes={
+  adventures:[["","Фокси в ракете"],["","Мудрик в обсерватории"],["","Букви на Марсе"],["","Линго ремонтирует спутник"],["","Радужный мост"],["","Космическая библиотека"],["","Лунная оранжерея"],["","Фокси на ледяной комете"],["","Подводный мир Букви"],["","Мудрик на воздушном шаре"],["","Линго в инопланетном лесу"],["","Совместное приключение героев"]]
+};
+function shuffle(items){
+  const a=[...items];
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  return a;
+}
+function makeCards(group,count,theme){
+  if(![2,3].includes(group)||!Number.isInteger(count)||count<8||count>20||count%group||!themes[theme])throw new Error("Invalid card settings");
+  const images=shuffle(themes[theme].map(([symbol,label],imageIndex)=>({symbol,label,imageIndex}))).slice(0,count/group);
+  return shuffle(images.flatMap(({symbol,label,imageIndex},key)=>Array.from({length:group},()=>({key,symbol,label,imageIndex,theme,matched:false}))));
+}
+function makeSchulte(size){
+  if(![3,4,5,6].includes(size))throw new Error("Invalid size");
+  return shuffle(Array.from({length:size*size},(_,i)=>i+1));
+}
+function formatTime(seconds){
+  const n=Math.max(0,Math.floor(seconds));
+  return String(Math.floor(n/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0");
+}
+function fillCount(){
+  const group=Number($("memoryGroup").value);
+  const previous=Number($("memoryCount").value)||8;
+  const available=Array.from({length:13},(_,i)=>i+8).filter(n=>n%group===0);
+  $("memoryCount").replaceChildren();
+  available.forEach(n=>{const option=document.createElement("option");option.value=String(n);option.textContent=String(n);$("memoryCount").appendChild(option);});
+  $("memoryCount").value=String(available.includes(previous)?previous:available[0]);
+  $("memoryMatched").textContent="0 / "+Number($("memoryCount").value)/group;
+}
+let m={phase:"idle",cards:[],selected:[],matched:0,mistakes:0,group:2,limit:0,started:0,previewEnd:0,clock:null,delay:null,version:0,locked:false};
+function clearMemoryTimers(){clearInterval(m.clock);clearTimeout(m.delay);m.clock=null;m.delay=null;m.version++;}
+function memoryControls(active){
+  $("memoryGame").classList.toggle("playing",active);
+  $("memoryFields").disabled=active||Boolean(assignmentId);$("memoryStart").disabled=active||assignmentBlocked("memory");$("memoryStop").disabled=!active;
+}
+function paintMemory(showAll=false){
+  const board=$("memoryBoard");
+  m.cards.forEach((card,i)=>{
+    const btn=board.children[i];
+    const face=showAll||m.phase==="preview"||card.matched||m.selected.includes(i);
+    btn.classList.toggle("face",face);
+    btn.classList.toggle("matched",card.matched);
+    btn.classList.toggle("wrong",m.locked&&!card.matched&&m.selected.includes(i));
+    const faceIcon=btn.querySelector(".symbol");
+    faceIcon.textContent=face?"":"✦";
+    faceIcon.style.backgroundImage=face?'url("memo-'+card.theme+'.png")':"none";
+    faceIcon.style.backgroundPosition=face?((card.imageIndex%4)*100/3)+"% "+(Math.floor(card.imageIndex/4)*50)+"%":"center";
+    btn.disabled=m.phase!=="play"||m.locked||card.matched||m.selected.includes(i);
+    btn.setAttribute("aria-label",face?"Карточка "+(i+1)+": "+card.label+(card.matched?", найдена":""):"Карточка "+(i+1)+", закрыта");
+  });
+}
+function updateMemoryStats(){
+  $("memoryMatched").textContent=m.matched+" / "+m.cards.length/m.group;
+  $("memoryMistakes").textContent=String(m.mistakes);
+}
+function resetMemory(){
+  clearMemoryTimers();m.phase="idle";m.cards=[];m.selected=[];m.matched=0;m.mistakes=0;m.locked=false;
+  memoryControls(false);$("memoryBoard").replaceChildren();$("memoryBoard").hidden=true;
+  $("memoryEmpty").hidden=false;$("memoryResult").hidden=true;
+  $("memoryTime").textContent="00:00";$("memoryMistakes").textContent="0";
+  $("memoryMatched").textContent="0 / "+Number($("memoryCount").value)/Number($("memoryGroup").value);
+  $("memoryInstruction").textContent="Выбери настройки и начни игру.";
+}
+const loadedAtlases=new Map();
+function loadAtlas(theme){
+  if(loadedAtlases.has(theme))return loadedAtlases.get(theme);
+  const job=new Promise((resolve,reject)=>{
+    const img=new Image();
+    const timeout=setTimeout(()=>reject(new Error("Image load timeout")),12000);
+    img.onload=async()=>{
+      try{if(img.decode)await img.decode();clearTimeout(timeout);resolve(img);}
+      catch(error){clearTimeout(timeout);reject(error);}
+    };
+    img.onerror=()=>{clearTimeout(timeout);reject(new Error("Image not found"));};
+    img.src="memo-"+theme+".png";
+  });
+  loadedAtlases.set(theme,job);
+  job.catch(()=>loadedAtlases.delete(theme));
+  return job;
+}
+async function startMemory(){
+  if(!beginAssignedRound("memory"))return;
+  clearMemoryTimers();const v=m.version;
+  const group=Number($("memoryGroup").value),count=Number($("memoryCount").value),preview=Number($("memoryPreview").value);
+  const theme="adventures";
+  m.group=group;m.limit=Number($("memoryLimit").value);m.cards=makeCards(group,count,theme);
+  m.phase="loading";m.selected=[];m.matched=0;m.mistakes=0;m.locked=false;
+  memoryControls(true);$("memoryResult").hidden=true;$("memoryEmpty").hidden=true;
+  $("memoryBoard").hidden=true;
+  $("memoryInstruction").textContent="Загрузка картинок…";
+  try{
+    await loadAtlas(theme);
+  }catch(error){
+    if(m.version!==v)return;
+    resetMemory();
+    $("memoryInstruction").textContent="Не удалось загрузить картинки. Проверьте файл memo-adventures.png и попробуйте снова.";
+    return;
+  }
+  if(m.version!==v||m.phase!=="loading")return;
+  m.phase="preview";
+  const board=$("memoryBoard");board.hidden=false;board.replaceChildren();
+  const columns=count<=8?4:count<=12?4:5;
+  board.style.setProperty("--cols",columns);
+  board.style.setProperty("--mobile-cols",count<=8?4:count<=12?3:4);
+  m.cards.forEach((card,i)=>{
+    const btn=document.createElement("button");btn.type="button";btn.className="memory-card";
+    const icon=document.createElement("span");icon.className="symbol";
+    const number=document.createElement("span");number.className="number";number.textContent=i+1;
+    const back=document.createElement("span");back.className="back-icon";back.textContent="✧";
+    btn.append(icon,number,back);
+    btn.addEventListener("click",()=>selectMemory(i));
+    board.appendChild(btn);
+  });
+  $("memoryInstruction").textContent="Запоминай картинки!";
+  $("memoryTime").textContent=formatTime(preview);
+  updateMemoryStats();paintMemory();
+  if(window.innerWidth<=850)$("memoryGame").scrollIntoView({block:"start",behavior:"auto"});
+  m.previewEnd=Date.now()+preview*1000;
+  m.clock=setInterval(()=>{
+    if(m.version!==v)return;
+    if(m.phase==="preview")$("memoryTime").textContent=formatTime(Math.ceil((m.previewEnd-Date.now())/1000));
+    if(m.phase==="play"){
+      const elapsed=(Date.now()-m.started)/1000;
+      $("memoryTime").textContent=formatTime(m.limit?Math.ceil(m.limit-elapsed):elapsed);
+      if(m.limit&&elapsed>=m.limit)finishMemory(false);
+    }
+  },100);
+  m.delay=setTimeout(()=>{
+    if(m.version!==v||m.phase!=="preview")return;
+    m.phase="play";m.started=Date.now();
+    $("memoryInstruction").textContent=m.group===2?"Найди одинаковые пары.":"Найди тройки одинаковых картинок.";
+    $("memoryTime").textContent=formatTime(m.limit);
+    paintMemory();
+  },preview*1000);
+}
+function selectMemory(i){
+  if(m.phase!=="play"||m.locked||m.cards[i].matched||m.selected.includes(i))return;
+  if(m.limit&&Date.now()-m.started>=m.limit*1000){finishMemory(false);return;}
+  m.selected.push(i);
+  if(m.selected.length<m.group){paintMemory();return;}
+  const keys=m.selected.map(j=>m.cards[j].key);
+  if(keys.every(key=>key===keys[0])){
+    m.selected.forEach(j=>m.cards[j].matched=true);
+    m.selected=[];m.matched++;updateMemoryStats();paintMemory();
+    if(m.matched===m.cards.length/m.group){finishMemory(true);return;}
+    $("memoryInstruction").textContent="Правильно! Ищи следующий комплект.";
+  }else{
+    m.mistakes++;m.locked=true;updateMemoryStats();paintMemory();
+    $("memoryInstruction").textContent="Не совпадают. Попробуй ещё.";
+    const v=m.version;
+    m.delay=setTimeout(()=>{
+      if(m.version!==v||m.phase!=="play")return;
+      m.selected=[];m.locked=false;paintMemory();
+      $("memoryInstruction").textContent=m.group===2?"Найди одинаковые пары.":"Найди тройки одинаковых картинок.";
+    },850);
+  }
+}
+function finishMemory(success){
+  if(m.phase!=="play")return;
+  const elapsed=(Date.now()-m.started)/1000;
+  clearMemoryTimers();m.phase="done";m.locked=false;m.selected=[];
+  memoryControls(false);paintMemory(true);
+  $("memoryTime").textContent=formatTime(m.limit?Math.max(0,Math.ceil(m.limit-elapsed)):elapsed);
+  $("memoryInstruction").textContent=success?"Все комплекты найдены!":"Время истекло. Можешь посмотреть картинки.";
+  $("memoryResult").hidden=false;$("memoryResult").classList.toggle("partial",!success);
+  $("memoryResultTitle").textContent=success?"⭐ Отличная работа!":"Попробуй ещё раз!";
+  $("memoryResultText").textContent="Найдено: "+m.matched+" из "+m.cards.length/m.group+" · Ошибки: "+m.mistakes+" · Время поиска: "+formatTime(elapsed);
+  assignmentRoundFinished("memory",success&&m.matched===m.cards.length/m.group,{elapsed,mistakes:m.mistakes,correct:m.matched,total:m.cards.length/m.group});
+}
+$("memoryGroup").addEventListener("change",()=>{fillCount();resetMemory();});
+$("memoryCount").addEventListener("change",resetMemory);
+$("memoryForm").addEventListener("submit",e=>{e.preventDefault();if(!["play","preview","loading"].includes(m.phase))startMemory();});
+$("memoryStop").addEventListener("click",resetMemory);
+$("memoryAgain").addEventListener("click",startMemory);
+
+let s={phase:"idle",size:5,order:1,mark:true,target:1,found:0,mistakes:0,started:0,clock:null,version:0};
+function clearSchulteTimer(){clearInterval(s.clock);s.clock=null;s.version++;}
+function schulteControls(active){$("schulteGame").classList.toggle("playing",active);$("schulteFields").disabled=active||Boolean(assignmentId);$("schulteStart").disabled=active||assignmentBlocked("schulte");$("schulteStop").disabled=!active;}
+function resetSchulte(){
+  clearSchulteTimer();s.phase="idle";s.found=0;s.mistakes=0;
+  schulteControls(false);$("schulteBoard").replaceChildren();$("schulteBoard").hidden=true;$("schulteEmpty").hidden=false;$("schulteResult").hidden=true;
+  $("schulteTime").textContent="00:00";$("schulteMistakes").textContent="0";
+  $("schulteFound").textContent="0 / "+Number($("schulteSize").value)**2;
+  $("schulteInstruction").textContent="Выбери размер и начни тренировку.";
+}
+function startSchulte(){
+  if(!beginAssignedRound("schulte"))return;
+  clearSchulteTimer();const v=s.version;
+  s.size=Number($("schulteSize").value);s.order=$("schulteOrder").value==="asc"?1:-1;s.mark=$("schulteMark").value==="yes";
+  s.target=s.order===1?1:s.size*s.size;s.found=0;s.mistakes=0;s.phase="play";s.started=Date.now();
+  schulteControls(true);$("schulteEmpty").hidden=true;$("schulteResult").hidden=true;
+  $("schulteTime").textContent="00:00";$("schulteMistakes").textContent="0";
+  $("schulteFound").textContent="0 / "+s.size*s.size;
+  $("schulteInstruction").textContent="Найди число "+s.target;
+  const board=$("schulteBoard");board.hidden=false;board.replaceChildren();board.style.setProperty("--size",s.size);
+  makeSchulte(s.size).forEach(number=>{
+    const btn=document.createElement("button");btn.type="button";btn.className="schulte-cell";btn.textContent=number;
+    btn.addEventListener("click",()=>selectSchulte(number,btn));board.append(btn);
+  });
+  if(window.innerWidth<=850)$("schulteGame").scrollIntoView({block:"start",behavior:"auto"});
+  s.started=Date.now();
+  s.clock=setInterval(()=>{if(s.version===v&&s.phase==="play")$("schulteTime").textContent=formatTime((Date.now()-s.started)/1000);},100);
+}
+function selectSchulte(number,btn){
+  if(s.phase!=="play")return;
+  if(number!==s.target){
+    s.mistakes++;$("schulteMistakes").textContent=s.mistakes;
+    btn.classList.add("wrong");
+    const v=s.version;setTimeout(()=>{if(v===s.version)btn.classList.remove("wrong");},350);
+    return;
+  }
+  s.found++;
+  if(s.mark){btn.classList.add("found");btn.disabled=true;}
+  $("schulteFound").textContent=s.found+" / "+s.size*s.size;
+  if(s.found===s.size*s.size){finishSchulte();return;}
+  s.target+=s.order;$("schulteInstruction").textContent="Найди число "+s.target;
+}
+function finishSchulte(){
+  const elapsed=(Date.now()-s.started)/1000;clearSchulteTimer();s.phase="done";schulteControls(false);
+  Array.from($("schulteBoard").children).forEach(btn=>{btn.disabled=true;btn.classList.remove("wrong");});
+  $("schulteTime").textContent=formatTime(elapsed);
+  $("schulteInstruction").textContent="Все числа найдены!";
+  $("schulteResult").hidden=false;$("schulteResultTitle").textContent="⭐ Отличная работа!";
+  $("schulteResultText").textContent="Таблица: "+s.size+" × "+s.size+" · Время: "+elapsed.toFixed(1).replace(".",",")+" с · Ошибки: "+s.mistakes;
+  assignmentRoundFinished("schulte",s.found===s.size*s.size,{elapsed,mistakes:s.mistakes,correct:s.found,total:s.size*s.size});
+}
+$("schulteSize").addEventListener("change",resetSchulte);
+$("schulteForm").addEventListener("submit",e=>{e.preventDefault();if(s.phase!=="play")startSchulte();});
+$("schulteStop").addEventListener("click",resetSchulte);
+$("schulteAgain").addEventListener("click",startSchulte);
+
+// Spatial recall: original field generation and reconstruction.
+const recallWords="луна ракета звезда планета комета телескоп лес озеро гора река море остров солнце облако ветер дождь снег радуга цветок дерево лист трава гриб орех лиса сова кролик кот собака ёж мышь белка заяц панда тигр кит рыба лягушка улитка бабочка пчела жук птица утка свеча лампа книга карандаш тетрадь ручка пенал линейка циркуль ластик мяч игрушка робот поезд самолёт лодка автобус такси мост дорога дом окно дверь крыша ключ чашка ложка тарелка чайник яблоко груша слива банан лимон вишня арбуз морковь картофель капуста помидор огурец сыр хлеб мёд часы звонок корзина рюкзак зонт ботинок варежка шапка воздух змей флаг кораблик".split(" ");
+const recallColors=[["Красный","#e94d50"],["Жёлтый","#f7cd35"],["Зелёный","#3f9d63"],["Синий","#387bd1"],["Фиолетовый","#814da8"],["Оранжевый","#f28c32"],["Розовый","#e47db0"],["Бирюзовый","#1ba5a1"],["Коричневый","#885434"],["Чёрный","#292a30"],["Серый","#8b97a4"],["Голубой","#8ed0f5"]];
+const recallPhotoSheets=[
+ {atlas:"objects",cols:9,rows:9,x:[0,152,292,433,571,708,851,986,1122,1254],y:[0,155,298,455,596,735,873,1000,1118,1254],labels:[
+  ["яблоко","груша","банан","лимон","клубника","арбуз","морковь","картофель","огурец"],
+  ["ключ","зонт","зубная щётка","чашка","ложка","ножницы","карандаш","книга","будильник"],
+  ["кот","собака","кролик","ёж","белка","утка","бабочка","пчела","улитка"],
+  ["игрушечный грузовик","поезд","самолёт","корабль","велосипед","футбольный мяч","теннисная ракетка","воздушный змей","медвежонок"],
+  ["подсолнух","тюльпан","кактус","шишка","гриб","дубовый лист","жёлудь","ракушка","камешек"],
+  ["рюкзак","кепка","сапог","варежка","шарф","очки","расчёска","носок","ремень"],
+  ["стул","лампа","лейка","чайник","стакан воды","миска","вилка","сковорода","заварочный чайник"],
+  ["апельсин","виноград","вишня","ананас","помидор","брокколи","кукуруза","хлеб","сыр"],
+  ["лев","слон","жираф","пингвин","черепаха","жаба","золотая рыбка","сова","лошадь"]
+ ],categories:[["food"],["objects"],["animals"],["transport","transport","transport","transport","transport","objects","objects","objects","objects"],["nature"],["objects"],["objects"],["food"],["animals"]]},
+ {atlas:"transport-professions",cols:5,rows:5,x:[0,250,501,752,1003,1254],y:[0,251,502,752,1003,1254],labels:[
+  ["автобус","такси","грузовик","самолёт","вертолёт"],
+  ["трактор","пожарная машина","скорая помощь","полицейская машина","скутер"],
+  ["трамвай","парусник","врач","пожарный","учительница"],
+  ["повар","полицейская","строитель","ветеринар","фермер"],
+  ["художница","механик","космонавт","почтальон","садовница"]
+ ],categories:[["transport"],["transport"],["transport","transport","professions","professions","professions"],["professions"],["professions"]]}
+];
+const recallPhotos=recallPhotoSheets.flatMap(sheet=>sheet.labels.flatMap((row,r)=>row.map((label,c)=>({
+  id:"p-"+sheet.atlas+"-"+r+"-"+c,label,type:"picture",atlas:sheet.atlas,cols:sheet.cols,rows:sheet.rows,col:c,row:r,
+  x0:sheet.x[c]+1,x1:sheet.x[c+1]-1,y0:sheet.y[r]+1,y1:sheet.y[r+1]-1,width:sheet.x[sheet.x.length-1],height:sheet.y[sheet.y.length-1],
+  category:sheet.categories[r][c]||sheet.categories[r][0]
+}))));
+function photoPool(category="all"){
+  // Avoid duplicate concepts across atlases, keeping each theme clear and varied.
+  const pictures=recallPhotos.filter(p=>category==="all"||p.category===category);
+  return [...new Map(pictures.map(p=>[p.label,p])).values()];
+}
+function makeRecall(size,mode,digits,category="all"){
+  if(!Number.isInteger(size)||size<3||size>9)throw new Error("Invalid size");
+  const total=size*size;
+  let items;
+  if(mode==="pictures"){
+    items=photoPool(category);
+    if(!items.length)throw new Error("Invalid picture category");
+  }else if(mode==="words"){
+    items=[...new Set(recallWords)].map((label,i)=>({id:"w"+i,label,type:"word"}));
+  }else if(mode==="numbers"){
+    if(![1,2,3].includes(digits))throw new Error("Invalid digits");
+    const min=10**(digits-1),max=10**digits-1;
+    items=Array.from({length:max-min+1},(_,i)=>({id:"n"+(min+i),label:String(min+i),type:"number"}));
+  }else if(mode==="colors"){
+    items=recallColors.map(([label,color],i)=>({id:"c"+i,label,color,type:"color"}));
+  }else throw new Error("Invalid mode");
+  let chosen=[];
+  while(chosen.length<total)chosen.push(...shuffle(items).slice(0,total-chosen.length));
+  chosen=shuffle(chosen);
+  const palette=shuffle([...new Map(chosen.map(item=>[item.id,item])).values()]);
+  return {answer:chosen.map(item=>item.id),palette};
+}
+let n={phase:"idle",size:3,answer:[],placed:[],palette:[],selected:null,mode:"pictures",start:0,recallStart:0,previewSeconds:0,rememberedTime:0,version:0,clock:null,delay:null,revealed:false};
+const activeMnemo=()=>["loading","preview","recall"].includes(n.phase);
+function clearMnemoTimers(){clearInterval(n.clock);clearTimeout(n.delay);n.clock=null;n.delay=null;n.version++;}
+function mnemoControls(active){
+  $("mnemoGame").classList.toggle("playing",active);
+  $("mnemoFields").disabled=active||Boolean(assignmentId);$("mnemoStart").disabled=active||assignmentBlocked("mnemo");$("mnemoStop").disabled=!active;
+}
+function mnemoSettingsNote(){
+  const mode=$("mnemoMode").value,size=Number($("mnemoSize").value),digits=Number($("mnemoDigits").value);
+  $("mnemoDigitBox").hidden=mode!=="numbers";
+  $("mnemoCategoryBox").hidden=mode!=="pictures";
+  let text="Поле "+size+"×"+size+": "+size*size+" клеток.";
+  if(mode==="pictures"){const count=photoPool($("mnemoCategory").value||"all").length;text+=" "+count+" разных картинок в теме.";if(size*size>count)text+=" На большом поле некоторые картинки повторятся.";else text+=" Все картинки на поле разные.";}
+  if(mode==="colors"&&size*size>recallColors.length)text+=" Цвета могут повторяться.";
+  if(mode==="numbers"&&digits===1&&size*size>9)text+=" Однозначные числа могут повторяться.";
+  if(size>=7)text+=" Для больших полей удобнее использовать компьютер или планшет.";
+  $("mnemoNote").textContent=text;
+}
+function resetMnemo(){
+  clearMnemoTimers();n.phase="idle";n.answer=[];n.placed=[];n.palette=[];n.selected=null;n.revealed=false;
+  mnemoControls(false);$("mnemoWorkspace").hidden=true;$("mnemoWorkspace").classList.remove("with-bank");
+  $("mnemoBoard").replaceChildren();$("mnemoBank").replaceChildren();$("mnemoBankPanel").hidden=true;
+  $("mnemoEmpty").hidden=false;$("mnemoResult").hidden=true;$("mnemoRemembered").hidden=true;$("mnemoCheck").hidden=true;$("mnemoClear").hidden=true;
+  $("mnemoReveal").textContent="Показать правильное поле";
+  $("mnemoTimeLabel").textContent="Время";$("mnemoTime").textContent="00:00";$("mnemoScore").textContent="—";
+  $("mnemoFilled").textContent="0 / "+Number($("mnemoSize").value)**2;
+  $("mnemoInstruction").textContent="Запомни места картинок, а затем восстанови поле.";
+  mnemoSettingsNote();
+}
+function recallItem(id){return n.palette.find(item=>item.id===id);}
+function recallRemaining(id){return n.answer.filter(x=>x===id).length-n.placed.filter(x=>x===id).length;}
+function paintRecallItem(btn,item){
+  btn.replaceChildren();
+  if(!item)return;
+  const span=document.createElement("span");
+  if(item.type==="picture"){
+    span.className="mnemo-picture";
+    span.style.backgroundImage='url("memo-'+item.atlas+'.png")';
+    const w=item.x1-item.x0,h=item.y1-item.y0;
+    span.style.backgroundSize=(item.width*100/w)+"% "+(item.height*100/h)+"%";
+    span.style.backgroundPosition=(item.x0*100/(item.width-w))+"% "+(item.y0*100/(item.height-h))+"%";
+  }else if(item.type==="color"){
+    span.className="mnemo-color";span.style.background=item.color;
+  }else{
+    span.className="mnemo-label";span.textContent=item.label;
+  }
+  btn.append(span);
+}
+function renderMnemoBoard(){
+  const board=$("mnemoBoard");
+  if(board.children.length!==n.answer.length){
+    board.replaceChildren();
+    board.style.setProperty("--mnemo-size",n.size);
+    board.classList.toggle("n-large",n.size>=7);
+    for(let i=0;i<n.answer.length;i++){
+      const btn=document.createElement("button");btn.type="button";btn.className="mnemo-cell";
+      btn.addEventListener("click",()=>pickRecallCell(i));
+      btn.addEventListener("dragover",e=>{if(n.phase==="recall")e.preventDefault();});
+      btn.addEventListener("drop",e=>{e.preventDefault();if(n.phase==="recall")placeRecall(i,e.dataTransfer?.getData("text/plain"));});
+      board.appendChild(btn);
+    }
+  }
+  for(let i=0;i<n.answer.length;i++){
+    const btn=board.children[i];
+    const id=(n.phase==="preview"||n.revealed)?n.answer[i]:n.placed[i];
+    const item=recallItem(id);
+    paintRecallItem(btn,item);
+    btn.classList.toggle("empty-cell",!item);
+    btn.classList.toggle("correct",n.phase==="done"&&!n.revealed&&n.placed[i]===n.answer[i]);
+    btn.classList.toggle("incorrect",n.phase==="done"&&!n.revealed&&n.placed[i]!==n.answer[i]);
+    btn.disabled=n.phase!=="recall";
+    btn.setAttribute("aria-label","Ряд "+(Math.floor(i/n.size)+1)+", столбец "+(i%n.size+1)+(item?", "+item.label:", пусто"));
+  }
+}
+function renderRecallBank(){
+  const bank=$("mnemoBank");
+  bank.style.setProperty("--mnemo-bank-cols",String(Math.max(3,Math.min(9,Math.ceil(Math.sqrt(n.palette.length))))));
+  if(bank.children.length!==n.palette.length){
+    bank.replaceChildren();
+    n.palette.forEach(item=>{
+      const btn=document.createElement("button");btn.type="button";btn.className="mnemo-token";
+      btn.addEventListener("click",()=>selectRecallItem(item.id));
+      btn.addEventListener("dragstart",e=>{
+        if(n.phase!=="recall"||recallRemaining(item.id)<=0){e.preventDefault();return;}
+        n.selected=item.id;
+        for(let j=0;j<bank.children.length;j++){
+          const chosen=n.palette[j].id===item.id;
+          bank.children[j].classList.toggle("chosen",chosen);
+          bank.children[j].setAttribute("aria-pressed",String(chosen));
+        }
+        $("mnemoSelected").textContent="Выбрано: "+item.label+". Нажми на клетку.";
+        $("mnemoUnselect").disabled=false;
+        e.dataTransfer.setData("text/plain",item.id);
+        e.dataTransfer.effectAllowed="copy";
+      });
+      bank.appendChild(btn);
+    });
+  }
+  n.palette.forEach((item,i)=>{
+    const btn=bank.children[i],remaining=recallRemaining(item.id);
+    paintRecallItem(btn,item);
+    const count=document.createElement("span");count.className="mnemo-qty";count.textContent=remaining;
+    count.hidden=n.answer.filter(x=>x===item.id).length===1;btn.append(count);
+    btn.disabled=remaining<=0;btn.draggable=remaining>0;
+    btn.classList.toggle("chosen",n.selected===item.id);
+    btn.setAttribute("aria-pressed",String(n.selected===item.id));
+    btn.setAttribute("aria-label",item.label+", осталось "+remaining);
+  });
+  $("mnemoSelected").textContent=n.selected?"Выбрано: "+recallItem(n.selected).label+". Нажми на клетку.":"Выбери карточку, затем клетку. Можно перетащить.";
+  $("mnemoUnselect").disabled=!n.selected;
+}
+function renderRecallStats(){
+  $("mnemoFilled").textContent=n.placed.filter(x=>x!==null).length+" / "+n.answer.length;
+}
+async function startMnemo(){
+  if(!beginAssignedRound("mnemo"))return;
+  resetMnemo();
+  const version=n.version;
+  n.size=Number($("mnemoSize").value);n.mode=$("mnemoMode").value;
+  n.previewSeconds=Number($("mnemoPreview").value);
+  const round=makeRecall(n.size,n.mode,Number($("mnemoDigits").value),$("mnemoCategory").value||"all");
+  n.answer=round.answer;n.palette=round.palette;n.placed=Array(n.answer.length).fill(null);
+  n.phase="loading";mnemoControls(true);
+  $("mnemoInstruction").textContent="Готовим поле…";
+  if(n.mode==="pictures"){
+    try{await Promise.all([...new Set(n.palette.map(item=>item.atlas))].map(loadAtlas));}catch(e){
+      if(n.version!==version)return;
+      resetMnemo();$("mnemoInstruction").textContent="Не удалось загрузить картинки. Проверь файлы memo-objects.png и memo-transport-professions.png.";
+      return;
+    }
+  }
+  if(n.version!==version||n.phase!=="loading")return;
+  n.phase="preview";$("mnemoWorkspace").hidden=false;$("mnemoEmpty").hidden=true;$("mnemoRemembered").hidden=false;
+  $("mnemoInstruction").textContent="Запомни расположение. Попробуй связать картинки в свою историю. Когда будешь готов / готова, нажми кнопку.";
+  $("mnemoTimeLabel").textContent="Запоминание";renderMnemoBoard();renderRecallStats();
+  $("mnemoGame").scrollIntoView({block:"start",behavior:"auto"});
+  n.start=Date.now();
+  $("mnemoTime").textContent=formatTime(n.previewSeconds);
+  n.clock=setInterval(()=>{
+    if(n.version!==version||n.phase!=="preview")return;
+    const elapsed=(Date.now()-n.start)/1000;
+    $("mnemoTime").textContent=formatTime(n.previewSeconds?Math.ceil(n.previewSeconds-elapsed):elapsed);
+  },100);
+  if(n.previewSeconds)n.delay=setTimeout(()=>{
+    if(n.version===version&&n.phase==="preview")beginRecall();
+  },n.previewSeconds*1000);
+}
+function beginRecall(){
+  if(n.phase!=="preview")return;
+  n.rememberedTime=(Date.now()-n.start)/1000;
+  clearMnemoTimers();n.phase="recall";n.recallStart=Date.now();
+  $("mnemoRemembered").hidden=true;$("mnemoClear").hidden=false;$("mnemoCheck").hidden=false;
+  $("mnemoBankPanel").hidden=false;$("mnemoWorkspace").classList.add("with-bank");
+  $("mnemoInstruction").textContent="Восстанови поле: выбери или перетащи карточку в нужную клетку.";
+  $("mnemoTimeLabel").textContent="Восстановление";$("mnemoTime").textContent="00:00";
+  renderMnemoBoard();renderRecallBank();renderRecallStats();
+  const version=n.version;
+  n.clock=setInterval(()=>{if(n.version===version&&n.phase==="recall")$("mnemoTime").textContent=formatTime((Date.now()-n.recallStart)/1000);},100);
+}
+function selectRecallItem(id){
+  if(n.phase!=="recall"||!recallItem(id)||recallRemaining(id)<=0)return;
+  n.selected=id;renderRecallBank();
+}
+function placeRecall(index,id){
+  if(n.phase!=="recall"||!recallItem(id)||!Number.isInteger(index)||index<0||index>=n.placed.length)return;
+  if(n.placed[index]===id){n.selected=null;renderRecallBank();return;}
+  if(recallRemaining(id)<=0)return;
+  n.placed[index]=id;n.selected=null;renderMnemoBoard();renderRecallBank();renderRecallStats();
+}
+function pickRecallCell(index){
+  if(n.phase!=="recall")return;
+  if(n.selected){placeRecall(index,n.selected);return;}
+  if(n.placed[index]!==null){
+    const previous=n.placed[index];n.placed[index]=null;n.selected=previous;
+    renderMnemoBoard();renderRecallBank();renderRecallStats();
+  }
+}
+function clearRecallField(){
+  if(n.phase!=="recall")return;
+  n.placed.fill(null);n.selected=null;renderMnemoBoard();renderRecallBank();renderRecallStats();
+}
+function finishRecall(){
+  if(n.phase!=="recall")return;
+  const elapsed=(Date.now()-n.recallStart)/1000;
+  clearMnemoTimers();n.phase="done";n.selected=null;n.revealed=false;
+  const correct=n.placed.filter((id,index)=>id===n.answer[index]).length;
+  const max=n.answer.length;
+  mnemoControls(false);$("mnemoBankPanel").hidden=true;$("mnemoWorkspace").classList.remove("with-bank");
+  $("mnemoClear").hidden=true;$("mnemoCheck").hidden=true;$("mnemoResult").hidden=false;
+  $("mnemoTime").textContent=formatTime(elapsed);
+  $("mnemoScore").textContent=correct+" / "+max;
+  $("mnemoInstruction").textContent="Зелёные клетки — правильно, оранжевые — нужно повторить.";
+  $("mnemoResult").classList.toggle("partial",correct!==max);
+  $("mnemoResultTitle").textContent=correct===max?"⭐ Отличная память!":"Результат тренировки";
+  $("mnemoResultText").textContent="Правильно: "+correct+" из "+max+" ("+Math.round(correct*100/max)+"%) · Запоминание: "+formatTime(n.rememberedTime)+" · Восстановление: "+formatTime(elapsed);
+  renderMnemoBoard();
+  assignmentRoundFinished("mnemo",correct===max,{elapsed,memorize:n.rememberedTime,mistakes:max-correct,correct,total:max});
+}
+$("mnemoForm").addEventListener("submit",e=>{e.preventDefault();if(!activeMnemo())startMnemo();});
+for(const id of ["mnemoSize","mnemoMode","mnemoCategory","mnemoDigits","mnemoPreview"])$(id).addEventListener("change",resetMnemo);
+$("mnemoRemembered").addEventListener("click",beginRecall);
+$("mnemoStop").addEventListener("click",resetMnemo);
+$("mnemoUnselect").addEventListener("click",()=>{if(n.phase==="recall"){n.selected=null;renderRecallBank();}});
+$("mnemoClear").addEventListener("click",clearRecallField);
+$("mnemoCheck").addEventListener("click",finishRecall);
+$("mnemoAgain").addEventListener("click",startMnemo);
+$("mnemoReveal").addEventListener("click",()=>{
+  if(n.phase!=="done")return;
+  n.revealed=!n.revealed;
+  $("mnemoReveal").textContent=n.revealed?"Показать мой ответ":"Показать правильное поле";
+  $("mnemoInstruction").textContent=n.revealed?"Правильное расположение всех карточек.":"Зелёные клетки — правильно, оранжевые — нужно повторить.";
+  renderMnemoBoard();
+});
+
+function showGame(game){
+  if(assignmentId&&(!assignmentSession||assignmentSession.task.trainer.game!==game))return;
+  if(game!=="memory"&&["play","preview","loading"].includes(m.phase))resetMemory();
+  if(game!=="schulte"&&s.phase==="play")resetSchulte();
+  if(game!=="mnemo"&&activeMnemo())resetMnemo();
+  for(const mode of ["memory","schulte","mnemo"]){
+    $(mode+"Game").hidden=game!==mode;
+    $(mode+"Tab").setAttribute("aria-pressed",String(game===mode));
+  }
+}
+$("memoryTab").addEventListener("click",()=>showGame("memory"));
+$("schulteTab").addEventListener("click",()=>showGame("schulte"));
+$("mnemoTab").addEventListener("click",()=>showGame("mnemo"));
+for(const game of ["memory","schulte","mnemo"]){
+  const button=$(game+"Full");
+  button.hidden=!document.fullscreenEnabled;
+  button.addEventListener("click",async()=>{
+    try{
+      if(document.fullscreenElement)await document.exitFullscreen();
+      else if($(game+"Game").requestFullscreen)await $(game+"Game").requestFullscreen();
+    }catch(e){console.warn("Полноэкранный режим недоступен",e);}
+  });
+}
+document.addEventListener("fullscreenchange",()=>{
+  for(const game of ["memory","schulte","mnemo"])$(game+"Full").textContent=document.fullscreenElement?"⛶ Выйти":"⛶ На весь экран";
+});
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden){
+    if(["play","preview","loading"].includes(m.phase)){resetMemory();$("memoryInstruction").textContent="Игра остановлена. Начни снова, когда будешь готов.";}
+    if(s.phase==="play"){resetSchulte();$("schulteInstruction").textContent="Игра остановлена. Начни снова, когда будешь готов.";}
+    if(activeMnemo()){resetMnemo();$("mnemoInstruction").textContent="Игра остановлена. Начни снова, когда будешь готов.";}
+  }
+});
+fillCount();
+resetMemory();
+resetSchulte();
+resetMnemo();
+initAssignedHomework();
+</script>
+</body>
+</html>
