@@ -61,71 +61,77 @@ document.querySelectorAll("[data-lang]").forEach(b=>b.addEventListener("click",(
 const W=960;
 const THEMES={
  space:{atlas:"a",col:0,row:0,targets:[
- [668,58,55,48,"mirror"],[306,43,26,20],[408,106,43,12],[795,99,21,20,"mirror"],
- [42,184,23,16],[134,200,9,20],[224,281,11,12],[531,211,22,13],
- [737,179,13,14],[533,303,10,12],[425,401,32,22],[625,329,40,23],
- [807,309,15,35],[280,447,33,8],[213,317,18,11]]},
+ [114,166,151,229,"remove"],[206,260,244,300,"remove"],[355,87,465,122,"blue"],[770,75,825,121,"orange"],
+ [14,163,64,195,"yellow"],[2,214,100,305,"yellow"],[495,195,557,229,"red"],[719,158,758,195,"yellow"],
+ [517,281,550,318,"orange"],[385,369,477,425,"purple"],[559,289,677,366,"yellow"],[229,434,310,461,"orange"],
+ [198,300,255,330,"orange"],[302,323,374,357,"orange"],[145,160,201,195,"blue"],[513,171,546,191,"cyan"]]},
  ocean:{atlas:"a",col:1,row:0,targets:[
- [199,223,49,25],[274,78,19,8],[649,91,49,23],[774,42,23,22],
- [430,88,32,12],[746,211,23,13],[566,254,27,18],[235,300,23,18],
- [82,402,34,17],[287,430,39,25],[398,426,32,17,"mirror"],[543,394,44,19],
- [704,337,35,15],[339,361,32,21],[166,306,28,25]]},
+ [737,8,836,126,"remove"],[478,353,611,439,"remove"],[143,189,265,248,"yellow"],[234,61,304,88,"blue"],
+ [578,60,744,131,"brown"],[384,73,491,115,"yellow"],[709,186,778,230,"orange"],[518,227,599,282,"blue"],
+ [204,274,270,324,"orange"],[27,379,147,444,"orange"],[230,400,348,468,"brown"],[657,304,720,342,"red"],
+ [240,310,374,397,"red"],[116,268,204,350,"yellow"],[147,340,243,418,"purple"],[762,209,821,259,"yellow"]]},
  garden:{atlas:"a",col:0,row:1,targets:[
- [139,54,13,20],[270,39,31,12],[325,73,14,10],[433,81,22,17],
- [751,55,25,25],[38,229,24,24],[208,141,27,10],[248,300,23,28],
- [401,180,23,25],[451,182,20,19],[720,204,42,19],[738,169,19,14],
- [561,269,21,10],[502,322,13,31],[680,354,26,14],[96,370,43,17],
- [604,422,24,8],[428,415,13,12]]},
+ [389,53,470,113,"remove"],[674,174,737,226,"remove"],[228,14,315,62,"red"],[296,59,344,89,"blue"],
+ [167,124,255,165,"purple"],[367,150,438,210,"yellow"],[427,153,477,211,"blue"],[645,211,696,259,"red"],
+ [508,240,600,286,"red"],[477,294,523,368,"orange"],[644,323,721,374,"red"],[36,343,146,390,"red"],
+ [575,405,642,438,"orange"],[404,406,441,447,"pink"],[0,180,100,276,"purple"],[39,101,77,149,"blue"],
+ [691,9,833,107,"pink"]]},
  school:{atlas:"a",col:1,row:1,targets:[
- [221,38,16,17],[341,52,23,16],[399,67,18,19],[712,37,22,24,"mirror"],
- [786,25,23,12],[216,154,11,25],[149,156,28,20],[115,354,28,48],
- [146,340,16,20],[313,325,29,18],[463,216,11,16],[618,173,25,27],
- [631,271,9,12],[554,337,25,18],[690,391,53,14],[812,375,21,24],
- [480,376,11,17],[498,375,11,17]]},
+ [505,278,620,377,"remove"],[744,0,836,60,"remove"],[204,18,247,64,"yellow"],[294,12,388,86,"green"],
+ [377,42,419,88,"blue"],[200,118,245,184,"blue"],[57,251,211,466,"blue"],[131,307,180,369,"red"],
+ [445,184,482,230,"red"],[575,126,669,221,"blue"],[616,261,656,293,"orange"],[597,340,751,394,"green"],
+ [591,374,740,426,"red"],[778,321,835,396,"yellow"],[459,348,494,407,"red"],[494,350,532,405,"blue"],[289,287,307,339,"red"]]},
  city:{atlas:"b",col:0,row:0,targets:[
- [154,137,34,17],[287,195,30,11],[384,128,27,17],[298,262,15,29],
- [260,296,14,26],[408,264,24,15],[454,284,18,13],[572,268,44,13],
- [697,257,22,13],[730,149,19,21],[242,371,12,9],[549,422,48,17],
- [750,324,10,17],[385,389,30,17],[516,42,11,12],[175,52,23,15]]},
+ [686,117,763,202,"remove"],[217,348,266,389,"remove"],[59,95,276,181,"red"],[230,179,337,214,"blue"],
+ [346,105,417,154,"pink"],[279,230,320,305,"red"],[233,256,281,335,"green"],[382,236,452,285,"yellow"],
+ [430,259,490,297,"pink"],[494,240,653,287,"cyan"],[653,226,733,293,"red"],[736,294,762,350,"red"],
+ [346,363,450,415,"red"],[485,22,536,63,"blue"],[70,44,124,78,"pink"],[179,63,237,105,"pink"],
+ [361,280,471,377,"cyan"]]},
  toys:{atlas:"b",col:1,row:0,targets:[
- [470,37,36,14],[130,133,15,20],[279,117,22,22],[568,80,20,33],
- [607,34,26,23],[86,257,20,12],[188,216,20,11],[515,224,23,19],
- [583,250,19,12],[651,256,20,21],[435,289,25,14],[209,384,27,16],
- [79,371,28,15],[467,452,30,34,"mirror"],[596,423,40,27],[697,341,35,29],
- [551,473,18,19]]},
+ [56,247,115,293,"remove"],[520,441,590,509,"remove"],[407,0,523,65,"red"],[93,85,158,149,"red"],
+ [247,82,312,145,"cyan"],[533,66,598,96,"green"],[572,0,643,63,"yellow"],[163,200,222,240,"red"],
+ [485,192,551,251,"blue"],[541,228,620,267,"yellow"],[609,192,713,289,"pink"],[392,270,466,310,"red"],
+ [143,340,254,442,"red"],[34,343,112,392,"yellow"],[417,401,517,506,"red"],[525,372,646,477,"blue"],
+ [632,298,760,405,"yellow"]]},
  island:{atlas:"b",col:0,row:1,targets:[
- [178,121,47,18],[358,397,27,30],[689,165,36,12],[693,83,10,6],
- [505,41,21,12,"clone",560,49],[263,208,22,33],[317,321,25,21],[609,236,12,11],
- [649,328,30,24],[458,228,12,8],[423,361,10,15],[206,421,40,40,"mirror"],
- [86,248,31,14],[156,278,10,22],[531,445,27,16],[652,448,33,16],
- [423,460,19,11],[46,350,26,21]]},
+ [439,209,482,247,"remove"],[584,215,633,264,"remove"],[59,78,306,189,"red"],[319,354,407,445,"yellow"],
+ [625,131,748,192,"blue"],[674,70,713,95,"yellow"],[226,147,325,220,"brown"],[260,278,367,363,"blue"],
+ [589,289,699,376,"pink"],[389,320,444,397,"red"],[143,355,269,488,"red"],[140,233,174,312,"blue"],
+ [470,403,594,490,"orange"],[602,420,718,478,"orange"],[0,298,97,392,"pink"],[48,349,146,447,"red"],[398,433,459,496,"brown"]]},
  forest:{atlas:"b",col:1,row:1,targets:[
- [174,37,13,15],[87,83,22,25],[342,88,19,31],[490,121,22,17],
- [650,176,22,20],[184,178,48,35],[127,314,12,30],[182,292,22,14],
- [81,346,38,18],[187,407,24,20,"mirror"],[244,371,18,18],
- [341,254,23,21],[423,212,24,15],[476,291,26,18],
- [63,441,31,17],[347,384,32,22],[629,326,29,30],[529,403,25,16]]}
+ [440,76,532,151,"remove"],[147,260,212,311,"remove"],[144,11,205,74,"blue"],[307,38,371,132,"yellow"],
+ [108,93,243,228,"orange"],[116,228,151,300,"green"],[7,298,140,374,"red"],[185,353,210,377,"red"],
+ [304,224,383,277,"blue"],[360,151,461,227,"brown"],[442,261,523,310,"green"],[0,395,86,453,"red"],
+ [44,433,132,480,"red"],[264,347,383,443,"purple"],[464,372,569,454,"yellow"],[379,218,460,297,"yellow"],
+ [20,218,116,297,"brown"]]}
 };
 const keys=Object.keys(THEMES);
-const assets={a:null,b:null};let ready=false,loadError=false;
+const assets={a:null,b:null,editA:null,editB:null};let ready=false,loadError=false;
 function rng(seed){let z=seed>>>0;return()=>{z=(z+0x6D2B79F5)>>>0;let n=z;n=Math.imul(n^n>>>15,n|1);n^=n+Math.imul(n^n>>>7,n|61);return ((n^n>>>14)>>>0)/4294967296}}
 function shuffle(a,r){a=a.slice();for(let i=a.length-1;i>0;i--){let j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 const pick=(a,r)=>a[Math.floor(r()*a.length)];
 function loadAtlas(src){return new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=reject;im.src=src})}
 function tile(theme){const def=THEMES[theme],img=assets[def.atlas];if(!img)return null;const halfW=Math.floor(img.naturalWidth/2),halfH=Math.floor(img.naturalHeight/2);
  return {img,sx:def.col*halfW,sy:def.row*halfH,sw:halfW,sh:halfH,height:Math.round(W*halfH/halfW)}}
+const OUTLINES={"space":{"2":[414,99,464,104,484,122,506,110,530,139,465,139,433,125],"3":[887,83,934,91,944,134,901,141,879,117],"4":[21,187,59,190,59,219,20,220],"5":[22,240,69,236,135,360,106,360,59,264,29,337,0,333],"6":[570,219,638,219,640,264,572,264],"7":[824,182,870,184,871,218,823,219],"8":[603,318,629,328,628,355,603,365,592,345],"9":[443,445,478,424,504,425,543,469,515,487,467,481],"10":[659,331,775,348,751,419,632,405],"11":[264,508,349,490,355,507,270,531],"12":[230,340,291,353,288,380,231,374],"13":[366,375,411,363,427,399,372,409],"14":[181,193,232,193,241,231,181,224],"15":[587,199,625,198,625,218,587,218]},"ocean":{"2":[153,218,201,235,242,247,318,253,381,248,423,230,432,254,407,297,365,308,290,310,200,290,159,263],"3":[275,78,344,75,347,103,309,112,275,102],"4":[779,70,827,70,874,86,910,111,973,141,907,158,838,138,796,111],"5":[443,78,564,85,564,128,442,132],"6":[817,236,841,227,859,227,879,218,886,237,881,251,855,262,823,261,813,250],"7":[618,277,635,269,649,269,664,279,677,288,682,298,672,309,655,317,635,315,619,307,615,297],"8":[232,331,263,321,288,326,306,340,307,356,292,368,267,369,255,363,235,365],"9":[32,440,62,424,94,426,138,432,157,451,160,490,136,504,75,511,33,493],"10":[267,503,271,484,294,466,315,459,347,459,377,479,395,511,388,537,277,538],"11":[780,359,800,349,820,354,831,369,817,381,780,380],"12":[270,385,318,365,371,366,425,386,428,434,393,463,344,465,299,443],"13":[130,305,168,300,190,316,211,347,238,367,233,393,186,400,154,374,129,352],"14":[157,398,188,381,233,390,270,410,280,452,247,483,191,470,170,438],"15":[868,261,892,244,919,249,942,243,954,264,948,282,911,297,883,292]},"garden":{"2":[264,53,291,22,323,18,342,42,369,68,352,72,324,40,301,65,270,66],"3":[342,72,380,64,393,84,384,102,343,100],"4":[160,181,191,161,202,151,231,153,252,143,290,140,321,151,328,169,277,165,236,177,217,186,185,197,163,205],"5":[432,172,500,171,502,234,435,235],"6":[501,173,544,172,550,228,500,235],"7":[744,244,780,246,793,270,779,291,751,291,741,269],"8":[583,307,618,317,657,302,682,303,684,327,659,337,624,342,590,327],"9":[552,352,567,346,582,354,597,350,597,394,592,431,582,435,566,429,554,398],"10":[741,396,766,387,791,389,816,397,824,414,813,423,745,424,736,414],"11":[41,396,70,376,106,373,136,385,159,415,158,435,49,439,41,423],"12":[647,475,730,466,732,488,649,499],"13":[462,461,495,461,506,484,491,506,465,501,451,481],"14":[9,200,31,189,60,202,98,221,113,254,106,289,24,305,0,283],"15":[32,114,57,110,76,124,85,148,70,170,39,166,18,145],"16":[781,10,849,5,899,25,944,63,958,109,919,137,850,86,791,46]},"school":{"2":[240,25,262,22,277,36,279,53,266,68,247,69,235,57,234,40],"3":[335,39,358,18,380,17,397,34,410,55,444,74,446,94,417,96,387,84,370,100,350,96,349,79],"4":[459,50,480,63,481,89,465,104,435,103,421,85,425,64],"5":[244,131,267,130,269,205,245,206],"6":[115,285,160,283,195,310,227,333,243,423,248,441,214,446,187,504,135,529,53,521,30,484,61,380,99,319],"7":[142,374,175,352,203,342,208,365,192,393,169,410,143,406],"8":[533,215,539,224,555,259,549,263,513,263,513,257,526,225],"9":[669,151,721,144,752,160,770,188,770,214,752,247,710,256,677,237,661,205,661,177],"10":[711,304,737,304,741,332,710,331],"11":[698,397,888,404,890,440,769,456,700,438],"12":[680,437,697,432,758,446,884,443,881,471,769,483,749,485,676,461],"13":[895,375,960,374,960,455,909,456,893,443],"14":[537,411,559,410,568,425,568,462,534,465,533,428],"15":[579,411,601,412,609,428,607,460,575,461,574,432],"16":[332,337,343,333,350,387,338,388]},"city":{"2":[56,113,153,133,244,165,301,190,343,206,343,227,327,227,310,210,294,221,278,209,265,211,244,197,228,202,204,191,188,198,168,185,149,191,100,169,66,138],"3":[333,225,411,233,435,262,327,262,290,245],"4":[439,139,465,130,501,134,524,151,521,177,491,192,461,179,440,176],"5":[350,287,392,289,398,306,395,361,351,365],"6":[309,329,345,327,352,342,347,417,309,421,306,346],"7":[503,291,532,286,550,299,562,315,577,326,560,348,530,333,525,355,487,351,483,329],"8":[553,327,587,322,608,332,612,357,577,366,557,354],"9":[621,296,742,294,803,311,815,344,807,355,704,358,618,351],"10":[830,285,899,287,920,305,922,349,902,369,841,362,823,339],"11":[924,375,946,373,953,390,949,438,925,437,921,404],"12":[423,476,442,455,468,459,488,466,505,464,535,474,551,481,561,499,550,518,429,520],"13":[621,31,650,28,663,45,657,63,627,77,614,68],"14":[93,49,129,42,160,54,155,79,119,79,91,68],"15":[208,93,248,87,284,104,284,129,249,128,216,116],"16":[412,379,463,365,518,370,567,391,598,429,597,445,514,450,475,462,417,448,394,408]},"toys":{"2":[497,22,563,17,628,8,647,14,646,58,609,73,532,80,511,65],"3":[154,107,167,112,191,172,122,172],"4":[318,112,348,108,376,124,380,151,359,173,331,170,311,146],"5":[684,94,735,91,740,109,676,110],"6":[754,3,763,18,790,23,795,36,776,51,778,72,759,75,746,64,727,78,725,61,734,45,720,35,721,25,743,22],"7":[217,256,265,260,273,274,260,290,230,292,214,282],"8":[613,245,675,245,680,312,611,311],"9":[679,292,713,281,744,285,774,300,772,316,678,337,667,321],"10":[772,254,863,254,863,383,773,385],"11":[508,375,541,339,550,337,585,377,578,384,507,384],"12":[174,431,243,430,254,454,280,458,308,487,302,532,184,546,159,504],"13":[47,434,133,429,141,448,135,483,49,483],"14":[583,508,598,511,601,529,583,555,563,614,538,598,528,571,535,547,551,526],"15":[666,490,806,490,808,565,782,578,681,577],"16":[805,397,848,380,869,374,883,393,928,407,948,428,932,450,894,472,855,477,812,459]},"island":{"2":[74,216,104,167,136,121,162,110,216,102,285,109,347,129,376,150,379,172,332,192,277,211,240,220,190,221,143,218,113,219],"3":[406,450,444,445,495,448,506,459,492,541,475,554,436,552,410,530],"4":[775,162,797,183,847,201,933,202,937,225,908,234,809,233,793,226,780,208],"5":[846,96,872,98,891,108,891,121,866,117,846,111],"6":[281,248,294,224,322,200,362,188,391,204,371,228,345,242,323,273,282,277],"7":[332,390,374,351,411,338,439,346,456,372,437,394,418,406,401,443,335,455],"8":[754,350,779,349,786,379,812,415,842,445,845,457,824,470,760,470,744,448],"9":[503,411,514,408,523,448,551,476,542,494,516,484,510,455],"10":[178,508,183,488,200,469,228,455,258,450,284,461,311,485,329,519,333,554,325,581,302,601,263,605,232,598,203,583,181,556],"11":[182,302,207,299,211,379,198,386,179,380],"12":[599,552,609,528,634,515,655,511,667,519,680,517,698,513,722,524,733,542,740,567,735,587,711,607,621,607,602,585],"13":[752,543,791,541,813,526,829,523,837,546,884,545,890,559,857,569,863,588,846,598,817,575,786,592,776,585,784,567,755,562],"14":[0,389,31,375,65,382,91,401,122,431,111,455,78,460,62,484,27,483,16,458,0,458],"15":[88,446,126,446,159,465,176,490,174,517,145,519,130,541,107,562,89,553,80,529,62,509,66,481],"16":[506,553,535,544,559,553,573,568,575,595,564,608,488,605,477,587,492,569]},"forest":{"2":[184,43,207,27,232,28,243,50,227,69,195,81,181,82],"3":[400,58,445,54,457,75,458,123,446,153,404,153,389,130,393,85],"4":[135,140,283,109,304,101,366,181,345,193,316,236,302,253,277,253,262,251,235,252,207,261,187,264,177,290,153,289,136,237],"5":[156,288,177,288,185,306,186,372,151,372,151,307],"6":[21,382,79,371,143,381,176,404,170,438,143,465,47,467,19,455],"9":[464,246,486,212,514,198,552,197,572,210,588,230,586,247,566,258,552,239,520,222,486,233,476,262],"10":[538,335,572,325,617,317,638,323,616,347,597,379,562,388,534,373],"11":[3,535,30,511,66,500,101,503,109,526,86,542,52,550,5,555],"12":[69,566,100,544,130,546,154,561,165,585,152,593,84,588,64,576],"13":[349,443,389,437,434,447,468,457,480,487,456,519,418,564,374,550,378,508,354,486],"14":[563,483,590,473,625,478,644,497,680,493,699,514,689,536,657,541,630,526,593,533,570,514],"15":[480,302,496,285,514,289,532,305,548,295,576,273,604,256,624,272,610,307,580,331,550,330,534,351,521,380,486,382,476,357],"16":[10,282,39,264,77,267,110,288,140,324,132,371,35,375,7,345]}};
+const OMIT={"forest":[7,8,10,16,5],"space":[5],"ocean":[2,4,10],"garden":[16],"school":[3,5,16,6],"city":[14,15,16],"toys":[3,5],"island":[6,16,8]};
+const COLOR={red:[0,25],orange:[30,20],yellow:[51,19],green:[105,42],cyan:[181,38],blue:[218,38],purple:[275,37],pink:[329,36],brown:[32,23]};
 function scene(theme,seed,level,count){
  const r=rng(seed),def=THEMES[theme],part=tile(theme),ow=part?.sw||(def.atlas==="a"?836:768),oh=part?.sh||(def.atlas==="a"?470:512),height=Math.round(W*oh/ow),scaleX=W/ow,scaleY=height/oh;
- const objects=def.targets.map(([x,y,rx,ry,special,dx,dy],i)=>({id:i,x:x*scaleX,y:y*scaleY,rx:rx*scaleX,ry:ry*scaleY,special,dx:dx===undefined?null:dx*scaleX,dy:dy===undefined?null:dy*scaleY}));
- const selected=shuffle(objects.map(o=>o.id),r).slice(0,count),changed=new Map();
+ const objects=def.targets.map(([x0,y0,x1,y1,kind],i)=>{
+  const poly=OUTLINES[theme]?.[i];
+  if(poly){const xs=poly.filter((_,j)=>j%2===0),ys=poly.filter((_,j)=>j%2!==0);
+   x0=Math.min(...xs)/scaleX;x1=Math.max(...xs)/scaleX;y0=Math.min(...ys)/scaleY;y1=Math.max(...ys)/scaleY;}
+  return {id:i,x:(x0+x1)/2*scaleX,y:(y0+y1)/2*scaleY,rx:(x1-x0)/2*scaleX,ry:(y1-y0)/2*scaleY,kind,poly};
+ }).filter(o=>!OMIT[theme]?.includes(o.id));
+ const removals=shuffle(objects.filter(o=>o.kind==="remove").map(o=>o.id),r);
+ const colors=shuffle(objects.filter(o=>o.kind!=="remove").map(o=>o.id),r);
+ const selected=count?shuffle([...removals.slice(0,count===5?1:2),...colors.slice(0,count-(count===5?1:2))],r):[];
+ const changed=new Map();
  for(const id of selected){
-  const a=objects[id],direction=r()<.5?-1:1;
-  let kind="color";
-  if(a.special==="clone"&&level!=="hard")kind="clone";
-  else if(a.special==="mirror"&&r()<.75)kind="mirror";
-  else if(level==="hard"&&r()<.28)kind="tone";
-  const shift=direction*(level==="easy"?120+r()*55:level==="medium"?80+r()*60:55+r()*60);
-  changed.set(id,{a,b:a,kind,shift,level,seed:Math.floor(r()*0xFFFFFFFF)});
+  const a=objects.find(o=>o.id===id),direction=r()<.5?-1:1;
+  const shift=direction*(level==="easy"?156+r()*22:level==="medium"?103+r()*35:58+r()*33);
+  changed.set(id,{a,b:a,kind:a.kind,shift,level,theme});
  }
  return {theme,seed,level,count,objects,changed,height,part,base:null,variant:null};
 }
@@ -133,41 +139,45 @@ function canvasOf(w,h){const c=document.createElement("canvas");c.width=w;c.heig
 function toHsl(r,g,b){r/=255;g/=255;b/=255;let max=Math.max(r,g,b),min=Math.min(r,g,b),l=(max+min)/2,d=max-min,h=0,s=0;if(d){s=d/(1-Math.abs(2*l-1));if(max===r)h=((g-b)/d)%6;else if(max===g)h=(b-r)/d+2;else h=(r-g)/d+4;h=(h*60+360)%360}return [h,s,l]}
 function toRgb(h,s,l){let c=(1-Math.abs(2*l-1))*s,x=c*(1-Math.abs((h/60)%2-1)),m=l-c/2,r=0,g=0,b=0;if(h<60){r=c;g=x}else if(h<120){r=x;g=c}else if(h<180){g=c;b=x}else if(h<240){g=x;b=c}else if(h<300){r=x;b=c}else{r=c;b=x}return [(r+m)*255,(g+m)*255,(b+m)*255]}
 function clamp(x,a,b){return Math.max(a,Math.min(b,x))}
-function dominant(data,width,height,o,rx,ry){
- const hist=new Float64Array(12);let total=0;
- for(let y=Math.max(0,Math.floor(o.y-ry*.65));y<Math.min(height,Math.ceil(o.y+ry*.65));y+=2)for(let x=Math.max(0,Math.floor(o.x-rx*.65));x<Math.min(width,Math.ceil(o.x+rx*.65));x+=2){
-  const i=(y*width+x)*4,[h,s,l]=toHsl(data[i],data[i+1],data[i+2]);
-  if(s>.18&&l>.12&&l<.88){const weight=s*(1-Math.abs(l-.5));hist[Math.floor(h/30)%12]+=weight;total+=weight}
- }
- let best=0;for(let i=1;i<hist.length;i++)if(hist[i]>hist[best])best=i;return total>0&&hist[best]/total>.21?best*30+15:null;
+// Replacement art is aligned to the original. Only the edited object and
+// its immediate surroundings are copied; all other pixels stay identical.
+const editCache=new Map();
+function editedPixels(theme,width,height){
+ if(editCache.has(theme))return editCache.get(theme);
+ const def=THEMES[theme],im=assets[def.atlas==="a"?"editA":"editB"];
+ if(!im)return null;
+ const c=canvasOf(width,height),ctx=c.getContext("2d",{willReadFrequently:true});
+ let sw=im.naturalWidth/2,sh=Math.floor(im.naturalHeight/2);
+ ctx.drawImage(im,def.col*sw,def.row*sh,sw,sh,0,0,width,height);
+ const data=ctx.getImageData(0,0,width,height).data;
+ editCache.set(theme,data);return data;
+}
+function inside(poly,x,y){
+ let yes=false;for(let i=0,j=poly.length-2;i<poly.length;j=i,i+=2){
+ const xi=poly[i],yi=poly[i+1],xj=poly[j],yj=poly[j+1];
+ if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)yes=!yes;
+ }return yes;
 }
 function patchDifference(out,original,width,height,d){
- const o=d.a;const scale=d.level==="hard"?.77:1;const rx=Math.max(6,o.rx*scale),ry=Math.max(6,o.ry*scale),x0=Math.max(0,Math.floor(o.x-rx)),x1=Math.min(width,Math.ceil(o.x+rx)+1),y0=Math.max(0,Math.floor(o.y-ry)),y1=Math.min(height,Math.ceil(o.y+ry)+1);
- const hue=dominant(original,width,height,o,rx,ry);
+ const o=d.a,x0=Math.max(0,Math.floor(o.x-o.rx)),x1=Math.min(width,Math.ceil(o.x+o.rx)),y0=Math.max(0,Math.floor(o.y-o.ry)),y1=Math.min(height,Math.ceil(o.y+o.ry));
+ const edited=d.kind==="remove"?editedPixels(d.theme,width,height):null;
+ const precise=d.theme==="island"&&[10,12,13].includes(o.id);
+ const color=precise?(o.id===10?[0,19]:[21,20]):COLOR[d.kind];
  for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){
-  const nx=(x-o.x)/rx,ny=(y-o.y)/ry,q=Math.sqrt(nx*nx+ny*ny);
-  if(q>=1)continue;
-  let blend=clamp((1-q)/.28,0,1);blend=blend*blend*(3-2*blend);
-  let i=(y*width+x)*4,rr=original[i],gg=original[i+1],bb=original[i+2],target;
-  if(d.kind==="clone"||d.kind==="mirror"){
-   const sx=d.kind==="clone"?Math.round(x+o.dx-o.x):Math.round(2*o.x-x),sy=d.kind==="clone"?Math.round(y+o.dy-o.y):y;
-   if(sx<0||sx>=width||sy<0||sy>=height)continue;
-   const j=(sy*width+sx)*4;target=[original[j],original[j+1],original[j+2]];
-  }else{
-   const [h,s,l]=toHsl(rr,gg,bb);
-   if(d.kind==="tone"){
-    // A natural shade change, restricted to the detail.
-    let delta=d.shift>0?.13:-.13;target=toRgb(h,s,clamp(l+delta*(1-Math.abs(2*l-1)*.5),.03,.98));
-   }else{
-    const delta=hue===null?0:Math.abs(((h-hue+540)%360)-180);
-    if(hue!==null&&s>.20)blend*=.34+.66*Math.max(0,1-delta/100);
-    else if(hue!==null&&s<=.20)blend*=.48;
-    const hueNew=((s<.10?(d.shift>0?25:210):h)+d.shift+360)%360;
-    const satNew=clamp(Math.max(s,.32)*(d.level==="hard"?.89:1.04),.15,.93);
-    target=toRgb(hueNew,satNew,l);
-   }
-  }
-  if(d.kind!=="clone"&&d.level==="hard")blend*=.88;
+  if(o.poly&&!inside(o.poly,x+.5,y+.5))continue;
+  let i=(y*width+x)*4,rr=original[i],gg=original[i+1],bb=original[i+2],target,blend;
+  if(edited){
+   // Feather only the few pixels at the join of two matching backgrounds.
+   blend=clamp(Math.min(x0===0?10:x-x0,x1===width?10:x1-1-x,y0===0?10:y-y0,y1===height?10:y1-1-y)/5,0,1);
+   target=[edited[i],edited[i+1],edited[i+2]];
+  }else if(color){
+   const [h,s,l]=toHsl(rr,gg,bb),delta=Math.abs(((h-color[0]+540)%360)-180);
+   // Match the pigment of the object's real silhouette, not the position
+   // within a round patch. Highlights and shadows retain their lighting.
+   blend=clamp((color[1]+(precise?5:o.poly?13:7)-delta)/12,0,1)*clamp((s-(precise?.52:d.kind==="brown"?.16:(d.theme==="ocean"&&o.id===7?.46:.22)))/.15,0,1)*clamp((l-.06)/.10,0,1);
+   if(blend<.04)continue;
+   target=toRgb((h+d.shift+360)%360,clamp(s*.66+.035,.12,.75),l);
+  }else continue;
   out[i]=Math.round(rr+(target[0]-rr)*blend);out[i+1]=Math.round(gg+(target[1]-gg)*blend);out[i+2]=Math.round(bb+(target[2]-bb)*blend);
  }
 }
@@ -176,7 +186,7 @@ function buildArt(model){
  const p=tile(model.theme);if(!p)return;
  const base=canvasOf(W,model.height),ctx=base.getContext("2d",{willReadFrequently:true});ctx.drawImage(p.img,p.sx,p.sy,p.sw,p.sh,0,0,W,model.height);
  const variant=canvasOf(W,model.height),c=variant.getContext("2d");c.drawImage(base,0,0);
- if(model.changed.size){const img=ctx.getImageData(0,0,W,model.height),original=new Uint8ClampedArray(img.data);for(const d of model.changed.values())patchDifference(img.data,original,W,model.height,d);c.putImageData(img,0,0)}
+ if(model.changed.size){const img=ctx.getImageData(0,0,W,model.height),original=new Uint8ClampedArray(img.data);for(const d of [...model.changed.values()].sort((a,b)=>(a.kind==="remove")-(b.kind==="remove")))patchDifference(img.data,original,W,model.height,d);c.putImageData(img,0,0)}
  model.base=base;model.variant=variant;
 }
 function ring(c,x,y,rx,ry,color,width,dash=false){c.save();if(dash)c.setLineDash([9,6]);c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI*2);c.strokeStyle=color;c.lineWidth=width;c.stroke();c.restore()}
@@ -196,7 +206,7 @@ function render(canvas,model,side,found=new Set(),flash=null,hint=null){
 <script>
 let round=null,clockTimer=null,flashTimer=null,hintTimer=null,previewSeed=27217,previewTheme="space",lastTheme=null,audio=null;
 function timeText(s){return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")}
-function records(){try{const x=JSON.parse(localStorage.getItem("eduDifferencesStoryRecordsV1")||"{}");return x&&typeof x==="object"&&!Array.isArray(x)?x:{}}catch{return {}}}
+function records(){try{const x=JSON.parse(localStorage.getItem("eduDifferencesStoryRecordsV2")||"{}");return x&&typeof x==="object"&&!Array.isArray(x)?x:{}}catch{return {}}}
 function modeKey(theme,level,count){return [theme,level,count].join("|")}
 function updateSetup(){
  $("levelInfo").textContent=t({easy:"levelEasy",medium:"levelMedium",hard:"levelHard"}[$("level").value]);
@@ -217,10 +227,10 @@ function start(){
  $("play").scrollIntoView({block:"start",behavior:"smooth"});
 }
 function updateResult(){$("resultText").textContent=t("result")+": "+round.count+" / "+round.count+" · "+t("time")+": "+timeText(round.elapsed)+" · "+t("mist")+": "+round.mistakes+" · "+t("usedHints")+": "+round.hints+(round.newBest?" · "+t("newBest"):"")}
-function finish(){round.elapsed=elapsed();round.done=true;clearTimers();round.message="finished";round.flash=null;round.hint=null;let k=modeKey(round.selected,round.level,round.count),r=records();if(round.hints===0&&round.mistakes===0&&(!r[k]||round.elapsed<r[k].time)){r[k]={time:round.elapsed};round.newBest=true;try{localStorage.setItem("eduDifferencesStoryRecordsV1",JSON.stringify(r))}catch{}}updateResult();$("result").hidden=false;refresh()}
+function finish(){round.elapsed=elapsed();round.done=true;clearTimers();round.message="finished";round.flash=null;round.hint=null;let k=modeKey(round.selected,round.level,round.count),r=records();if(round.hints===0&&round.mistakes===0&&(!r[k]||round.elapsed<r[k].time)){r[k]={time:round.elapsed};round.newBest=true;try{localStorage.setItem("eduDifferencesStoryRecordsV2",JSON.stringify(r))}catch{}}updateResult();$("result").hidden=false;refresh()}
 function targetAt(model,side,x,y){
  let best=null,dist=Infinity;
- for(const [id,d] of model.changed){const candidates=[d.a,d.b];for(const p of candidates){const dx=x-p.x,dy=y-p.y;const rx=Math.max(15,p.rx+9),ry=Math.max(15,p.ry+9);const n=(dx*dx)/(rx*rx)+(dy*dy)/(ry*ry);if(n<=1&&n<dist){best=id;dist=n}}}
+ for(const [id,d] of model.changed){const candidates=[d.a,d.b];for(const p of candidates){const dx=x-p.x,dy=y-p.y;const rx=Math.max(15,p.rx+9),ry=Math.max(15,p.ry+9);const n=(dx*dx)/(rx*rx)+(dy*dy)/(ry*ry);const exact=p.poly&&inside(p.poly,x,y);const score=exact?Math.min(n,.8):n;if((exact||n<=1)&&score<dist){best=id;dist=score}}}
  return best;
 }
 function hit(side,event){if(!round||round.done)return;const rect=event.currentTarget.getBoundingClientRect(),x=(event.clientX-rect.left)*W/rect.width,y=(event.clientY-rect.top)*round.height/rect.height;let id=targetAt(round,side,x,y);
@@ -238,7 +248,7 @@ $("fullscreen").addEventListener("click",async()=>{try{if(document.fullscreenEle
 document.addEventListener("fullscreenchange",()=>{$("fullscreen").textContent=t(document.fullscreenElement?"exitFull":"fullscreen")});
 if(!$("play").requestFullscreen)$("fullscreen").hidden=true;
 applyLanguage();
-Promise.all([loadAtlas("detective-scenes-a.png"),loadAtlas("detective-scenes-b.png")]).then(([a,b])=>{assets.a=a;assets.b=b;ready=true;updateSetup()}).catch(()=>{loadError=true;updateSetup()});
+Promise.all([loadAtlas("detective-scenes-a.png"),loadAtlas("detective-scenes-b.png"),loadAtlas("detective-edits-a.png"),loadAtlas("detective-edits-b.png")]).then(([a,b,editA,editB])=>{assets.a=a;assets.b=b;assets.editA=editA;assets.editB=editB;ready=true;updateSetup()}).catch(()=>{loadError=true;updateSetup()});
 </script>
 </body>
 </html>
